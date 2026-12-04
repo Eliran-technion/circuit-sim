@@ -1,0 +1,19 @@
+{
+  "name": "@circuit-sim/mcu",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Microcontroller board adapters and the peripheral-to-pin bridge.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@circuit-sim/core": "*",
+    "@circuit-sim/parts": "*"
+  }
+}

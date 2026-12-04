@@ -1,0 +1,10 @@
+# Keep line endings identical on Windows, macOS, Linux and CI.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+*.hex binary
+*.uf2 binary
+*.bin binary

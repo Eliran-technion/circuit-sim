@@ -1,0 +1,67 @@
+/*
+ * Design tokens. The palette comes from the electronics bench: instrument-chassis greys
+ * for the tool panels, the blue-grey of an anti-static mat for the work surface, and
+ * solder-mask green as the single accent.
+ *
+ * Red, black, amber and blue are deliberately absent from the chrome: on the canvas they
+ * carry electrical meaning (supply, ground, warnings, rails).
+ */
+:root {
+  color-scheme: light;
+
+  --chassis: #e3e7ea;
+  --panel: #f5f6f7;
+  --panel-raised: #ffffff;
+  --line: #c6cdd3;
+
+  --ink: #1b2228;
+  --ink-muted: #55626d;
+
+  --mat: #cfdbe1;
+  --mat-dot: #9db1bc;
+  --mat-ink: #1b2228;
+  --mat-ink-muted: #3f4d57;
+
+  --accent: #1e7a52;
+  --accent-ink: #ffffff;
+  --focus: #1464c8;
+
+  --font-ui: 'IBM Plex Sans Variable', 'Segoe UI', system-ui, sans-serif;
+
+  /* Type scale for a dense tool interface. */
+  --text-small: 0.75rem;
+  --text-body: 0.8125rem;
+  --text-title: 0.875rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+
+  --radius-control: 5px;
+
+  --library-width: 15rem;
+  --inspector-width: 17rem;
+  --bottom-height: 13rem;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --chassis: #15191d;
+  --panel: #1d2227;
+  --panel-raised: #262c32;
+  --line: #313940;
+
+  --ink: #e5e9ec;
+  --ink-muted: #9ba7b0;
+
+  --mat: #22323a;
+  --mat-dot: #40565f;
+  --mat-ink: #e5e9ec;
+  --mat-ink-muted: #a9b5bd;
+
+  --accent: #4dc08a;
+  --accent-ink: #0c1a13;
+  --focus: #7db4ff;
+}

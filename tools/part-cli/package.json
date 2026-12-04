@@ -1,0 +1,15 @@
+{
+  "name": "@circuit-sim/part-cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Validate, self-test and preview a .part.json file from the terminal.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@circuit-sim/core": "*",
+    "@circuit-sim/parts": "*"
+  }
+}

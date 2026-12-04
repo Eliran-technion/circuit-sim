@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Browser-based electronics lab: breadboard, wiring, firmware and electrical checks."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Circuit Sim</title>
+    <script>
+      // Set the theme before first paint so the page never flashes the wrong one.
+      // Keep in sync with src/theme.ts (a unit test checks the storage key).
+      (function () {
+        var stored = null;
+        try {
+          stored = window.localStorage.getItem('circuit-sim:theme');
+        } catch (error) {
+          stored = null;
+        }
+        var prefersDark =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme =
+          stored === 'light' || stored === 'dark' ? stored : prefersDark ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Circuit Sim needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

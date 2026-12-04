@@ -1,0 +1,7 @@
+{
+  "name": "@circuit-sim/build-service",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Optional local service that compiles sketches with arduino-cli for the editor's Build button.",
+  "type": "module"
+}

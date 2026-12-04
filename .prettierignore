@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+package-lock.json
+
+# The owner's specification is kept byte-for-byte as delivered.
+docs/SPEC.md

@@ -1,0 +1,76 @@
+# circuit-sim
+
+A browser-based electronics lab: place real-looking parts on a virtual breadboard, wire them,
+write firmware for a microcontroller, press **Run**, and watch the circuit behave as it would on
+the bench — including what goes wrong.
+
+The full product and technical specification is in [docs/SPEC.md](docs/SPEC.md).
+
+## Status
+
+Milestone **M0** — repository scaffold, CI, lint, test harness and an empty application shell.
+There is no simulation yet. Progress notes for each milestone are in
+[docs/progress/](docs/progress/).
+
+## Start
+
+You need [Node.js](https://nodejs.org/) 24 or 26 (LTS).
+
+```
+npm install && npm run dev
+```
+
+Then open <http://localhost:5173>.
+
+## Commands
+
+| Command             | What it does                                                    |
+| ------------------- | --------------------------------------------------------------- |
+| `npm run dev`       | Start the app with hot reload on port 5173.                     |
+| `npm run build`     | Build the static site into `packages/app/dist`.                 |
+| `npm run preview`   | Serve the built site on port 4173.                              |
+| `npm test`          | Run the unit tests of every package.                            |
+| `npm run e2e`       | Run the browser smoke tests against the built site.             |
+| `npm run lint`      | Lint all code.                                                  |
+| `npm run format`    | Format all files with Prettier.                                 |
+| `npm run typecheck` | Type-check every package.                                       |
+| `npm run check`     | Everything CI runs: lint, format, typecheck, tests, build, e2e. |
+| `npm run part -- …` | Part file tool: `validate`, `test`, `preview` (arrives in M2).  |
+
+The browser tests need a one-time browser download: `npm run e2e:install`.
+
+## Layout
+
+```
+packages/
+  core/          pure TypeScript, no DOM: netlist, solver, digital kernel, scheduler, ERC, damage
+  parts/         part loader, JSON Schema, expression language, behavior sandbox, built-in library
+  mcu/           board adapters and the peripheral <-> pin bridge
+  app/           React UI: canvas, library, inspector, problems panel, instruments, editor
+tools/
+  build-service/ optional local arduino-cli wrapper (arrives in M9)
+  part-cli/      validate / test / preview a .part.json from the terminal
+docs/            specification, decisions, third-party licenses, progress notes
+e2e/             Playwright smoke tests
+tests/           repository-level tests (dependency direction)
+```
+
+Dependencies point one way only: `app → mcu → parts → core`. ESLint and
+`tests/architecture.test.ts` enforce it.
+
+## Building firmware
+
+A static web page cannot run a compiler. The app will offer two paths (spec section 4.3):
+
+1. **Upload a compiled file** (`.hex` / `.uf2` / `.bin`) — always available, nothing to install.
+2. **Local build service** — a small Node server in `tools/build-service` that wraps
+   `arduino-cli`, called by the editor's **Build** button on `localhost`.
+
+Neither exists yet: both arrive with the code editor in milestone M9. Start instructions for the
+build service will be added here at that point.
+
+## Documentation
+
+- [docs/SPEC.md](docs/SPEC.md) — product and technical specification.
+- [docs/DECISIONS.md](docs/DECISIONS.md) — decisions taken where the specification left a choice.
+- [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md) — dependencies and their licenses.
