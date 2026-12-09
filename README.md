@@ -8,8 +8,9 @@ The full product and technical specification is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Status
 
-Milestone **M0** — repository scaffold, CI, lint, test harness and an empty application shell.
-There is no simulation yet. Progress notes for each milestone are in
+Milestone **M1** — the analog simulation engine exists in `packages/core` and passes its golden
+tests against analytic results. It is a library so far: the application is still the empty shell
+of M0 and cannot run a circuit yet. Progress notes for each milestone are in
 [docs/progress/](docs/progress/).
 
 ## Start
