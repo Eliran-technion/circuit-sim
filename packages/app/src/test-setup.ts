@@ -2,6 +2,7 @@ import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { useEditorStore } from './state/editor-store.ts';
 import { resetCatalog } from './library/catalog.ts';
+import { useAnnouncementStore } from './state/announcement-store.ts';
 import { useImportStore } from './library/custom-parts.ts';
 import { clearScopes, useScopeStore } from './state/scope-store.ts';
 import { disconnectSimulation, useSimStore } from './state/sim-store.ts';
@@ -53,4 +54,5 @@ afterEach(() => {
   useEditorStore.setState(useEditorStore.getInitialState(), true);
   useImportStore.setState(useImportStore.getInitialState(), true);
   resetCatalog();
+  useAnnouncementStore.getState().dismiss();
 });

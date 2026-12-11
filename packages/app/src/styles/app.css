@@ -1668,3 +1668,17 @@ select {
   background: #c62828;
   color: #fff;
 }
+
+/* A confirmation is quiet: a green mark, no alarm. Above an open notice when both show. */
+.notice--done {
+  border-left-color: #2e7d32;
+}
+
+.notice--done[data-raised='true'] {
+  bottom: 6.5rem;
+}
+
+/* A custom part has its ⋯ button at the right end of its entry: room for it. */
+.library__items > li:has(.library-item__manage) .library-item {
+  padding-right: 2.2rem;
+}

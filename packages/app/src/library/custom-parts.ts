@@ -295,6 +295,27 @@ export const useImportStore = create<ImportState>()((set, get) => ({
 /** Reads files the user chose or dropped, and puts what they hold in front of the user. */
 export async function importFiles(files: Iterable<File>): Promise<void> {
   const candidates: ImportCandidate[] = [];
-  for (const file of files) candidates.push(prepareImport(file.name, await file.text()));
+  for (const file of files) {
+    let text: string;
+    try {
+      text = await file.text();
+    } catch (error) {
+      // Moved or deleted since it was chosen, or not readable: say so, and go on with the rest.
+      candidates.push({
+        fileName: file.name,
+        errors: [
+          {
+            path: '',
+            message: `the file could not be read (${error instanceof Error ? error.message : String(error)})`,
+          },
+        ],
+        warnings: [],
+        selfTests: [],
+        refusal: 'The file could not be read. Nothing was imported.',
+      });
+      continue;
+    }
+    candidates.push(prepareImport(file.name, text));
+  }
   if (candidates.length > 0) useImportStore.getState().enqueue(candidates);
 }

@@ -889,3 +889,14 @@ until the tool disposes of it, and a test runs the real command on a scripted pa
 The import card of a part with many pins and tests was taller than the window, and the
 dialog's buttons were pushed below it, out of reach. The wide dialog now keeps to the window
 and scrolls its body.
+
+### D94. The transistor's base-emitter reverse rule is judged over 1 ms
+
+Found during the M7 full check: once, in the browser, releasing the button of the M4 motor
+circuit raised `BJT-VEB-REVERSE`, with no damage (a damaging rule must hold for its
+`afterSeconds`). Once the button opens, the base of the transistor is held only by a 1 TΩ open
+contact, and a single solver step put it more than 6 V below the emitter. It could not be
+reproduced in Node across 72 press and release timings. A reversed base-emitter junction is a
+wiring condition that lasts, so the rule now judges the 1 ms average (2N2222A version 1.0.1),
+as SPEC 10.4 asks of runtime rules. `BJT-VCE-BREAKDOWN` stays instantaneous on purpose: a real
+inductive spike across the transistor is short and must be caught.

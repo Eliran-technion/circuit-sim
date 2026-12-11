@@ -1,4 +1,3 @@
-import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -104,16 +103,22 @@ test.describe('custom parts', () => {
 
   test('a file with mistakes is refused with the reasons, and nothing is added', async ({
     page,
-  }, testInfo) => {
+  }) => {
     const errors = watchForErrors(page);
     await page.goto('./');
-    const broken = testInfo.outputPath('broken.part.json');
-    writeFileSync(
-      broken,
-      JSON.stringify({ schemaVersion: '1.2', id: 'Not Kebab', version: '1', meta: { name: 'x' } }),
-    );
-
-    await importPart(page, broken);
+    // Handed over as content: a file on disk may be tidied away before the page reads it.
+    await page.getByLabel('Part files to import').setInputFiles({
+      name: 'broken.part.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          schemaVersion: '1.2',
+          id: 'Not Kebab',
+          version: '1',
+          meta: { name: 'x' },
+        }),
+      ),
+    });
 
     await expect(dialog(page)).toHaveAccessibleName('broken.part.json is not a valid part');
     const problems = dialog(page).getByRole('list', { name: 'Problems in the file' });

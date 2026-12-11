@@ -12,6 +12,7 @@ import {
   type ImportCandidate,
 } from '../library/custom-parts.ts';
 import { PART_CATEGORY_LABELS } from '../part-categories.ts';
+import { useAnnouncementStore } from '../state/announcement-store.ts';
 import { useEditorStore } from '../state/editor-store.ts';
 import { Dialog } from './Dialog.tsx';
 
@@ -188,7 +189,7 @@ export function ImportDialog() {
     setBusy(true);
     void addToLibrary(candidate, mode)
       .then((message) => {
-        useEditorStore.setState({ notice: message });
+        useAnnouncementStore.getState().announce(message);
       })
       .catch((error: unknown) => {
         useEditorStore.setState({
@@ -331,7 +332,7 @@ export function ManagePartDialog() {
               className="button button--danger"
               onClick={() => {
                 void deletePart(partId).then(() => {
-                  useEditorStore.setState({ notice: `${name} was deleted from the library.` });
+                  useAnnouncementStore.getState().announce(`${name} was deleted from the library.`);
                   close();
                 });
               }}
@@ -373,9 +374,9 @@ export function ManagePartDialog() {
             onClick={() => {
               void duplicatePart(partId).then((copy) => {
                 if (copy !== undefined) {
-                  useEditorStore.setState({
-                    notice: `A copy was added to the library as "${copy}".`,
-                  });
+                  useAnnouncementStore
+                    .getState()
+                    .announce(`A copy was added to the library as "${copy}".`);
                 }
                 close();
               });

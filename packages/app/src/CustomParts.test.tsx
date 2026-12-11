@@ -8,6 +8,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App.tsx';
 import { lookupPart } from './library/catalog.ts';
+import { useAnnouncementStore } from './state/announcement-store.ts';
 import { useEditorStore } from './state/editor-store.ts';
 
 /** The built-in resistor, made a part of one's own. */
@@ -94,7 +95,12 @@ describe('importing a part', () => {
     expect(item.textContent).toContain('Custom');
     expect(lookupPart('my-resistor')?.definition.meta.name).toBe('My resistor');
     // In this test there is no browser storage: the user is told so.
-    expect(useEditorStore.getState().notice).toBe(
+    expect(document.querySelector('.notice--done')?.getAttribute('role')).toBe('status');
+    expect(document.querySelector('.notice--done')?.textContent).toBe(
+      'My resistor is in the library for this visit only: this browser does not allow storage.',
+    );
+    expect(useEditorStore.getState().notice).toBeNull();
+    expect(useAnnouncementStore.getState().announcement).toBe(
       'My resistor is in the library for this visit only: this browser does not allow storage.',
     );
 
@@ -168,6 +174,24 @@ describe('importing a part', () => {
 
     dialog().getByText(/^The id "resistor" belongs to a part that comes with the app\./);
     expect(lookupPart('resistor')?.definition.meta.name).toBe('Resistor');
+  });
+
+  it('says so when a file cannot be read, and goes on with the others', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const gone = fileOf('gone.part.json', '{}');
+    gone.text = () => Promise.reject(new Error('A requested file or directory could not be found'));
+
+    await importThrough(user, gone, fileOf('my-resistor.part.json', customResistor()));
+
+    screen.getByRole('alertdialog', {
+      name: 'gone.part.json is not a valid part (1 more after this one)',
+    });
+    dialog().getByText(
+      /the file could not be read \(A requested file or directory could not be found\)/,
+    );
+    await user.click(dialog().getByRole('button', { name: 'Next file' }));
+    screen.getByRole('alertdialog', { name: 'Add My resistor to the library?' });
   });
 
   it('says so when a script is inside, before anything runs', async () => {

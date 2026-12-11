@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.2",
   "id": "transistor-2n2222",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "meta": {
     "name": "2N2222A NPN transistor",
     "manufacturer": "Generic",
@@ -9,7 +9,7 @@
     "category": "semiconductor",
     "tags": ["transistor", "npn", "bjt", "to-92", "switch"],
     "description": "General-purpose NPN transistor in a TO-92 package. 40 V, 600 mA, 625 mW. Pins from the flat side, left to right: emitter, base, collector.",
-    "notes": "Ebers-Moll model with IS = 14.34 fA, forward gain 255.9 and reverse gain 6.092, the values of the widely published SPICE model. It has no base or collector resistance, no Early effect and no fall of gain at high current, so the saturation voltage comes out lower than a datasheet shows (tens of millivolts rather than 0.3 V at 150 mA). Junction capacitances are not modelled: switching is instant. The pin order E-B-C is that of the common TO-92 2N2222A; some makers (P2N2222A) reverse it, so check the part in your hand."
+    "notes": "Ebers-Moll model with IS = 14.34 fA, forward gain 255.9 and reverse gain 6.092, the values of the widely published SPICE model. It has no base or collector resistance, no Early effect and no fall of gain at high current, so the saturation voltage comes out lower than a datasheet shows (tens of millivolts rather than 0.3 V at 150 mA). Junction capacitances are not modelled: switching is instant. The pin order E-B-C is that of the common TO-92 2N2222A; some makers (P2N2222A) reverse it, so check the part in your hand. The base-emitter reverse voltage is judged over 1 ms, so that a single-step spike of a base left floating is not reported (1.0.1)."
   },
   "pins": [
     {
@@ -201,12 +201,12 @@
       "id": "BJT-VEB-REVERSE",
       "severity": "error",
       "phase": "runtime",
-      "when": "V('E', 'B') > 6",
+      "when": "avg(V('E', 'B'), 0.001) > 6",
       "title": "Base-emitter junction reverse biased beyond its rating",
       "explanation": "The emitter is {value} above the base; the junction is rated for {limit} in reverse and degrades the transistor when it breaks down.",
       "suggestion": "Check that the transistor is not inserted the wrong way round: from the flat side the pins are E, B, C.",
       "measure": {
-        "expr": "V('E', 'B')",
+        "expr": "avg(V('E', 'B'), 0.001)",
         "limit": 6,
         "unit": "V"
       },
