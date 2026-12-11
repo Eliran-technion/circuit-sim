@@ -1,14 +1,14 @@
 {
   "schemaVersion": "1.1",
   "id": "push-button-6mm",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "meta": {
     "name": "Push button 6 mm",
     "manufacturer": "Generic",
     "category": "switches-input",
     "tags": ["button", "tactile", "momentary", "switch"],
     "description": "Momentary tactile push button, normally open. The two pins of each row are joined inside; pressing connects row 1 to row 2.",
-    "notes": "Contacts are 50 mΩ when closed and 1 GΩ when open; there is no contact bounce. Rated 50 mA, the usual figure for 6 mm tactile switches. Leg spacing is 7.62 mm across and 5.08 mm along, so the part straddles the centre channel of a breadboard."
+    "notes": "Contacts are 50 mΩ when closed and 1 TΩ when open; there is no contact bounce. Rated 50 mA, the usual figure for 6 mm tactile switches. Leg spacing is 7.62 mm across and 5.08 mm along, so the part straddles the centre channel of a breadboard."
   },
   "controls": [
     {
@@ -124,6 +124,13 @@
           "color": "#b0b4b8",
           "material": "metal"
         }
+      ],
+      "bindings": [
+        {
+          "solid": "cap",
+          "property": "dz",
+          "expr": "ctl.pressed ? -0.8 : 0"
+        }
       ]
     }
   },
@@ -136,7 +143,7 @@
         "nodes": ["1L", "2L"],
         "params": {
           "ron": 0.05,
-          "roff": 1000000000,
+          "roff": 1000000000000,
           "closed": "ctl.pressed"
         }
       }

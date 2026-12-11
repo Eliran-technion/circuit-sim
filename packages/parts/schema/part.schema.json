@@ -332,7 +332,18 @@
             "additionalProperties": false,
             "properties": {
               "solid": { "description": "id of the solid to drive.", "type": "string" },
-              "property": { "enum": ["emissive", "opacity", "visible"] },
+              "property": {
+                "description": "emissive and opacity take 0..1; visible takes a truth value; angle turns the solid, in degrees; dx, dy and dz shift it, in millimetres.",
+                "enum": ["emissive", "opacity", "visible", "angle", "dx", "dy", "dz"]
+              },
+              "axis": {
+                "description": "For angle: the axis the solid turns about. Default: the axis of a cylinder, otherwise z. About z a positive angle is clockwise seen from above.",
+                "enum": ["x", "y", "z"]
+              },
+              "about": {
+                "description": "For angle: a point the axis passes through. Default: the centre of the solid.",
+                "$ref": "#/$defs/vector3"
+              },
               "expr": { "$ref": "#/$defs/expression" }
             }
           }

@@ -2,6 +2,7 @@ import {
   serializeSvgContent,
   type LoadedPart,
   type PartDefinition,
+  type Scalar,
   type Solid,
 } from '@circuit-sim/parts';
 import * as THREE from 'three';
@@ -215,6 +216,23 @@ function drawingDocument(part: LoadedPart, width: number, height: number): strin
   );
 }
 
+/** The resting place of a solid that a binding may move, kept on the solid's object. */
+export interface SolidHome {
+  readonly position: [number, number, number];
+  readonly quaternion: [number, number, number, number];
+  /** The axis an `angle` binding turns it about unless the binding names another. */
+  readonly axis: 'x' | 'y' | 'z';
+}
+
+/** The scene direction of an axis of the part file: part z is up, which is scene y. */
+export function sceneAxis(axis: 'x' | 'y' | 'z'): THREE.Vector3 {
+  return axis === 'x'
+    ? new THREE.Vector3(1, 0, 0)
+    : axis === 'y'
+      ? new THREE.Vector3(0, 0, 1)
+      : new THREE.Vector3(0, 1, 0);
+}
+
 export interface PartTemplate {
   /** The part with its origin at the centre of its drawing, on its surface. Do not add to a scene. */
   readonly object: THREE.Group;
@@ -279,6 +297,15 @@ export class PartFactory {
     for (const solid of solids) {
       const built = buildSolid(solid, context);
       tagSolid(built, solid.id);
+      if (solid.id !== undefined) {
+        // Where the solid rests, as plain numbers: they survive the copy made per instance.
+        const home: SolidHome = {
+          position: built.position.toArray(),
+          quaternion: built.quaternion.toArray(),
+          axis: solid.shape === 'cylinder' ? (solid.axis ?? 'z') : 'z',
+        };
+        built.userData.home = home;
+      }
       object.add(built);
     }
 
@@ -367,5 +394,95 @@ export class PartFactory {
     for (const resource of this.owned) resource.dispose();
     this.owned.clear();
     this.templates.clear();
+  }
+}
+
+/** The solids of a part's object that a binding can reach, by id. */
+export function movableSolids(object: THREE.Object3D): Map<string, THREE.Object3D> {
+  const solids = new Map<string, THREE.Object3D>();
+  object.traverse((child) => {
+    const id: unknown = child.userData.solidId;
+    if (typeof id === 'string' && child.userData.home !== undefined) solids.set(id, child);
+  });
+  return solids;
+}
+
+/**
+ * Shows what a part's `model3d.bindings` say: a solid glows, fades, turns or shifts
+ * with the value the simulation (or, at rest, the unpowered part) gives it.
+ */
+export function applySolidBindings(
+  solids: ReadonlyMap<string, THREE.Object3D>,
+  part: LoadedPart,
+  values: readonly Scalar[],
+): void {
+  const { widthMm, heightMm } = part.definition.visual;
+  // Several bindings may drive one solid; its place is worked out from all of them.
+  const moved = new Map<
+    THREE.Object3D,
+    { turn: THREE.Quaternion; pivot: THREE.Vector3 | null; shift: THREE.Vector3 }
+  >();
+  part.solidBindings.forEach(({ binding }, index) => {
+    const solid = solids.get(binding.solid);
+    const value = values[index];
+    if (solid === undefined || value === undefined) return;
+    const number = typeof value === 'number' ? value : value === true ? 1 : 0;
+    const home = solid.userData.home as SolidHome;
+    let motion = moved.get(solid);
+    if (motion === undefined) {
+      motion = { turn: new THREE.Quaternion(), pivot: null, shift: new THREE.Vector3() };
+      moved.set(solid, motion);
+    }
+    switch (binding.property) {
+      case 'emissive':
+      case 'opacity':
+        solid.traverse((child) => {
+          const material = meshOf(child)?.material;
+          if (!(material instanceof THREE.MeshStandardMaterial)) return;
+          const level = Math.min(1, Math.max(0, number));
+          if (binding.property === 'emissive') {
+            material.emissive.copy(material.color);
+            material.emissiveIntensity = 1.8 * level;
+          } else {
+            material.opacity = level;
+            material.transparent = level < 1;
+            solid.visible = level > 0.004;
+          }
+        });
+        break;
+      case 'visible':
+        solid.visible = number !== 0;
+        break;
+      case 'angle':
+        motion.turn.setFromAxisAngle(
+          sceneAxis(binding.axis ?? home.axis),
+          -THREE.MathUtils.degToRad(number),
+        );
+        motion.pivot =
+          binding.about === undefined
+            ? null
+            : new THREE.Vector3(
+                binding.about[0] - widthMm / 2,
+                binding.about[2],
+                binding.about[1] - heightMm / 2,
+              );
+        break;
+      case 'dx':
+        motion.shift.x = number;
+        break;
+      case 'dy':
+        motion.shift.z = number;
+        break;
+      case 'dz':
+        motion.shift.y = number;
+        break;
+    }
+  });
+  for (const [solid, { turn, pivot, shift }] of moved) {
+    const home = solid.userData.home as SolidHome;
+    const rest = new THREE.Vector3().fromArray(home.position);
+    const centre = pivot ?? rest;
+    solid.position.copy(rest).sub(centre).applyQuaternion(turn).add(centre).add(shift);
+    solid.quaternion.fromArray(home.quaternion).premultiply(turn);
   }
 }

@@ -1,5 +1,11 @@
 import { parsePinKey } from '@circuit-sim/core';
-import { formatQuantity, type PartProperty, type Scalar } from '@circuit-sim/parts';
+import {
+  formatQuantity,
+  type PartControl,
+  type PartDefinition,
+  type PartProperty,
+  type Scalar,
+} from '@circuit-sim/parts';
 import {
   GROUND_WIRE_COLOR,
   SUPPLY_WIRE_COLOR,
@@ -12,6 +18,8 @@ import { useId, useMemo, useState } from 'react';
 import { sceneOf, type Scene } from '../editor/scene.ts';
 import { lookupPart } from '../library/catalog.ts';
 import { useEditorStore } from '../state/editor-store.ts';
+import { useSimStore } from '../state/sim-store.ts';
+import { usePinCurrent, usePinVoltage } from '../editor/readings.ts';
 
 const WIRE_PALETTE: readonly { color: string; name: string }[] = [
   { color: SUPPLY_WIRE_COLOR, name: 'Red' },
@@ -158,6 +166,162 @@ function PropertyField({
   );
 }
 
+/** One control of a part, operated from the inspector (SPEC 12). */
+function ControlField({ instance, control }: { instance: PartInstanceData; control: PartControl }) {
+  const id = useId();
+  const [held, setHeld] = useState(false);
+  const value: Scalar = instance.controlValues[control.id] ?? control.default;
+  const set = (next: Scalar): void => {
+    if (next !== value) useEditorStore.getState().setControl(instance.instanceId, control.id, next);
+  };
+
+  if ((control.type === 'knob' || control.type === 'slider') && typeof value === 'number') {
+    return (
+      <div className="field">
+        <label className="field__label" htmlFor={id}>
+          {control.label}
+        </label>
+        <div className="field__row">
+          <input
+            id={id}
+            type="range"
+            className="field__range"
+            min={control.min ?? 0}
+            max={control.max ?? 1}
+            step={control.step ?? 'any'}
+            value={value}
+            onChange={(event) => {
+              set(Number(event.target.value));
+            }}
+          />
+          <span className="field__value">
+            {control.unit === undefined
+              ? Number(value.toFixed(4))
+              : formatQuantity(value, control.unit)}
+          </span>
+        </div>
+      </div>
+    );
+  }
+  if (control.type === 'toggle') {
+    return (
+      <label className="field field--inline">
+        <input
+          type="checkbox"
+          checked={value === true}
+          onChange={(event) => {
+            set(event.target.checked);
+          }}
+        />
+        {control.label}
+      </label>
+    );
+  }
+  if (control.type === 'momentary') {
+    // Held for as long as the pointer, or the Space or Enter key, is down.
+    const press = (down: boolean): void => {
+      setHeld(down);
+      set(down);
+    };
+    return (
+      <div className="field">
+        <button
+          type="button"
+          className={held ? 'button button--held' : 'button'}
+          aria-pressed={value === true}
+          onPointerDown={() => {
+            press(true);
+          }}
+          onPointerUp={() => {
+            press(false);
+          }}
+          onPointerLeave={() => {
+            if (held) press(false);
+          }}
+          onKeyDown={(event) => {
+            if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) press(true);
+          }}
+          onKeyUp={(event) => {
+            if (event.key === ' ' || event.key === 'Enter') press(false);
+          }}
+          onBlur={() => {
+            if (held) press(false);
+          }}
+        >
+          {control.label}: hold to press
+        </button>
+      </div>
+    );
+  }
+  const options = control.options ?? [];
+  return (
+    <div className="field">
+      <label className="field__label" htmlFor={id}>
+        {control.label}
+      </label>
+      <select
+        id={id}
+        className="field__input"
+        value={String(value)}
+        onChange={(event) => {
+          const chosen = options.find((option) => String(option) === event.target.value);
+          if (chosen !== undefined) set(chosen);
+        }}
+      >
+        {options.map((option) => (
+          <option key={String(option)} value={String(option)}>
+            {String(option)}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+/** One row of the pin table, with what the pin carries while the circuit runs. */
+function PinRow({
+  instance,
+  pin,
+  scene,
+  live,
+}: {
+  instance: PartInstanceData;
+  pin: { id: string; name: string };
+  scene: Scene;
+  live: boolean;
+}) {
+  const ref = { instanceId: instance.instanceId, pinId: pin.id };
+  const voltage = usePinVoltage(scene, ref);
+  const current = usePinCurrent(ref);
+  const others = scene.nets
+    .pinsOnNetOf(ref)
+    .filter((key) => !key.startsWith(`${instance.instanceId}.`) && !isHole(scene, key));
+  return (
+    <tr>
+      <th scope="row">{pin.id}</th>
+      <td>{pin.name}</td>
+      <td>{others.length === 0 ? '—' : others.join(', ')}</td>
+      {live && <td className="pin-table__reading">{voltage ?? '—'}</td>}
+      {live && <td className="pin-table__reading">{current ?? '—'}</td>}
+    </tr>
+  );
+}
+
+/** Power the part is dissipating, while the circuit runs. */
+function PowerReading({ instanceId }: { instanceId: string }) {
+  const power = useSimStore((state) => state.snapshot?.parts[instanceId]?.power);
+  const reason = useSimStore(
+    (state) => state.unsupported.find((part) => part.instanceId === instanceId)?.reason,
+  );
+  if (reason !== undefined) return <p className="panel__note panel__note--problem">{reason}</p>;
+  if (power === undefined) return null;
+  return (
+    <p className="panel__note" role="status">
+      Dissipating {formatQuantity(power, 'W')}.
+    </p>
+  );
+}
+
 /** True for the key of a breadboard hole: a place, not something a pin is connected "to". */
 function isHole(scene: Scene, key: string): boolean {
   const { instanceId } = parsePinKey(key);
@@ -180,6 +344,21 @@ function PartInspector({ instance, scene }: { instance: PartInstanceData; scene:
     );
   }
   const board = isBreadboard(definition);
+  return <PartDetails instance={instance} scene={scene} definition={definition} board={board} />;
+}
+
+function PartDetails({
+  instance,
+  scene,
+  definition,
+  board,
+}: {
+  instance: PartInstanceData;
+  scene: Scene;
+  definition: PartDefinition;
+  board: boolean;
+}) {
+  const live = useSimStore((state) => state.snapshot !== null);
   return (
     <>
       <p className="inspector__title">
@@ -204,6 +383,17 @@ function PartInspector({ instance, scene }: { instance: PartInstanceData; scene:
         </section>
       )}
 
+      {(definition.controls ?? []).length > 0 && (
+        <section className="inspector__section" aria-label="Controls">
+          <h3 className="inspector__heading">Controls</h3>
+          {(definition.controls ?? []).map((control) => (
+            <ControlField key={control.id} instance={instance} control={control} />
+          ))}
+        </section>
+      )}
+
+      <PowerReading instanceId={instance.instanceId} />
+
       {board ? (
         <p className="panel__note">
           {definition.pins.length} holes. Each strip of five is one connection; rest the pointer on
@@ -219,23 +409,22 @@ function PartInspector({ instance, scene }: { instance: PartInstanceData; scene:
                 <th scope="col">Pin</th>
                 <th scope="col">Name</th>
                 <th scope="col">Connected to</th>
+                {live && (
+                  <th scope="col" title="Voltage of the pin">
+                    V
+                  </th>
+                )}
+                {live && (
+                  <th scope="col" title="Current flowing into the part at the pin">
+                    I in
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
-              {definition.pins.map((pin) => {
-                const others = scene.nets
-                  .pinsOnNetOf({ instanceId: instance.instanceId, pinId: pin.id })
-                  .filter(
-                    (key) => !key.startsWith(`${instance.instanceId}.`) && !isHole(scene, key),
-                  );
-                return (
-                  <tr key={pin.id}>
-                    <th scope="row">{pin.id}</th>
-                    <td>{pin.name}</td>
-                    <td>{others.length === 0 ? '—' : others.join(', ')}</td>
-                  </tr>
-                );
-              })}
+              {definition.pins.map((pin) => (
+                <PinRow key={pin.id} instance={instance} pin={pin} scene={scene} live={live} />
+              ))}
             </tbody>
           </table>
         </section>

@@ -2,12 +2,17 @@ import type { PinRef } from '@circuit-sim/core';
 import type { Point } from '@circuit-sim/sim';
 import { useEffect, useRef, useState } from 'react';
 import { exposeDebugApi } from '../debug.ts';
+import { ControlGesture, handleIdOf } from '../editor/live.ts';
+import { probeAnchor } from '../editor/readings.ts';
 import { sceneOf } from '../editor/scene.ts';
 import { lookupPart } from '../library/catalog.ts';
 import { useEditorStore } from '../state/editor-store.ts';
+import { useSimStore } from '../state/sim-store.ts';
 import { useUiStore } from '../state/ui-store.ts';
 import { BenchRenderer } from '../three/bench-renderer.ts';
+import { BenchTools } from './BenchTools.tsx';
 import { PinTooltip } from './PinTooltip.tsx';
+import { ProbeLabels, WireTooltip } from './Readings.tsx';
 
 interface Tooltip {
   readonly ref: PinRef;
@@ -50,6 +55,49 @@ function hasWebGl(): boolean {
   }
 }
 
+/** Readings pinned to the bench, placed where their pin or wire is on screen right now. */
+function Overlays({
+  stage,
+  hoveredWire,
+}: {
+  stage: { bench: BenchRenderer; left: number; top: number };
+  hoveredWire: string | undefined;
+}) {
+  const { bench } = stage;
+  const project = useEditorStore((state) => state.project);
+  const scene = sceneOf(project, lookupPart);
+  const toView = (anchor: Point, height: number): { left: number; top: number } => {
+    const at = bench.toClient(anchor, height);
+    return { left: at.x - stage.left, top: at.y - stage.top };
+  };
+  const wireAnchor =
+    hoveredWire === undefined
+      ? undefined
+      : probeAnchor(scene, { id: '', kind: 'wire', wireId: hoveredWire });
+  return (
+    <>
+      {hoveredWire !== undefined && wireAnchor !== undefined && (
+        <WireTooltip
+          wireId={hoveredWire}
+          scene={scene}
+          {...toView(wireAnchor, bench.anchorHeight({ wireId: hoveredWire }))}
+        />
+      )}
+      <ProbeLabels
+        scene={scene}
+        place={(probe, anchor) =>
+          toView(
+            anchor,
+            bench.anchorHeight(
+              probe.kind === 'pin' ? { ref: probe.ref } : { wireId: probe.wireId },
+            ),
+          )
+        }
+      />
+    </>
+  );
+}
+
 /**
  * The 3D view of the bench (decision D31). It shows the same project as the 2D view and
  * edits it through the same editor: the pointer is turned into a bench position, and
@@ -57,6 +105,14 @@ function hasWebGl(): boolean {
  */
 export default function Bench3D() {
   const hostRef = useRef<HTMLDivElement>(null);
+  // The renderer and where its view is on the page. Replaced whenever the camera or the
+  // scene changes, so that what is pinned to the bench is placed again.
+  const [stage, setStage] = useState<{ bench: BenchRenderer; left: number; top: number } | null>(
+    null,
+  );
+  const hoveredWire = useEditorStore((state) =>
+    state.hover.kind === 'wire' ? state.hover.wireId : undefined,
+  );
   const [problem, setProblem] = useState<string | null>(() => (hasWebGl() ? null : NO_WEBGL));
   const [tooltip, setTooltip] = useState<Tooltip | null>(null);
   const empty = useEditorStore(
@@ -73,6 +129,7 @@ export default function Bench3D() {
       bench = new BenchRenderer(host, lookupPart, () => {
         useEditorStore.getState().setPixelSize(bench.pixelSize());
         placeTooltip();
+        publish();
       });
     } catch (error) {
       // The probe said yes but the renderer could not start: say why, once this effect is over.
@@ -87,6 +144,11 @@ export default function Bench3D() {
       };
     }
 
+    function publish(): void {
+      const rect = host?.getBoundingClientRect();
+      setStage({ bench, left: rect?.left ?? 0, top: rect?.top ?? 0 });
+    }
+
     function placeTooltip(): void {
       const { hover } = useEditorStore.getState();
       if (hover.kind !== 'pin') {
@@ -94,19 +156,23 @@ export default function Bench3D() {
         return;
       }
       const rect = host?.getBoundingClientRect();
-      const at = bench.toClient(hover.position, bench.heightAt(hover.position));
+      const at = bench.toClient(hover.position, bench.anchorHeight({ ref: hover.ref }));
       setTooltip({ ref: hover.ref, left: at.x - (rect?.left ?? 0), top: at.y - (rect?.top ?? 0) });
     }
 
     let projectId: string | undefined;
     const sync = (): void => {
       const state = useEditorStore.getState();
+      const simulation = useSimStore.getState();
       bench.sync({
         scene: sceneOf(state.project, lookupPart),
         mode: state.mode,
         hover: state.hover,
         selectedParts: state.selectedParts,
         selectedWires: state.selectedWires,
+        snapshot: simulation.snapshot,
+        overlay: simulation.overlay,
+        running: simulation.status === 'running',
       });
       // A different project (opened, restored, new) is brought into view once.
       if (state.project.id !== projectId) {
@@ -114,22 +180,46 @@ export default function Bench3D() {
         bench.frame();
       }
       placeTooltip();
+      publish();
     };
     sync();
     const stopEditor = useEditorStore.subscribe(sync);
+    const stopSimulation = useSimStore.subscribe(sync);
     const stopTheme = useUiStore.subscribe((state, previous) => {
       if (state.theme !== previous.theme) bench.applyTheme();
     });
     const withdrawDebug = exposeDebugApi({
-      benchToClient: (point) => bench.toClient(point, bench.heightAt(point)),
+      benchToClient: (point, pin) =>
+        bench.toClient(
+          point,
+          pin === undefined ? bench.heightAt(point) : bench.anchorHeight({ ref: pin }),
+        ),
       fitView: () => {
         bench.frame();
       },
+      handleToClient: (instanceId, handleId) => bench.solidToClient(instanceId, handleId),
     });
 
     // ----- pointer -----
     let grab: Grab | null = null;
     let openPress: OpenPress | null = null;
+    let operating: { gesture: ControlGesture; pointerId: number; x: number; y: number } | null =
+      null;
+
+    /** The control a solid of a part is the handle of: a knob, a button cap. */
+    const controlOn = (instanceId: string | null | undefined, solid: string | undefined) => {
+      if (instanceId === null || instanceId === undefined || solid === undefined) return null;
+      const instance = useEditorStore
+        .getState()
+        .project.parts.find((candidate) => candidate.instanceId === instanceId);
+      const part = instance === undefined ? undefined : lookupPart(instance.partId);
+      const control = part?.definition.controls?.find(
+        (candidate) => handleIdOf(candidate) === solid,
+      );
+      return instance === undefined || part === undefined || control === undefined
+        ? null
+        : new ControlGesture(instance, part, control, { x: 0, y: 0 });
+    };
 
     const onPointerDown = (event: PointerEvent): void => {
       // Alt keeps the pointer for the camera, even over a part.
@@ -141,6 +231,35 @@ export default function Bench3D() {
       // hole to pull a wire from, while nothing else is going on. Everywhere else (the
       // empty bench, a breadboard that is not selected, and any press while a part is in
       // hand or a wire is being drawn) the camera may turn; there is no selection box in 3D.
+      if (useSimStore.getState().probing) {
+        // The probe tool: a pin or a wire gets a probe, or loses the one it has.
+        const target = editor.targetAt(hit.point, hit.over);
+        if (target.kind === 'pin') useSimStore.getState().toggleProbe({ ref: target.ref });
+        if (target.kind === 'wire' || target.kind === 'bend') {
+          useSimStore.getState().toggleProbe({ wireId: target.wireId });
+        }
+        bench.controls.enabled = false;
+        window.setTimeout(() => {
+          bench.controls.enabled = true;
+        });
+        return;
+      }
+      if (editor.mode.kind === 'idle') {
+        const gesture = controlOn(hit.over, hit.solid);
+        if (gesture !== null) {
+          // Operating a part is not editing it, and must not turn the camera either.
+          bench.controls.enabled = false;
+          host.setPointerCapture(event.pointerId);
+          operating = { gesture, pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+          if (typeof hit.over === 'string') {
+            useEditorStore.setState({
+              selectedParts: new Set([hit.over]),
+              selectedWires: new Set(),
+            });
+          }
+          return;
+        }
+      }
       const action = editor.pressActionAt(hit.point, hit.over);
       if (editor.mode.kind !== 'idle' || action === 'marquee' || action === 'none') {
         openPress = {
@@ -160,6 +279,15 @@ export default function Bench3D() {
     };
 
     const onPointerMove = (event: PointerEvent): void => {
+      if (operating !== null) {
+        if (event.pointerId === operating.pointerId) {
+          operating.gesture.move({
+            x: event.clientX - operating.x,
+            y: event.clientY - operating.y,
+          });
+        }
+        return;
+      }
       const editor = useEditorStore.getState();
       if (grab !== null) {
         if (event.pointerId !== grab.pointerId) return;
@@ -188,6 +316,16 @@ export default function Bench3D() {
     };
 
     const onPointerUp = (event: PointerEvent): void => {
+      if (operating !== null) {
+        if (event.pointerId !== operating.pointerId) return;
+        operating.gesture.end();
+        if (host.hasPointerCapture(operating.pointerId)) {
+          host.releasePointerCapture(operating.pointerId);
+        }
+        operating = null;
+        bench.controls.enabled = true;
+        return;
+      }
       const editor = useEditorStore.getState();
       if (grab !== null) {
         if (event.pointerId !== grab.pointerId) return;
@@ -211,6 +349,8 @@ export default function Bench3D() {
     };
 
     const onPointerCancel = (): void => {
+      operating?.gesture.cancel();
+      operating = null;
       if (grab !== null) useEditorStore.getState().cancel();
       openPress = null;
       release();
@@ -240,7 +380,9 @@ export default function Bench3D() {
       host.removeEventListener('pointerleave', onPointerLeave);
       host.removeEventListener('contextmenu', onContextMenu);
       stopEditor();
+      stopSimulation();
       stopTheme();
+      setStage(null);
       withdrawDebug();
       bench.dispose();
     };
@@ -274,6 +416,9 @@ export default function Bench3D() {
           top={tooltip.top}
         />
       )}
+
+      {problem === null && stage !== null && <Overlays stage={stage} hoveredWire={hoveredWire} />}
+      {problem === null && <BenchTools />}
 
       {problem === null && (
         <p className="canvas__help">

@@ -8,11 +8,12 @@ The full product and technical specification is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Status
 
-Milestone **M3** — the editor works, in a 2D and a 3D view of the same bench: put parts from the
-library on a breadboard, wire them, change their properties, undo, save to a file and open it
-again. The analog engine (`packages/core`) and the part format (`packages/parts`) are in place
-underneath, but **nothing is simulated in the application yet**: the Run button arrives with
-milestone M4. Progress notes for each milestone are in
+Milestone **M4** — circuits run. Build a circuit on the bench in the 2D or the 3D view, press Run,
+and it is simulated in real time: LEDs glow with their current, a potentiometer dims them as you
+turn it, a button switches a motor through a transistor. Voltage and current can be read on every
+pin and wire, shown as colour or motion on the wires, or pinned down with a probe. Still to come:
+checks before a run and damage (M5), instruments (M6), custom parts (M7), digital and scripted
+parts (M8) and microcontrollers (M9). Progress notes for each milestone are in
 [docs/progress/](docs/progress/).
 
 ## Start

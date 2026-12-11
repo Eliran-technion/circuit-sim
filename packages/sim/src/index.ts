@@ -68,6 +68,27 @@ export {
 } from './project/edits.ts';
 
 export {
+  PART_MODEL_ERROR,
+  Simulation,
+  type PartReading,
+  type Snapshot,
+  type UnsupportedPart,
+} from './run/simulation.ts';
+
+export { WireCurrents } from './run/wire-currents.ts';
+
+export {
+  FRAME_INTERVAL_MS,
+  QUANTUM_S,
+  SimulationServer,
+  type ClientMessage,
+  type Frame,
+  type ServerMessage,
+  type SimulationHost,
+  type SimulationStatus,
+} from './run/server.ts';
+
+export {
   embedPartDefinitions,
   parseProject,
   projectFileName,

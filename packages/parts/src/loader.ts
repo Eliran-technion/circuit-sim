@@ -144,6 +144,8 @@ class Checker {
   readonly pinIds: Set<string>;
   readonly propIds: Set<string>;
   readonly controlIds: Set<string>;
+  /** Named nodes inside the model: `V()` may read them, like a pin. */
+  readonly internalNodes: Set<string>;
   svg: SvgDocument | undefined;
 
   constructor(part: PartDefinition) {
@@ -151,6 +153,19 @@ class Checker {
     this.pinIds = new Set(part.pins.map((pin) => pin.id));
     this.propIds = new Set((part.properties ?? []).map((property) => property.id));
     this.controlIds = new Set((part.controls ?? []).map((control) => control.id));
+    const elements =
+      'elements' in part.model && Array.isArray(part.model.elements) ? part.model.elements : [];
+    // A node inside the model joins at least two things; a name used once is a slip of
+    // the pen, and is reported as one.
+    const uses = new Map<string, number>();
+    for (const node of elements.flatMap((element) => element.nodes)) {
+      uses.set(node, (uses.get(node) ?? 0) + 1);
+    }
+    this.internalNodes = new Set(
+      [...uses]
+        .filter(([node, count]) => count >= 2 && !this.pinIds.has(node))
+        .map(([node]) => node),
+    );
   }
 
   error(path: string, message: string): void {
@@ -162,7 +177,7 @@ class Checker {
   }
 
   pinProblem = (name: string): string | undefined =>
-    this.pinIds.has(name)
+    this.pinIds.has(name) || this.internalNodes.has(name)
       ? undefined
       : `the part has no pin "${name}"${didYouMean(name, this.pinIds)} (pins: ${[...this.pinIds].join(', ')})`;
 

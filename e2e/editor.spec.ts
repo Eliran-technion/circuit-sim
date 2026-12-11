@@ -237,9 +237,12 @@ test.describe('editor, 2D view', () => {
     await page.mouse.down({ button: 'right' });
     await page.mouse.move(centre.x + 110, centre.y + 150, { steps: 3 });
     await page.mouse.up({ button: 'right' });
-    const panned = await pinOnScreen(page, 'BB1', 'a1');
-    expect(panned.x).toBeCloseTo(zoomed.x - 40, 0);
-    expect(panned.y).toBeCloseTo(zoomed.y + 30, 0);
+    await expect
+      .poll(async () => (await pinOnScreen(page, 'BB1', 'a1')).x)
+      .toBeCloseTo(zoomed.x - 40, 0);
+    await expect
+      .poll(async () => (await pinOnScreen(page, 'BB1', 'a1')).y)
+      .toBeCloseTo(zoomed.y + 30, 0);
 
     // Fit brings everything back into view.
     await fitView(page);

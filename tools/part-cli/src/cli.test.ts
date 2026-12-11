@@ -114,9 +114,9 @@ describe('part-cli validate', () => {
     const lines = result.stdout.trim().split('\n');
 
     expect(result.exitCode).toBe(0);
-    expect(lines.filter((line) => line.startsWith('ok    '))).toHaveLength(19);
+    expect(lines.filter((line) => line.startsWith('ok    '))).toHaveLength(21);
     expect(lines.filter((line) => line.startsWith('FAIL'))).toEqual([]);
-    expect(lines.at(-1)).toBe('19 parts are valid.');
+    expect(lines.at(-1)).toBe('21 parts are valid.');
   });
 
   it('reports a bad file with precise errors and exit code 1', async () => {
@@ -268,9 +268,9 @@ describe('part-cli preview', () => {
 
     expect(result.exitCode).toBe(0);
     for (const text of [
-      'Potentiometer  (potentiometer 1.0.0)',
+      'Potentiometer  (potentiometer 1.1.0)',
       '  passive, Generic',
-      'Drawing  9.9 x 9.9 mm, 3D model of 5 solids',
+      'Drawing  9.9 x 9.9 mm, 3D model of 6 solids',
       'Model    subcircuit, 2 elements',
       'Pins',
       '  2   Wiper',

@@ -1,5 +1,6 @@
 import { saveProjectAsFile } from '../persistence/project-io.ts';
 import { useEditorStore } from '../state/editor-store.ts';
+import { useSimStore } from '../state/sim-store.ts';
 
 /** True while the user is typing somewhere; the editor's single-key shortcuts stay out of the way. */
 function isTyping(target: EventTarget | null): boolean {
@@ -66,7 +67,11 @@ export function handleShortcut(event: KeyboardEvent): boolean {
 
   switch (key) {
     case 'escape':
-      editor.cancel();
+      if (useSimStore.getState().probing && editor.mode.kind === 'idle') {
+        useSimStore.getState().setProbing(false);
+      } else {
+        editor.cancel();
+      }
       return true;
     case 'delete':
       editor.deleteSelection();

@@ -2,7 +2,15 @@ import type { LoadedPart } from '@circuit-sim/parts';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { catalogByCategory, lookupPart } from '../library/catalog.ts';
-import { FLAT_BLOCK_HEIGHT_MM, PartFactory, meshOf, seatHeight, topHeight } from './part-model.ts';
+import {
+  FLAT_BLOCK_HEIGHT_MM,
+  PartFactory,
+  applySolidBindings,
+  meshOf,
+  movableSolids,
+  seatHeight,
+  topHeight,
+} from './part-model.ts';
 import { wireLift, wirePath } from './wire-path.ts';
 
 const parts: LoadedPart[] = [...catalogByCategory().values()].flat().map((entry) => entry.part);
@@ -132,6 +140,105 @@ describe('3D model of a part', () => {
     expect(box.min.y).toBeCloseTo(0, 6);
     expect(box.getSize(new THREE.Vector3()).x).toBeCloseTo(visual.widthMm, 6);
     expect(meshesOf(object).some((mesh) => mesh.userData.decal === true)).toBe(true);
+  });
+});
+
+describe('3D bindings', () => {
+  const factory = new PartFactory(1, () => undefined);
+  const live = (partId: string) => {
+    const part = mustLookup(partId);
+    const object = factory.instantiate(part);
+    const solids = movableSolids(object);
+    return {
+      part,
+      solids,
+      solid: (id: string): THREE.Object3D => {
+        const found = solids.get(id);
+        if (found === undefined) throw new Error(`no solid ${id}`);
+        return found;
+      },
+    };
+  };
+  const materialOf = (object: THREE.Object3D): THREE.MeshStandardMaterial =>
+    meshesOf(object)[0]?.material as THREE.MeshStandardMaterial;
+
+  it('makes an LED glow in its own colour, by the amount the binding says', () => {
+    const led = live('led-5mm-red');
+    const dome = materialOf(led.solid('dome'));
+    expect(dome.emissiveIntensity).toBe(1);
+    expect(dome.emissive.getHex()).toBe(0);
+
+    applySolidBindings(led.solids, led.part, [0.5, 0.5]);
+    expect(dome.emissive.getHexString()).toBe(dome.color.getHexString());
+    expect(dome.emissiveIntensity).toBeCloseTo(0.9, 9);
+
+    applySolidBindings(led.solids, led.part, [0, 0]);
+    expect(dome.emissiveIntensity).toBe(0);
+  });
+
+  it('turns the pointer of a potentiometer about the knob, clockwise seen from above', () => {
+    const pot = live('potentiometer');
+    const pointer = pot.solid('pointer');
+    const rest = pointer.position.clone();
+    // At rest the pointer lies from the knob's centre towards the far side (scene -z).
+    expect(rest.z).toBeLessThan(-0.7);
+
+    applySolidBindings(pot.solids, pot.part, [90]);
+    // A quarter turn clockwise seen from above: it now points to the right (scene +x).
+    expect(pointer.position.x).toBeCloseTo(1.1, 6);
+    expect(pointer.position.z).toBeCloseTo(-0.75, 6);
+    expect(pointer.position.y).toBeCloseTo(rest.y, 9);
+
+    applySolidBindings(pot.solids, pot.part, [0]);
+    expect(pointer.position.distanceTo(rest)).toBeCloseTo(0, 9);
+    expect(pointer.quaternion.angleTo(new THREE.Quaternion())).toBeCloseTo(0, 9);
+  });
+
+  it('pushes a button cap down and slides a switch along', () => {
+    const button = live('push-button-6mm');
+    const cap = button.solid('cap');
+    const up = cap.position.y;
+    applySolidBindings(button.solids, button.part, [-0.8]);
+    expect(cap.position.y).toBeCloseTo(up - 0.8, 9);
+    applySolidBindings(button.solids, button.part, [0]);
+    expect(cap.position.y).toBeCloseTo(up, 9);
+
+    const slide = live('slide-switch-spdt');
+    const slider = slide.solid('slider');
+    const left = slider.position.x;
+    applySolidBindings(slide.solids, slide.part, [2.1]);
+    expect(slider.position.x).toBeCloseTo(left + 2.1, 9);
+  });
+
+  it('spins the propeller of a motor and fades it into a blur', () => {
+    const motor = live('motor-dc');
+    const rotor = motor.solid('rotor');
+    const blur = motor.solid('blur');
+    expect(blur.visible).toBe(true);
+
+    applySolidBindings(motor.solids, motor.part, [0, 1, 0]);
+    expect(blur.visible).toBe(false);
+    expect(materialOf(rotor).opacity).toBe(1);
+
+    applySolidBindings(motor.solids, motor.part, [90, 0.25, 0.45]);
+    // A quarter turn about the shaft: the blade that lay along x now lies along z.
+    const along = new THREE.Vector3(1, 0, 0).applyQuaternion(rotor.quaternion);
+    expect(Math.abs(along.z)).toBeCloseTo(1, 6);
+    expect(rotor.position.y).toBeCloseTo(33.5, 6);
+    expect(materialOf(rotor).opacity).toBe(0.25);
+    expect(materialOf(rotor).transparent).toBe(true);
+    expect(blur.visible).toBe(true);
+    expect(materialOf(blur).opacity).toBe(0.45);
+  });
+
+  it('leaves other instances of the same part alone', () => {
+    const first = live('led-5mm-red');
+    const second = live('led-5mm-red');
+
+    applySolidBindings(first.solids, first.part, [1, 1]);
+
+    expect(materialOf(first.solid('dome')).emissiveIntensity).toBeCloseTo(1.8, 9);
+    expect(materialOf(second.solid('dome')).emissive.getHex()).toBe(0);
   });
 });
 

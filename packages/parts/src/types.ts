@@ -156,8 +156,15 @@ export type Solid =
 export interface SolidBinding {
   /** `id` of the solid to drive. */
   solid: string;
-  /** `emissive` and `opacity` take 0..1; `visible` takes a truth value. */
-  property: 'emissive' | 'opacity' | 'visible';
+  /**
+   * `emissive` and `opacity` take 0..1; `visible` takes a truth value; `angle` turns the
+   * solid, in degrees; `dx`, `dy` and `dz` shift it, in millimetres.
+   */
+  property: 'emissive' | 'opacity' | 'visible' | 'angle' | 'dx' | 'dy' | 'dz';
+  /** For `angle`: the axis to turn about. Default: a cylinder's own axis, otherwise z. */
+  axis?: 'x' | 'y' | 'z';
+  /** For `angle`: a point the axis passes through. Default: the centre of the solid. */
+  about?: Vector3;
   expr: string;
 }
 

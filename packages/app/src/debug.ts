@@ -1,7 +1,9 @@
+import type { PinRef } from '@circuit-sim/core';
 import type { Point, Project } from '@circuit-sim/sim';
 import { sceneOf, type HitTarget } from './editor/scene.ts';
 import { lookupPart } from './library/catalog.ts';
 import { useEditorStore, type Mode } from './state/editor-store.ts';
+import { useSimStore } from './state/sim-store.ts';
 
 /**
  * A small read-only window into the app for the browser tests and for debugging from
@@ -9,10 +11,18 @@ import { useEditorStore, type Mode } from './state/editor-store.ts';
  * nothing but the zoom.
  */
 export interface ViewApi {
-  /** Screen position (client pixels) of a bench position, in the active view. */
-  benchToClient(point: Point): Point;
+  /**
+   * Screen position (client pixels) of a bench position, in the active view. When the
+   * position is that of a pin, naming the pin lets the 3D view use the pin's height.
+   */
+  benchToClient(point: Point, pin?: PinRef): Point;
   /** Brings the whole project into view. */
   fitView(): void;
+  /**
+   * Screen position of the thing a control is operated through: the element of the 2D
+   * drawing, or the 3D solid, with this id. Null when the view shows no such thing.
+   */
+  handleToClient(instanceId: string, handleId: string): Point | null;
 }
 
 export interface DebugApi extends ViewApi {
@@ -21,6 +31,18 @@ export interface DebugApi extends ViewApi {
   pinToClient(instanceId: string, pinId: string): Point | null;
   /** Screen position of the centre of a part, or null if there is no such part. */
   partToClient(instanceId: string): Point | null;
+  /** What the simulation last reported: its state, and the readings asked for. */
+  simulation(): {
+    status: string;
+    time: number | null;
+    speed: number;
+    issues: string[];
+    probes: number;
+  };
+  /** Voltage of the net a pin is on, or null when there is no reading. */
+  voltage(instanceId: string, pinId: string): number | null;
+  /** Current flowing into a part at a pin, or null when there is no reading. */
+  current(instanceId: string, pinId: string): number | null;
   /** What the editor is in the middle of, what the pointer is over and what is selected. */
   editor(): {
     mode: Mode;
@@ -45,8 +67,24 @@ export function exposeDebugApi(view: ViewApi): () => void {
     project,
     pinToClient: (instanceId, pinId) => {
       const position = sceneOf(project(), lookupPart).pinPosition({ instanceId, pinId });
-      return position === undefined ? null : view.benchToClient(position);
+      return position === undefined ? null : view.benchToClient(position, { instanceId, pinId });
     },
+    simulation: () => {
+      const state = useSimStore.getState();
+      return {
+        status: state.status,
+        time: state.snapshot?.time ?? null,
+        speed: state.speed,
+        issues: (state.snapshot?.issues ?? []).map((issue) => issue.ruleId),
+        probes: state.probes.length,
+      };
+    },
+    voltage: (instanceId, pinId) => {
+      const net = sceneOf(project(), lookupPart).nets.netOf({ instanceId, pinId });
+      return (net === undefined ? undefined : useSimStore.getState().snapshot?.nets[net]) ?? null;
+    },
+    current: (instanceId, pinId) =>
+      useSimStore.getState().snapshot?.parts[instanceId]?.currents[pinId] ?? null,
     editor: () => {
       const state = useEditorStore.getState();
       return {

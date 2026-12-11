@@ -1,6 +1,7 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { useEditorStore } from './state/editor-store.ts';
+import { disconnectSimulation, useSimStore } from './state/sim-store.ts';
 import { useUiStore } from './state/ui-store.ts';
 
 // jsdom has no layout, so it leaves out the parts of the DOM that depend on one. The
@@ -27,6 +28,7 @@ provide(Element.prototype, 'setPointerCapture', () => undefined);
 provide(Element.prototype, 'releasePointerCapture', () => undefined);
 provide(Element.prototype, 'hasPointerCapture', () => false);
 provide(document, 'elementFromPoint', () => null);
+provide(document, 'elementsFromPoint', () => []);
 
 // Vitest runs without injected globals, so Testing Library cannot register its own cleanup.
 afterEach(() => {
@@ -34,5 +36,7 @@ afterEach(() => {
   window.localStorage.clear();
   delete document.documentElement.dataset.theme;
   useUiStore.setState(useUiStore.getInitialState(), true);
+  disconnectSimulation();
+  useSimStore.setState(useSimStore.getInitialState(), true);
   useEditorStore.setState(useEditorStore.getInitialState(), true);
 });

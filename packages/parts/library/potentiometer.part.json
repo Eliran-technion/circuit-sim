@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "id": "potentiometer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "meta": {
     "name": "Potentiometer",
     "manufacturer": "Generic",
@@ -101,6 +101,14 @@
           "material": "plastic"
         },
         {
+          "id": "pointer",
+          "shape": "box",
+          "center": [4.95, 3.1, 7.1],
+          "size": [0.6, 2.1, 0.3],
+          "color": "#424242",
+          "material": "plastic"
+        },
+        {
           "shape": "tube",
           "path": [
             [2.41, 8.6, 0.5],
@@ -129,6 +137,14 @@
           "radius": 0.3,
           "color": "#b0b4b8",
           "material": "metal"
+        }
+      ],
+      "bindings": [
+        {
+          "solid": "pointer",
+          "property": "angle",
+          "about": [4.95, 4.2, 7.1],
+          "expr": "270 * ctl.position - 135"
         }
       ]
     }

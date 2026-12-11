@@ -16,6 +16,7 @@ interface BenchWindow {
     benchToClient(point: ScreenPoint): ScreenPoint;
     pinToClient(instanceId: string, pinId: string): ScreenPoint | null;
     partToClient(instanceId: string): ScreenPoint | null;
+    handleToClient(instanceId: string, handleId: string): ScreenPoint | null;
     fitView(): void;
     project(): {
       name: string;
@@ -29,6 +30,15 @@ interface BenchWindow {
       }[];
     };
     editor(): { mode: { kind: string }; selectedParts: string[]; selectedWires: string[] };
+    simulation(): {
+      status: string;
+      time: number | null;
+      speed: number;
+      issues: string[];
+      probes: number;
+    };
+    voltage(instanceId: string, pinId: string): number | null;
+    current(instanceId: string, pinId: string): number | null;
   };
 }
 
@@ -38,6 +48,50 @@ export async function projectOf(page: Page) {
 
 export async function editorOf(page: Page) {
   return page.evaluate(() => (window as unknown as BenchWindow).circuitSim?.editor());
+}
+
+export async function simulationOf(page: Page) {
+  const state = await page.evaluate(() =>
+    (window as unknown as BenchWindow).circuitSim?.simulation(),
+  );
+  if (state === undefined) throw new Error('the bench is not ready');
+  return state;
+}
+
+/** Current flowing into a part at a pin, A; NaN when the simulation has no reading. */
+export async function currentAt(page: Page, instanceId: string, pinId: string): Promise<number> {
+  return page.evaluate(
+    ([instance, pin]) =>
+      (window as unknown as BenchWindow).circuitSim?.current(instance ?? '', pin ?? '') ??
+      Number.NaN,
+    [instanceId, pinId],
+  );
+}
+
+/** Voltage of the net a pin is on, V; NaN when the simulation has no reading. */
+export async function voltageAt(page: Page, instanceId: string, pinId: string): Promise<number> {
+  return page.evaluate(
+    ([instance, pin]) =>
+      (window as unknown as BenchWindow).circuitSim?.voltage(instance ?? '', pin ?? '') ??
+      Number.NaN,
+    [instanceId, pinId],
+  );
+}
+
+/** Opens a project file through the app's own "Open file". */
+export async function openProjectFile(page: Page, file: string, parts: number): Promise<void> {
+  await page.locator('#open-project-file').setInputFiles(file);
+  await expect.poll(async () => (await projectOf(page))?.parts.length ?? 0).toBe(parts);
+}
+
+/** Presses Run and waits until the circuit is really running. */
+export async function runCircuit(page: Page): Promise<void> {
+  await page
+    .getByRole('group', { name: 'Simulation' })
+    .getByRole('button', { name: 'Run' })
+    .click();
+  await expect.poll(async () => (await simulationOf(page)).status).toBe('running');
+  await expect.poll(async () => (await simulationOf(page)).time ?? 0).toBeGreaterThan(0.05);
 }
 
 /** Where a pin is on screen right now. */
@@ -57,6 +111,18 @@ export async function partOnScreen(page: Page, instanceId: string) {
     instanceId,
   );
   if (point === null) throw new Error(`${instanceId} is not on the bench`);
+  return point;
+}
+
+/** Where the handle of a control (a knob, a button cap) is on screen, in either view. */
+export async function handleOnScreen(page: Page, instanceId: string, handleId: string) {
+  const point = await page.evaluate(
+    ([instance, handle]) =>
+      (window as unknown as BenchWindow).circuitSim?.handleToClient(instance ?? '', handle ?? '') ??
+      null,
+    [instanceId, handleId],
+  );
+  if (point === null) throw new Error(`${instanceId} has no handle "${handleId}" in this view`);
   return point;
 }
 

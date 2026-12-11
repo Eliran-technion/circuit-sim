@@ -17,6 +17,7 @@ import {
   removeParts,
   removeWires,
   renameProject,
+  setPartControl,
   rotateVector,
   samePin,
   setPartProperty,
@@ -146,6 +147,11 @@ export interface EditorState {
   redo(): void;
   removeLastBend(): void;
   setProperty(instanceId: string, propertyId: string, value: Scalar): void;
+  /**
+   * Operates a control of a part: turns a knob, presses a button. This is using the
+   * circuit, not editing it, so it is not a step that undo goes back over.
+   */
+  setControl(instanceId: string, controlId: string, value: Scalar): void;
   setWireColor(wireId: string, color: string): void;
   rename(name: string): void;
   /** Replaces the whole project: a new one, one opened from a file, one restored at start-up. */
@@ -730,6 +736,14 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     setProperty: (instanceId, propertyId, value) => {
       attempt(() => {
         commit(setPartProperty(get().project, instanceId, propertyId, value, lookupPart));
+      });
+    },
+
+    setControl: (instanceId, controlId, value) => {
+      attempt(() => {
+        const { project } = get();
+        const next = setPartControl(project, instanceId, controlId, value, lookupPart);
+        if (next !== project) set({ project: next });
       });
     },
 

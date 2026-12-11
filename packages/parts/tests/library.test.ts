@@ -11,7 +11,7 @@ const files = libraryFiles();
 const ids = files.map((file) => file.replace('.part.json', ''));
 
 describe('built-in library', () => {
-  it('holds the parts of milestones M2 and M3', () => {
+  it('holds the parts of milestones M2 to M4', () => {
     expect(ids).toEqual([
       'battery-9v',
       'breadboard-full',
@@ -27,10 +27,12 @@ describe('built-in library', () => {
       'led-5mm-red',
       'led-5mm-white',
       'led-5mm-yellow',
+      'motor-dc',
       'potentiometer',
       'push-button-6mm',
       'resistor',
       'slide-switch-spdt',
+      'transistor-2n2222',
       'zener-bzx55c5v1',
     ]);
   });

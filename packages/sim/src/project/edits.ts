@@ -35,6 +35,7 @@ export function referencePrefix(definition: PartDefinition): string {
   if (id.startsWith('led')) return 'LED';
   if (id.startsWith('diode') || id.startsWith('zener')) return 'D';
   if (tags.includes('battery')) return 'BAT';
+  if (tags.includes('motor')) return 'MOT';
   if (tags.includes('transistor')) return 'Q';
   switch (definition.meta.category) {
     case 'switches-input':

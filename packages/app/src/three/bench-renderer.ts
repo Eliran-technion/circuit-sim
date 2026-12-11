@@ -7,15 +7,20 @@ import {
   isBreadboard,
   localToBench,
   partBounds,
+  pinPosition,
   type PartLookup,
   type Point,
+  type Snapshot,
 } from '@circuit-sim/sim';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { restingSolids } from '../editor/live.ts';
+import { flowSpeed, voltageColor, voltageRange } from '../editor/overlay.ts';
 import type { HitTarget, Scene as BenchScene } from '../editor/scene.ts';
 import type { Mode } from '../state/editor-store.ts';
-import { PartFactory, seatHeight } from './part-model.ts';
+import type { Overlay } from '../state/sim-store.ts';
+import { PartFactory, applySolidBindings, movableSolids, seatHeight } from './part-model.ts';
 import { wirePath, type WirePoint } from './wire-path.ts';
 
 /** Everything the 3D view shows, as the editor knows it. */
@@ -25,6 +30,11 @@ export interface BenchState {
   readonly hover: HitTarget;
   readonly selectedParts: ReadonlySet<string>;
   readonly selectedWires: ReadonlySet<string>;
+  /** The simulation's latest readings; null while it is stopped. */
+  readonly snapshot: Snapshot | null;
+  readonly overlay: Overlay;
+  /** True while simulation time advances: the flow marks move. */
+  readonly running: boolean;
 }
 
 /** Where the pointer's line of sight meets the bench or something on it. */
@@ -33,6 +43,8 @@ export interface Pick {
   readonly point: Point;
   /** Height above the bench at which it was met, mm. */
   readonly height: number;
+  /** Id of the solid that was met, when it has one: a knob, a button cap. */
+  readonly solid: string | undefined;
   /** The part whose solids were met, null for none; undefined when nothing was looked for. */
   readonly over: string | null | undefined;
 }
@@ -56,14 +68,27 @@ interface PartEntry {
   readonly object: THREE.Object3D;
   /** Which part it was built from; a different one means rebuild. */
   readonly key: string;
+  /** The solids a binding can reach, by id. */
+  readonly solids: ReadonlyMap<string, THREE.Object3D>;
 }
 
 interface WireEntry {
   readonly object: THREE.Group;
+  /** Route and selection: when this changes the wire is built again. */
   readonly signature: string;
   readonly tube: THREE.BufferGeometry | undefined;
   readonly material: THREE.MeshStandardMaterial;
+  /** The centre line, and the distance along it at each of its points. */
+  readonly path: readonly THREE.Vector3[];
+  readonly along: readonly number[];
 }
+
+/** How near the pointer must be, in space, to a pin that stands above the bench, mm. */
+const RAISED_PIN_REACH_MM = 4;
+
+/** Distance between two flow marks on a wire, mm. */
+const FLOW_SPACING_MM = 3.5;
+const MAX_FLOW_MARKS = 4000;
 
 /**
  * The 3D bench (decision D31): the same project as the 2D view, drawn with three.js.
@@ -115,6 +140,10 @@ export class BenchRenderer {
     opacity: 0.75,
   });
   private readonly netMarkers: THREE.InstancedMesh;
+  /** The marks of the current overlay: beads that travel along the wires. */
+  private readonly flowMarks: THREE.InstancedMesh;
+  private readonly flowOffsets = new Map<string, number>();
+  private lastFlowTime = 0;
   private readonly selectionColor = new THREE.Color();
 
   private ghost: { partId: string; object: THREE.Group } | undefined;
@@ -183,7 +212,21 @@ export class BenchRenderer {
     this.netMarkers.count = 0;
     this.netMarkers.frustumCulled = false;
 
-    this.world.add(this.partsGroup, this.wiresGroup, this.overlayGroup, this.netMarkers);
+    this.flowMarks = new THREE.InstancedMesh(
+      new THREE.SphereGeometry(0.62, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xfff3c4, toneMapped: false }),
+      MAX_FLOW_MARKS,
+    );
+    this.flowMarks.count = 0;
+    this.flowMarks.frustumCulled = false;
+
+    this.world.add(
+      this.partsGroup,
+      this.wiresGroup,
+      this.overlayGroup,
+      this.netMarkers,
+      this.flowMarks,
+    );
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
@@ -214,6 +257,7 @@ export class BenchRenderer {
       if (this.disposed) return;
       this.frameRequest = requestAnimationFrame(tick);
       const moved = this.controls.update();
+      this.moveFlowMarks();
       if (moved || this.dirty) {
         this.dirty = false;
         this.renderer.render(this.world, this.camera);
@@ -325,7 +369,7 @@ export class BenchRenderer {
     this.dirty = true;
   }
 
-  private syncParts({ scene }: BenchState): void {
+  private syncParts({ scene, snapshot }: BenchState): void {
     const present = new Set<string>();
     for (const instance of scene.project.parts) {
       present.add(instance.instanceId);
@@ -340,7 +384,7 @@ export class BenchRenderer {
             ? new THREE.Mesh(this.missingGeometry, this.missingMaterial)
             : this.factory.instantiate(part);
         object.userData.instanceId = instance.instanceId;
-        entry = { object, key };
+        entry = { object, key, solids: movableSolids(object) };
         this.parts.set(instance.instanceId, entry);
         this.partsGroup.add(object);
       }
@@ -351,6 +395,13 @@ export class BenchRenderer {
       );
       // The bench turns parts clockwise as seen from above; about the up axis that is negative.
       entry.object.rotation.y = -THREE.MathUtils.degToRad(instance.rotation);
+      if (part !== undefined && part.solidBindings.length > 0) {
+        applySolidBindings(
+          entry.solids,
+          part,
+          snapshot?.parts[instance.instanceId]?.solids ?? restingSolids(part, instance),
+        );
+      }
     }
     for (const [instanceId, entry] of this.parts) {
       if (present.has(instanceId)) continue;
@@ -359,8 +410,10 @@ export class BenchRenderer {
     }
   }
 
-  private syncWires({ scene, selectedWires }: BenchState): void {
+  private syncWires({ scene, selectedWires, snapshot, overlay }: BenchState): void {
     const present = new Set<string>();
+    const voltages = overlay === 'voltage' && snapshot !== null ? snapshot.nets : null;
+    const scale = voltages === null ? 1 : voltageRange(voltages);
     for (const wire of scene.project.wires) {
       const route = scene.wirePoints.get(wire.id);
       if (route === undefined) continue;
@@ -371,50 +424,71 @@ export class BenchRenderer {
         this.pinHeight(scene, wire.to),
       );
       const selected = selectedWires.has(wire.id);
-      const signature = `${wire.color}|${selected}|${this.selectionColor.getHexString()}|${path
+      const signature = `${selected}|${path
         .map((point) => `${point.x},${point.y},${point.height}`)
         .join(' ')}`;
-      const previous = this.wires.get(wire.id);
-      if (previous?.signature === signature) continue;
-      if (previous !== undefined) this.removeWire(wire.id, previous);
-
-      const object = new THREE.Group();
-      const material = new THREE.MeshStandardMaterial({ color: wire.color, roughness: 0.55 });
-      if (selected) {
-        material.emissive.copy(this.selectionColor);
-        material.emissiveIntensity = 0.6;
+      let entry = this.wires.get(wire.id);
+      if (entry?.signature !== signature) {
+        if (entry !== undefined) this.removeWire(wire.id, entry);
+        entry = this.buildWire(wire.path, path, signature, selected);
+        this.wires.set(wire.id, entry);
+        this.wiresGroup.add(entry.object);
       }
-      let tube: THREE.BufferGeometry | undefined;
-      if (path.length >= 2) {
-        const curve = new THREE.CatmullRomCurve3(path.map(toVector), false, 'centripetal');
-        tube = new THREE.TubeGeometry(curve, path.length * 2, WIRE_RADIUS_MM, 10);
-        const mesh = new THREE.Mesh(tube, material);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        object.add(mesh);
-      }
-      // The bare ends that go into the holes.
-      for (const end of [path[0], path[path.length - 1]]) {
-        if (end === undefined) continue;
-        const stub = new THREE.Mesh(this.stubGeometry, this.stubMaterial);
-        stub.position.set(end.x, end.height - 1.3, end.y);
-        object.add(stub);
-      }
-      if (selected) {
-        for (const bend of wire.path) {
-          const at = path.find((point) => point.x === bend.x && point.y === bend.y);
-          if (at === undefined) continue;
-          const handle = new THREE.Mesh(this.handleGeometry, this.accentMaterial);
-          handle.position.copy(toVector(at));
-          object.add(handle);
-        }
-      }
-      this.wiresGroup.add(object);
-      this.wires.set(wire.id, { object, signature, tube, material });
+      // Colour and highlight change far more often than the route, and cost nothing.
+      const net = voltages === null ? undefined : scene.nets.netOf(wire.from);
+      const voltage = net === undefined ? undefined : voltages?.[net];
+      entry.material.color.set(voltage === undefined ? wire.color : voltageColor(voltage, scale));
+      entry.material.emissive.copy(selected ? this.selectionColor : new THREE.Color(0));
+      entry.material.emissiveIntensity = selected ? 0.6 : 0;
     }
     for (const [wireId, entry] of this.wires) {
       if (!present.has(wireId)) this.removeWire(wireId, entry);
     }
+  }
+
+  private buildWire(
+    bends: readonly Point[],
+    path: readonly WirePoint[],
+    signature: string,
+    selected: boolean,
+  ): WireEntry {
+    const object = new THREE.Group();
+    const material = new THREE.MeshStandardMaterial({ roughness: 0.55 });
+    const points = path.map(toVector);
+    const along: number[] = [0];
+    for (let i = 1; i < points.length; i++) {
+      const from = points[i - 1];
+      const to = points[i];
+      along.push(
+        (along[i - 1] ?? 0) + (from === undefined || to === undefined ? 0 : from.distanceTo(to)),
+      );
+    }
+    let tube: THREE.BufferGeometry | undefined;
+    if (points.length >= 2) {
+      const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
+      tube = new THREE.TubeGeometry(curve, points.length * 2, WIRE_RADIUS_MM, 10);
+      const mesh = new THREE.Mesh(tube, material);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      object.add(mesh);
+    }
+    // The bare ends that go into the holes.
+    for (const end of [path[0], path[path.length - 1]]) {
+      if (end === undefined) continue;
+      const stub = new THREE.Mesh(this.stubGeometry, this.stubMaterial);
+      stub.position.set(end.x, end.height - 1.3, end.y);
+      object.add(stub);
+    }
+    if (selected) {
+      for (const bend of bends) {
+        const at = path.find((point) => point.x === bend.x && point.y === bend.y);
+        if (at === undefined) continue;
+        const handle = new THREE.Mesh(this.handleGeometry, this.accentMaterial);
+        handle.position.copy(toVector(at));
+        object.add(handle);
+      }
+    }
+    return { object, signature, tube, material, path: points, along };
   }
 
   private removeWire(wireId: string, entry: WireEntry): void {
@@ -422,6 +496,72 @@ export class BenchRenderer {
     entry.tube?.dispose();
     entry.material.dispose();
     this.wires.delete(wireId);
+    this.flowOffsets.delete(wireId);
+  }
+
+  /**
+   * The current overlay: beads travel along each wire at a speed proportional to its
+   * current, towards where the current goes. Called every frame; it moves them only
+   * while simulation time advances and hides them when there is nothing to show.
+   */
+  private moveFlowMarks(): void {
+    const state = this.state;
+    const now = performance.now();
+    const seconds = Math.min(0.1, (now - this.lastFlowTime) / 1000);
+    this.lastFlowTime = now;
+    if (state?.overlay !== 'current' || state.snapshot === null) {
+      if (this.flowMarks.count > 0) {
+        this.flowMarks.count = 0;
+        this.dirty = true;
+      }
+      return;
+    }
+    const matrix = new THREE.Matrix4();
+    let count = 0;
+    for (const [wireId, entry] of this.wires) {
+      const speed = flowSpeed(state.snapshot.wires[wireId] ?? 0);
+      const length = entry.along[entry.along.length - 1] ?? 0;
+      if (speed === 0 || length === 0) continue;
+      let offset = this.flowOffsets.get(wireId) ?? 0;
+      if (state.running)
+        offset =
+          (((offset + speed * seconds) % FLOW_SPACING_MM) + FLOW_SPACING_MM) % FLOW_SPACING_MM;
+      this.flowOffsets.set(wireId, offset);
+      let segment = 1;
+      for (
+        let distance = offset;
+        distance < length && count < MAX_FLOW_MARKS;
+        distance += FLOW_SPACING_MM
+      ) {
+        while (segment < entry.along.length - 1 && (entry.along[segment] ?? length) < distance)
+          segment++;
+        const from = entry.path[segment - 1];
+        const to = entry.path[segment];
+        if (from === undefined || to === undefined) break;
+        const start = entry.along[segment - 1] ?? 0;
+        const span = (entry.along[segment] ?? length) - start;
+        const t = span === 0 ? 0 : (distance - start) / span;
+        matrix.makeTranslation(
+          from.x + (to.x - from.x) * t,
+          from.y + (to.y - from.y) * t,
+          from.z + (to.z - from.z) * t,
+        );
+        this.flowMarks.setMatrixAt(count++, matrix);
+      }
+    }
+    this.flowMarks.count = count;
+    this.flowMarks.instanceMatrix.needsUpdate = true;
+    // The marks move, or have just stopped: either way the picture has changed.
+    if (state.running || count > 0) this.dirty = true;
+  }
+
+  /** Height at which a probe's label belongs: on its pin, or at the top of its wire. */
+  anchorHeight(target: { ref: PinRef } | { wireId: string }): number {
+    const scene = this.state?.scene;
+    if (scene === undefined) return 0;
+    if ('ref' in target) return this.pinHeight(scene, target.ref);
+    const entry = this.wires.get(target.wireId);
+    return entry === undefined ? 0 : Math.max(0, ...entry.path.map((point) => point.y));
   }
 
   private syncOverlays({ scene, mode, hover, selectedParts }: BenchState): void {
@@ -605,6 +745,7 @@ export class BenchRenderer {
       );
       if (hit !== undefined) {
         let over: string | null = null;
+        const solidId: unknown = hit.object.userData.solidId;
         for (
           let object: THREE.Object3D | null = hit.object;
           object !== null;
@@ -617,9 +758,10 @@ export class BenchRenderer {
           }
         }
         return {
-          point: { x: hit.point.x, y: hit.point.z },
+          point: this.raisedPinNear(over, hit.point) ?? { x: hit.point.x, y: hit.point.z },
           height: Math.max(0, hit.point.y),
           over,
+          solid: typeof solidId === 'string' ? solidId : undefined,
         };
       }
     }
@@ -630,7 +772,57 @@ export class BenchRenderer {
     );
     return at === null
       ? null
-      : { point: { x: at.x, y: at.z }, height, over: planeHeight === undefined ? null : undefined };
+      : {
+          point: { x: at.x, y: at.z },
+          height,
+          over: planeHeight === undefined ? null : undefined,
+          solid: undefined,
+        };
+  }
+
+  /**
+   * The terminals of a battery or a motor are above the bench, so the line of sight meets
+   * them away from the spot on the bench that the editor knows them by. When the pointer
+   * is on a part, within reach of one of its raised pins, the answer is that pin's place.
+   */
+  private raisedPinNear(instanceId: string | null, hit: THREE.Vector3): Point | undefined {
+    const scene = this.state?.scene;
+    const instance =
+      instanceId === null
+        ? undefined
+        : scene?.project.parts.find((part) => part.instanceId === instanceId);
+    const definition = instance === undefined ? undefined : scene?.definitionOf(instance);
+    const heights = definition?.visual.model3d?.pinHeights;
+    if (
+      scene === undefined ||
+      instance === undefined ||
+      definition === undefined ||
+      heights === undefined
+    ) {
+      return undefined;
+    }
+    const base = this.baseHeight(scene, instance.instanceId);
+    let best: { position: Point; distance: number } | undefined;
+    for (const [pinId, height] of Object.entries(heights)) {
+      const position = pinPosition(definition, instance, pinId);
+      if (position === undefined || height <= 0) continue;
+      const distance = hit.distanceTo(new THREE.Vector3(position.x, base + height, position.y));
+      if (distance <= RAISED_PIN_REACH_MM && (best === undefined || distance < best.distance)) {
+        best = { position, distance };
+      }
+    }
+    return best?.position;
+  }
+
+  /** Where the middle of a solid of a part appears on screen, or null when there is none. */
+  solidToClient(instanceId: string, solidId: string): Point | null {
+    const solid = this.parts.get(instanceId)?.solids.get(solidId);
+    if (solid === undefined) return null;
+    this.world.updateMatrixWorld();
+    const centre = new THREE.Box3().setFromObject(solid).getCenter(new THREE.Vector3());
+    // Aim at its top, which is what is in sight from above.
+    const top = new THREE.Box3().setFromObject(solid).max.y;
+    return this.toClient({ x: centre.x, y: centre.z }, top);
   }
 
   /** Where a bench position at a height appears on screen, in client pixels. */
@@ -658,6 +850,9 @@ export class BenchRenderer {
     this.environment.dispose();
     this.netMarkers.geometry.dispose();
     this.netMarkers.dispose();
+    this.flowMarks.geometry.dispose();
+    (this.flowMarks.material as THREE.Material).dispose();
+    this.flowMarks.dispose();
     for (const resource of [
       this.stubGeometry,
       this.stubMaterial,

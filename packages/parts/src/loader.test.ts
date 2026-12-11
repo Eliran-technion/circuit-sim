@@ -553,6 +553,70 @@ describe('loadPart: the drawing', () => {
     expect(errorsOf(broken(change))).toEqual(expected);
   });
 
+  it('lets V() read a named node inside the model, as it reads a pin', () => {
+    const part = mustLoad(
+      broken((p) => {
+        p.model = {
+          kind: 'subcircuit',
+          elements: [
+            { id: 'top', type: 'resistor', nodes: ['A', 'mid'], params: { r: 1000 } },
+            { id: 'bottom', type: 'resistor', nodes: ['mid', 'B'], params: { r: 1000 } },
+          ],
+        };
+        p.visual.bindings = [{ selector: '#dot', attr: 'opacity', expr: "V('mid', 'B') / 5" }];
+      }),
+    );
+
+    expect([...(part.bindings[0]?.expr.analysis.pins ?? [])]).toEqual(['mid', 'B']);
+    // A name that is neither a pin nor a node of the model is still an error.
+    expect(
+      errorsOf(
+        broken((p) => {
+          p.visual.bindings = [{ selector: '#dot', attr: 'opacity', expr: "V('nowhere')" }];
+        }),
+      ),
+    ).toEqual([
+      'visual.bindings[0].expr: the part has no pin "nowhere" (pins: A, B) (column 3) in "V(\'nowhere\')"',
+    ]);
+  });
+
+  it('accepts 3D bindings that turn and shift a solid', () => {
+    const part = mustLoad(
+      broken((p) => {
+        p.visual.model3d = {
+          solids: [
+            {
+              id: 'knob',
+              shape: 'cylinder',
+              center: [1, 1, 1],
+              radius: 1,
+              height: 1,
+              color: '#000000',
+            },
+          ],
+          bindings: [
+            { solid: 'knob', property: 'angle', axis: 'z', about: [1, 1, 1], expr: '90' },
+            { solid: 'knob', property: 'dz', expr: '-0.5' },
+          ],
+        };
+      }),
+    );
+
+    expect(part.solidBindings.map(({ binding }) => binding.property)).toEqual(['angle', 'dz']);
+    expect(
+      errorsOf(
+        broken((p) => {
+          p.visual.model3d = {
+            solids: [
+              { id: 'knob', shape: 'sphere', center: [0, 0, 0], radius: 1, color: '#000000' },
+            ],
+            bindings: [{ solid: 'knob', property: 'spin' as never, expr: '1' }],
+          };
+        }),
+      ),
+    ).toHaveLength(1);
+  });
+
   it('compiles the bindings it accepts', () => {
     const part = mustLoad(
       broken((p) => {

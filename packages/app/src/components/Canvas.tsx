@@ -3,11 +3,18 @@ import { PIN_GRID_PITCH_MM } from '@circuit-sim/parts';
 import { isBreadboard, partBounds, type Point } from '@circuit-sim/sim';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { exposeDebugApi } from '../debug.ts';
+import { ControlGesture, handleIdOf } from '../editor/live.ts';
+import { flowSpeed, voltageColor, voltageRange } from '../editor/overlay.ts';
 import { sceneOf } from '../editor/scene.ts';
+import { useLiveDrawings } from '../editor/use-live-drawings.ts';
 import { lookupPart } from '../library/catalog.ts';
 import { useEditorStore } from '../state/editor-store.ts';
+import { useSimStore } from '../state/sim-store.ts';
+import { BenchTools } from './BenchTools.tsx';
 import { PartGraphic } from './PartGraphic.tsx';
 import { PinTooltip } from './PinTooltip.tsx';
+import { probeAnchor } from '../editor/readings.ts';
+import { ProbeLabels, WireTooltip } from './Readings.tsx';
 
 /** How the bench maps to the screen: screen = bench * scale + offset. */
 interface View {
@@ -27,6 +34,38 @@ function partUnder(target: EventTarget | null): string | null {
     ? (target.closest('[data-part]')?.getAttribute('data-part') ?? null)
     : null;
 }
+
+/**
+ * The control of a part that the pointer went down on, if any: the element a control
+ * names in `attachTo`, something inside it, or something of the same part drawn over it
+ * (a highlight that shows while a button is pressed must not shield the button).
+ */
+function controlUnder(target: EventTarget | null, x: number, y: number): ControlGesture | null {
+  if (!(target instanceof Element)) return null;
+  const instanceId = partUnder(target);
+  const instance = useEditorStore
+    .getState()
+    .project.parts.find((candidate) => candidate.instanceId === instanceId);
+  const part = instance === undefined ? undefined : lookupPart(instance.partId);
+  if (instance === undefined || part === undefined) return null;
+  const drawing = target.closest('[data-part]');
+  const stack = [target, ...document.elementsFromPoint(x, y)].filter(
+    (element) => drawing?.contains(element) === true,
+  );
+  for (const control of part.definition.controls ?? []) {
+    const id = handleIdOf(control);
+    if (id === undefined) continue;
+    const handle = `[id="${instance.instanceId}-${id}"]`;
+    if (stack.some((element) => element.closest(handle) !== null)) {
+      return new ControlGesture(instance, part, control, { x: 0, y: 0 });
+    }
+  }
+  return null;
+}
+
+/** Length of one flow mark and of the gap after it, mm. */
+const FLOW_MARK_MM = 1.1;
+const FLOW_GAP_MM = 2.4;
 
 /** How near the pointer must be to a hole for the hole to be meant, mm. */
 const HOLE_REACH_MM = 0.8;
@@ -48,7 +87,15 @@ export function Canvas() {
   const selectedParts = useEditorStore((state) => state.selectedParts);
   const selectedWires = useEditorStore((state) => state.selectedWires);
 
+  // Only the voltage overlay redraws the wires with every reading.
+  const voltages = useSimStore((state) =>
+    state.overlay === 'voltage' ? (state.snapshot?.nets ?? null) : null,
+  );
+  const flowing = useSimStore((state) => state.overlay === 'current' && state.snapshot !== null);
+  const probing = useSimStore((state) => state.probing);
+
   const svgRef = useRef<SVGSVGElement>(null);
+  const gestureRef = useRef<{ gesture: ControlGesture; x: number; y: number } | null>(null);
   const [view, setView] = useState<View>(DEFAULT_VIEW);
   const viewRef = useRef(view);
   const panRef = useRef<Pan | null>(null);
@@ -61,6 +108,35 @@ export function Canvas() {
     viewRef.current = view;
     useEditorStore.getState().setPixelSize(1 / view.scale);
   }, [view]);
+
+  useLiveDrawings(svgRef, project);
+
+  // The flow marks of the current overlay slide along the wires, each at the speed of
+  // its own current. They are moved here, frame by frame, without re-rendering.
+  useEffect(() => {
+    if (!flowing) return;
+    const offsets = new Map<string, number>();
+    let last = performance.now();
+    let frame = requestAnimationFrame(function advance(now) {
+      const seconds = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const { snapshot, status } = useSimStore.getState();
+      for (const mark of svgRef.current?.querySelectorAll<SVGElement>('[data-flow]') ?? []) {
+        const wireId = mark.dataset.flow ?? '';
+        const speed = flowSpeed(snapshot?.wires[wireId] ?? 0);
+        mark.style.visibility = speed === 0 ? 'hidden' : 'visible';
+        // Paused: the marks stand still where they are.
+        const moved = status === 'running' ? speed * seconds : 0;
+        const offset = ((offsets.get(wireId) ?? 0) - moved) % (FLOW_MARK_MM + FLOW_GAP_MM);
+        offsets.set(wireId, offset);
+        mark.style.strokeDashoffset = String(offset);
+      }
+      frame = requestAnimationFrame(advance);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [flowing]);
 
   const toBench = useCallback((clientX: number, clientY: number): Point => {
     const rect = svgRef.current?.getBoundingClientRect();
@@ -203,12 +279,25 @@ export function Canvas() {
       exposeDebugApi({
         benchToClient: toClient,
         fitView,
+        handleToClient: (instanceId, handleId) => {
+          const box = svgRef.current
+            ?.querySelector(`[id="${instanceId}-${handleId}"]`)
+            ?.getBoundingClientRect();
+          return box === undefined
+            ? null
+            : { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+        },
       }),
     [fitView, toClient],
   );
 
   const onPointerDown = (event: PointerEvent<SVGSVGElement>): void => {
-    event.currentTarget.setPointerCapture(event.pointerId);
+    try {
+      // Keeps the drag coming here when the pointer leaves the bench.
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // A pointer the browser no longer knows cannot be captured; the press still counts.
+    }
     if (event.button !== 0 || spaceRef.current) {
       panRef.current = {
         pointerId: event.pointerId,
@@ -219,10 +308,32 @@ export function Canvas() {
       return;
     }
     const bench = toBench(event.clientX, event.clientY);
-    useEditorStore.getState().pointerDown(bench, {
-      shift: event.shiftKey,
-      over: bodyUnder(event.target, bench),
-    });
+    const over = bodyUnder(event.target, bench);
+    const editor = useEditorStore.getState();
+
+    if (useSimStore.getState().probing) {
+      // The probe tool: a pin or a wire gets a probe, or loses the one it has.
+      const target = editor.targetAt(bench, over);
+      if (target.kind === 'pin') useSimStore.getState().toggleProbe({ ref: target.ref });
+      if (target.kind === 'wire' || target.kind === 'bend') {
+        useSimStore.getState().toggleProbe({ wireId: target.wireId });
+      }
+      return;
+    }
+
+    if (editor.mode.kind === 'idle') {
+      const gesture = controlUnder(event.target, event.clientX, event.clientY);
+      if (gesture !== null) {
+        // Operating a part is not editing: the knob turns, the part stays put.
+        gestureRef.current = { gesture, x: event.clientX, y: event.clientY };
+        const operated = partUnder(event.target);
+        if (operated !== null) {
+          useEditorStore.setState({ selectedParts: new Set([operated]), selectedWires: new Set() });
+        }
+        return;
+      }
+    }
+    editor.pointerDown(bench, { shift: event.shiftKey, over });
   };
 
   const onPointerMove = (event: PointerEvent<SVGSVGElement>): void => {
@@ -235,6 +346,11 @@ export function Canvas() {
       });
       return;
     }
+    const held = gestureRef.current;
+    if (held !== null) {
+      held.gesture.move({ x: event.clientX - held.x, y: event.clientY - held.y });
+      return;
+    }
     const bench = toBench(event.clientX, event.clientY);
     // While a button is down the pointer is captured, and the target says nothing.
     useEditorStore
@@ -245,6 +361,11 @@ export function Canvas() {
   const onPointerUp = (event: PointerEvent<SVGSVGElement>): void => {
     if (panRef.current !== null) {
       panRef.current = null;
+      return;
+    }
+    if (gestureRef.current !== null) {
+      gestureRef.current.gesture.end();
+      gestureRef.current = null;
       return;
     }
     if (event.button === 0)
@@ -272,6 +393,17 @@ export function Canvas() {
     return positions;
   }, [hover, mode, scene]);
 
+  const voltageScale = voltages === null ? 1 : voltageRange(voltages);
+  const toView = (point: Point): { left: number; top: number } => ({
+    left: point.x * view.scale + view.x,
+    top: point.y * view.scale + view.y,
+  });
+  const hoveredWire = hover.kind === 'wire' ? hover.wireId : undefined;
+  const hoveredWireAnchor =
+    hoveredWire === undefined
+      ? undefined
+      : probeAnchor(scene, { id: '', kind: 'wire', wireId: hoveredWire });
+
   const ghost =
     mode.kind === 'placing' && mode.position !== null ? lookupPart(mode.partId) : undefined;
   const rubberBand =
@@ -288,7 +420,7 @@ export function Canvas() {
   const hoveredDefinition = hoveredPart === undefined ? undefined : scene.definitionOf(hoveredPart);
   const hoverIsLoose = hoveredDefinition === undefined || !isBreadboard(hoveredDefinition);
   const cursor =
-    mode.kind === 'placing' || mode.kind === 'wiring'
+    probing || mode.kind === 'placing' || mode.kind === 'wiring'
       ? 'crosshair'
       : mode.kind === 'dragging'
         ? 'grabbing'
@@ -381,16 +513,27 @@ export function Canvas() {
             const selected = selectedWires.has(wire.id);
             const first = points[0];
             const last = points[points.length - 1];
+            const net = voltages === null ? undefined : scene.nets.netOf(wire.from);
+            const voltage = net === undefined ? undefined : voltages?.[net];
+            // A wire with no reading (not part of the running circuit) keeps its own colour.
+            const stroke = voltage === undefined ? wire.color : voltageColor(voltage, voltageScale);
             return (
               <g key={wire.id} data-wire={wire.id}>
                 {selected && (
                   <polyline points={path} className="wire__halo" strokeWidth={1.1 + 5 * hairline} />
                 )}
-                <polyline points={path} className="wire" stroke={wire.color} strokeWidth={0.9} />
-                {first !== undefined && (
-                  <circle cx={first.x} cy={first.y} r={0.6} fill={wire.color} />
+                <polyline points={path} className="wire" stroke={stroke} strokeWidth={0.9} />
+                {first !== undefined && <circle cx={first.x} cy={first.y} r={0.6} fill={stroke} />}
+                {last !== undefined && <circle cx={last.x} cy={last.y} r={0.6} fill={stroke} />}
+                {flowing && (
+                  <polyline
+                    points={path}
+                    className="wire__flow"
+                    data-flow={wire.id}
+                    strokeWidth={0.42}
+                    strokeDasharray={`${FLOW_MARK_MM} ${FLOW_GAP_MM}`}
+                  />
                 )}
-                {last !== undefined && <circle cx={last.x} cy={last.y} r={0.6} fill={wire.color} />}
                 {selected &&
                   wire.path.map((bend, index) => (
                     <rect
@@ -489,6 +632,11 @@ export function Canvas() {
           top={hover.position.y * view.scale + view.y}
         />
       )}
+      {hoveredWire !== undefined && hoveredWireAnchor !== undefined && (
+        <WireTooltip wireId={hoveredWire} scene={scene} {...toView(hoveredWireAnchor)} />
+      )}
+      <ProbeLabels scene={scene} place={(_, anchor) => toView(anchor)} />
+      <BenchTools />
 
       <div
         className="scale-bar"

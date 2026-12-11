@@ -26,6 +26,14 @@ type UnknownLabel =
   | { readonly kind: 'internal'; readonly key: string; readonly element: string }
   | { readonly kind: 'branch'; readonly key: string; readonly element: string };
 
+/**
+ * How far, in units of the convergence tolerance, an unknown may still wander between
+ * Newton passes for the wandering to be put down to rounding; and for how many passes in
+ * a row. With the default tolerances that is 50 µV or 50 ppm.
+ */
+const NOISE_BAND = 50;
+const NOISE_PASSES = 4;
+
 type SolveOutcome = 'converged' | 'failed' | 'singular';
 
 /** The time step is only lengthened when the error control allows at least this factor. */
@@ -400,6 +408,8 @@ export class MnaSolver implements Solver {
 
     for (const element of this.nonlinear) element.beginSolve();
     const { nrRelTol, voltageAbsTol, currentAbsTol } = this.options;
+    /** Iterations in a row whose changes were all within the noise band. */
+    let settled = 0;
     for (let iteration = 0; iteration < maxIterations; iteration++) {
       this.matrix.set(this.linearMatrix);
       this.rhs.set(this.stepRhs);
@@ -441,6 +451,15 @@ export class MnaSolver implements Solver {
         this.x[i] = next;
       }
       if (converged) return 'converged';
+
+      // A node held only by picoamperes (the base of a transistor whose drive has just
+      // been switched off) is solved from the difference of currents a billion times
+      // larger elsewhere in the same equations. Rounding then moves its voltage by
+      // microvolts on every pass, for ever, and the tolerance above is never met although
+      // the answer has long been found. Late in the iteration, a solution that has stopped
+      // moving beyond that noise is the solution.
+      settled = !limited && worstExcess <= NOISE_BAND ? settled + 1 : 0;
+      if (settled >= NOISE_PASSES && iteration >= maxIterations / 2) return 'converged';
     }
     return 'failed';
   }

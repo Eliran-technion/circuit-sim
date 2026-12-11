@@ -100,10 +100,10 @@ export class RuleMonitor {
         explanation,
         suggestion: rule.suggestion,
         parts: [this.instance.instanceId],
-        pins: [...when.analysis.pins].map((pinId) => ({
-          instanceId: this.instance.instanceId,
-          pinId,
-        })),
+        // An expression may also read a node inside the model; only real pins are places.
+        pins: [...when.analysis.pins]
+          .filter((pinId) => this.instance.part.pinIds.has(pinId))
+          .map((pinId) => ({ instanceId: this.instance.instanceId, pinId })),
         ...(value === undefined || limitValue === undefined
           ? {}
           : { measured: { quantity: quantityName(unit), value, limit: limitValue, unit } }),

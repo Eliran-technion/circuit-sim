@@ -493,3 +493,97 @@ as the row numbers of a breadboard are drawn.
 `window.circuitSim` reports where pins and parts are on screen and what the project and the
 editor hold. The browser tests use it to find things and then act with the mouse and keyboard
 only. It can change nothing but the zoom.
+
+## M4 — running the circuit
+
+### D54. The simulation session and its run loop live in `sim`
+
+`Simulation` turns a project into a circuit: every part's model attached to the solver on the
+nets of the project, its rules watched, its bindings evaluated. `SimulationServer` is the run loop
+around it, written against a small host interface (a clock, a way to post a message, a way to run
+something soon), so the same loop runs in the Worker of the app, on the page's own thread where
+there are no module Workers, and in the tests on a clock the test controls.
+
+The page sends the whole project whenever it changes, and the commands run, pause, step, reset.
+The loop decides what the change means: the same parts on the same nets with other values are
+applied to the running circuit (a knob turned, a resistance edited); anything else is another
+circuit, powered up afresh at t = 0. A drag is sent when it ends, not while it is under way.
+
+### D55. Time advances in quanta of 1 ms
+
+Simulation time moves in whole steps of 1 ms, and commands take effect between them. The
+results therefore depend on the number of steps taken, not on how the wall clock cut them up:
+the same project and the same inputs give the same numbers (SPEC 6.4), which a test checks. SPEC
+6.4 names 100 µs as the quantum for co-simulation with a microcontroller; that arrives with the
+boards (M9). When the machine cannot keep up, time it owes beyond 50 ms is written off: the
+simulation runs slower than real time and says so ("Simulation speed: 37 %").
+
+### D56. Wire currents come from Kirchhoff's law, not from wire resistance
+
+Wires are ideal, so the solver knows the current entering a net at each part pin but not how it
+divides among the net's wires. It is worked out afterwards from the graph of the net: junctions
+(a breadboard strip, a pin in a hole) joined by wires of equal conductance. For wires in a tree
+that is exactly Kirchhoff's current law; for parallel jumpers it is the equal split of equal
+wires. Giving every wire a few milliohms in the solver would have produced the same numbers at
+the cost of a node per wire and a badly conditioned matrix.
+
+### D57. What a stopped circuit shows
+
+Nothing is computed on the page (SPEC 5). While the circuit runs or is paused the drawings show
+the values of the latest snapshot. While it is stopped they show the part unpowered: every
+voltage, current and power zero, controls where the user left them. That is what "off" means, not
+an estimate; an LED is dark, a knob keeps its angle.
+
+### D58. Operating a part
+
+A control with `attachTo` is operated through the element of the drawing it names; in 3D through
+the solid with the same id (a convention, not a new field: the knob of the potentiometer is
+`#knob` in the drawing and the solid `knob` in the model). A press that lands on such a handle
+goes to the control and never to the editor: the part is not dragged by its knob. Momentary
+controls are held as long as the pointer is, toggles flip on release, knobs and sliders follow
+the pointer (right or up is more, 160 px for the whole range). The same controls are in the
+inspector. Operating a part is not an edit, so undo does not go back over it.
+
+### D59. Part schema 1.1: 3D bindings can turn and shift a solid
+
+`visual.model3d.bindings[].property` gains `angle` (degrees; about the solid's own axis for a
+cylinder, else z, or about `axis` through `about`) and `dx`, `dy`, `dz` (millimetres), next
+to `emissive`, `opacity` and `visible`. With them the 3D view shows what the 2D bindings show:
+a knob turning, a button going down, a propeller spinning. Also, `V()` in a part's expressions
+may read a named node inside the part's model (one that joins at least two elements), which is
+how the motor's drawing knows the angle its rotor has turned through. Both are additions; every
+existing file loads unchanged. **Told to the owner in the final report**, with D45.
+
+### D60. The DC motor is solved, not animated
+
+The motor's mechanical side is an equivalent circuit inside its model: speed is a voltage, torque
+a current, inertia a capacitor, friction a resistor, and a second integrator holds the angle. The
+solver that finds the winding current therefore also finds the speed, the spin-up time and the
+back-EMF, and the propeller turns through the angle the model computed (SPEC 0.6).
+
+### D61. Rule ids added
+
+`PART-MODEL-ERROR`: a part whose values make no model (a resistance below its minimum in a
+hand-edited file) is reported and left out, and the rest of the circuit runs. Like the solver
+rules of D15 it is an addition to the list of SPEC 10.4.
+
+### D62. Newton iteration: a solution that only rounding keeps moving is accepted
+
+Found while testing the M4 circuit in the app: letting go of the button while the motor still
+drew its starting current stopped the simulation with SOLVER-NOT-CONVERGING. The base of the
+transistor was then held by picoamperes, in equations that also carry 0.4 A, and rounding moved
+its voltage by microvolts on every pass without end. Past half of the allowed iterations, four
+passes in a row in which no unknown moves by more than 50 times the tolerance (50 µV or 50 ppm)
+now count as converged. A regression test releases the button at each of the first 25 ms.
+
+### D63. Probes are a tool of the session
+
+"Click any net for a quick voltage reading" (SPEC 13) conflicts with "click a pin to start a
+wire". The Probe tool decides it: while it is on, a click on a pin or a wire pins a reading there
+(voltage for a pin's net, current for a wire) or removes it; Escape puts the tool away. Probes
+are not part of the project file, whose shape SPEC 5.1 fixes.
+
+### D64. Open switch contacts are 1 TΩ
+
+The push button and the slide switch were 1 GΩ when open. Through the gain of a transistor that
+leaked microamperes into a load, enough to see a motor creep. 1 TΩ is nearer a real open contact.

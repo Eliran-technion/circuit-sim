@@ -1,14 +1,14 @@
 {
   "schemaVersion": "1.1",
   "id": "slide-switch-spdt",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "meta": {
     "name": "Slide switch SPDT",
     "manufacturer": "Generic",
     "category": "switches-input",
     "tags": ["switch", "slide", "spdt", "toggle"],
     "description": "Single-pole double-throw slide switch, three pins in line at 2.54 mm. Pin 2 is the common; it connects to pin 1 or to pin 3.",
-    "notes": "Contacts are 50 mΩ when closed and 1 GΩ when open; the changeover is instantaneous (break-before-make is not modelled) and there is no bounce. Rated 300 mA, typical of miniature slide switches."
+    "notes": "Contacts are 50 mΩ when closed and 1 TΩ when open; the changeover is instantaneous (break-before-make is not modelled) and there is no bounce. Rated 300 mA, typical of miniature slide switches."
   },
   "controls": [
     {
@@ -115,6 +115,13 @@
           "color": "#b0b4b8",
           "material": "metal"
         }
+      ],
+      "bindings": [
+        {
+          "solid": "slider",
+          "property": "dx",
+          "expr": "ctl.on ? 2.1 : 0"
+        }
       ]
     }
   },
@@ -127,7 +134,7 @@
         "nodes": ["2", "1"],
         "params": {
           "ron": 0.05,
-          "roff": 1000000000,
+          "roff": 1000000000000,
           "closed": "!ctl.on"
         }
       },
@@ -137,7 +144,7 @@
         "nodes": ["2", "3"],
         "params": {
           "ron": 0.05,
-          "roff": 1000000000,
+          "roff": 1000000000000,
           "closed": "ctl.on"
         }
       }

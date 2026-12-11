@@ -141,3 +141,21 @@ export function CloseIcon() {
     </Icon>
   );
 }
+
+export function ProbeIcon() {
+  return (
+    <Icon>
+      <path d="M4 16l5.5-5.5" />
+      <path d="M9 8l3 3 4.5-6.5z" />
+    </Icon>
+  );
+}
+
+export function StepIcon() {
+  return (
+    <Icon>
+      <path d="M5 4.5v11l7-5.5z" fill="currentColor" />
+      <path d="M14.5 4.5v11" strokeWidth="2.2" />
+    </Icon>
+  );
+}

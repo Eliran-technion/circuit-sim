@@ -5,6 +5,7 @@ import {
   startNewProject,
 } from '../persistence/project-io.ts';
 import { useEditorStore } from '../state/editor-store.ts';
+import { useSimStore } from '../state/sim-store.ts';
 import { useUiStore, type BenchView } from '../state/ui-store.ts';
 import { Dialog } from './Dialog.tsx';
 import {
@@ -17,11 +18,10 @@ import {
   ResetIcon,
   RunIcon,
   SaveIcon,
+  StepIcon,
   SunIcon,
   UndoIcon,
 } from './icons.tsx';
-
-const NOT_YET = 'The simulation engine is not connected to the editor in this build yet.';
 
 /** Ctrl on Windows and Linux, the command key on a Mac. */
 const MOD = typeof navigator !== 'undefined' && /mac/i.test(navigator.userAgent) ? '⌘' : 'Ctrl+';
@@ -66,6 +66,7 @@ export function TopBar() {
   const canUndo = useEditorStore((state) => state.past.length > 0);
   const canRedo = useEditorStore((state) => state.future.length > 0);
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
+  const status = useSimStore((state) => state.status);
   const fileInput = useRef<HTMLInputElement>(null);
   const [confirmingNew, setConfirmingNew] = useState(false);
 
@@ -161,15 +162,55 @@ export function TopBar() {
       </div>
 
       <div className="top-bar__transport" role="group" aria-label="Simulation">
-        <button type="button" className="button button--primary" disabled title={NOT_YET}>
+        <button
+          type="button"
+          className="button button--primary"
+          disabled={status === 'running'}
+          title={
+            status === 'paused'
+              ? 'Go on from where the circuit was paused'
+              : 'Power the circuit and let it run'
+          }
+          onClick={() => {
+            useSimStore.getState().run();
+          }}
+        >
           <RunIcon />
-          Run
+          {status === 'paused' ? 'Resume' : 'Run'}
         </button>
-        <button type="button" className="button" disabled title={NOT_YET}>
+        <button
+          type="button"
+          className="button"
+          disabled={status !== 'running'}
+          title="Hold time still; every reading stays on screen"
+          onClick={() => {
+            useSimStore.getState().pause();
+          }}
+        >
           <PauseIcon />
           Pause
         </button>
-        <button type="button" className="button" disabled title={NOT_YET}>
+        <button
+          type="button"
+          className="button button--icon"
+          disabled={status === 'running'}
+          aria-label="Step"
+          title="Advance the circuit by one millisecond"
+          onClick={() => {
+            useSimStore.getState().step();
+          }}
+        >
+          <StepIcon />
+        </button>
+        <button
+          type="button"
+          className="button"
+          disabled={status === 'stopped'}
+          title="Switch the circuit off and forget every reading"
+          onClick={() => {
+            useSimStore.getState().reset();
+          }}
+        >
           <ResetIcon />
           Reset
         </button>

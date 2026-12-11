@@ -1,8 +1,10 @@
 import { PART_SCHEMA_VERSION } from '@circuit-sim/parts';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { addPart, addWire, createProject, type Project } from '@circuit-sim/sim';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from './App.tsx';
+import { lookupPart } from './library/catalog.ts';
 import { openProjectFromText, projectFileText, startNewProject } from './persistence/project-io.ts';
 import { useEditorStore } from './state/editor-store.ts';
 import { THEME_STORAGE_KEY } from './theme.ts';
@@ -27,13 +29,19 @@ describe('application shell', () => {
     statusBar.getByText(/^Version \d+\.\d+\.\d+$/);
   });
 
-  it('keeps the simulation controls disabled while there is no engine', () => {
+  it('offers Run and Step on a stopped circuit, and nothing to pause or reset', () => {
     render(<App />);
 
     const transport = within(screen.getByRole('group', { name: 'Simulation' }));
-    for (const name of ['Run', 'Pause', 'Reset']) {
-      expect(transport.getByRole<HTMLButtonElement>('button', { name }).disabled).toBe(true);
-    }
+    const enabled = (name: string): boolean =>
+      !transport.getByRole<HTMLButtonElement>('button', { name }).disabled;
+    expect([enabled('Run'), enabled('Pause'), enabled('Step'), enabled('Reset')]).toEqual([
+      true,
+      false,
+      true,
+      false,
+    ]);
+    within(screen.getByRole('contentinfo')).getByText('Stopped. Press Run to power the circuit.');
   });
 });
 
@@ -42,7 +50,7 @@ describe('part library panel', () => {
     render(<App />);
 
     const library = within(screen.getByRole('complementary', { name: 'Part library' }));
-    expect(library.getAllByRole('button')).toHaveLength(19);
+    expect(library.getAllByRole('button')).toHaveLength(21);
     const passive = within(library.getByRole('list', { name: 'Passive' }));
     expect(passive.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'Ceramic capacitor',
@@ -240,6 +248,317 @@ describe('editing on the bench', () => {
   });
 });
 
+/** Battery, LED and series resistor wired pin to pin, with no breadboard. */
+function ledLoop(resistance: number): Project {
+  const definitionOf = (partId: string) => {
+    const part = lookupPart(partId);
+    if (part === undefined) throw new Error(`no part ${partId}`);
+    return part.definition;
+  };
+  let project = createProject('test');
+  ({ project } = addPart(project, definitionOf('battery-9v'), { x: -40, y: 20 }));
+  ({ project } = addPart(
+    project,
+    definitionOf('resistor'),
+    { x: 10, y: 0 },
+    { props: { resistance } },
+  ));
+  ({ project } = addPart(project, definitionOf('led-5mm-red'), { x: 40, y: 20 }));
+  const join = (from: [string, string], to: [string, string]): void => {
+    ({ project } = addWire(
+      project,
+      { instanceId: from[0], pinId: from[1] },
+      { instanceId: to[0], pinId: to[1] },
+      '#1565c0',
+    ));
+  };
+  join(['BAT1', '+'], ['R1', '1']);
+  join(['R1', '2'], ['LED1', 'A']);
+  join(['LED1', 'K'], ['BAT1', '-']);
+  return project;
+}
+
+function glowOf(instanceId: string): number {
+  return Number(benchSurface().querySelector(`[id="${instanceId}-glow"]`)?.getAttribute('opacity'));
+}
+
+describe('running the circuit', () => {
+  it('lights the LED when Run is pressed, holds on Pause, and goes dark on Reset', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    act(() => {
+      useEditorStore.getState().loadProject(ledLoop(1000));
+    });
+    const status = within(screen.getByRole('contentinfo'));
+    expect(glowOf('LED1')).toBe(0);
+
+    await user.click(screen.getByRole('button', { name: 'Run' }));
+    await waitFor(() => {
+      expect(glowOf('LED1')).toBeGreaterThan(0.25);
+    });
+    status.getByText(/^Running\. t = \d+\.\d s\. Simulation speed: \d+ %\.$/);
+    // (9 V - LED) / 1 kΩ is about 7 mA: the glow is that current, not a guess.
+    expect(glowOf('LED1')).toBeCloseTo(
+      ((window.circuitSim?.current('LED1', 'A') ?? 0) / 0.02) * 0.85,
+      9,
+    );
+    expect(window.circuitSim?.current('LED1', 'A')).toBeGreaterThan(0.0069);
+    expect(window.circuitSim?.current('LED1', 'A')).toBeLessThan(0.0073);
+
+    await user.click(screen.getByRole('button', { name: 'Pause' }));
+    await waitFor(() => {
+      status.getByText(/^Paused\. t = \d+\.\d+ s\.$/);
+    });
+    const frozen = window.circuitSim?.simulation().time;
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    expect(window.circuitSim?.simulation().time).toBe(frozen);
+    expect(glowOf('LED1')).toBeGreaterThan(0.25);
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeDefined();
+
+    await user.click(screen.getByRole('button', { name: 'Step' }));
+    await waitFor(() => {
+      expect(window.circuitSim?.simulation().time).toBeCloseTo((frozen ?? 0) + 0.001, 9);
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    status.getByText('Stopped. Press Run to power the circuit.');
+    expect(glowOf('LED1')).toBe(0);
+    expect(window.circuitSim?.current('LED1', 'A')).toBeNull();
+  });
+
+  it('shows live voltage, current and power in the inspector while it runs', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    act(() => {
+      useEditorStore.getState().loadProject(ledLoop(1000));
+      useEditorStore.setState({ selectedParts: new Set(['R1']) });
+    });
+    const inspector = within(screen.getByRole('complementary', { name: 'Inspector' }));
+    expect(inspector.queryByRole('columnheader', { name: 'V' })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Run' }));
+
+    await waitFor(() => {
+      inspector.getByText(/^Dissipating 5\d(\.\d+)? mW\.$/);
+    });
+    inspector.getByRole('columnheader', { name: 'V' });
+    const row = within(inspector.getByRole('row', { name: /Lead 1/ }));
+    row.getByText(/^8\.9\d V$/);
+    row.getByText(/^7\.\d+ mA$/);
+  });
+
+  it('lists what goes wrong while it runs under Problems', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    act(() => {
+      useEditorStore.getState().loadProject(ledLoop(47));
+    });
+    screen.getByText(/^Nothing has run yet\./);
+
+    await user.click(screen.getByRole('button', { name: 'Run' }));
+
+    const problems = within(await screen.findByRole('list', { name: 'Problems' }));
+    await waitFor(() => {
+      expect(window.circuitSim?.simulation().issues).toContain('LED-OVERCURRENT');
+    });
+    const led = problems.getByText(/^Error: .*\(LED1\)$/);
+    // The explanation carries the measured value.
+    expect(led.parentElement?.textContent).toMatch(/\d+(\.\d+)? mA/);
+    within(screen.getByRole('contentinfo')).getByText(/problems?: see Problems\./);
+  });
+
+  it('starts the circuit afresh when its wiring is changed while it runs', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    act(() => {
+      useEditorStore.getState().loadProject(ledLoop(1000));
+    });
+    await user.click(screen.getByRole('button', { name: 'Run' }));
+    await waitFor(() => {
+      expect(glowOf('LED1')).toBeGreaterThan(0.25);
+    });
+
+    // Cut the loop: delete the wire back to the battery.
+    act(() => {
+      useEditorStore.setState({ selectedWires: new Set(['w3']), selectedParts: new Set() });
+      useEditorStore.getState().deleteSelection();
+    });
+
+    await waitFor(() => {
+      expect(glowOf('LED1')).toBeLessThan(0.001);
+    });
+    expect(window.circuitSim?.simulation().status).toBe('running');
+  });
+});
+
+describe('controls of a part', () => {
+  it('turns a potentiometer from the inspector, and the knob in the drawing follows', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await placeFromLibrary(user, 'Potentiometer', 20, 20);
+    const knob = () => benchSurface().querySelector('[id="RV1-knob"]')?.getAttribute('transform');
+    expect(knob()).toBe('rotate(0 49.5 42)');
+
+    const slider = within(
+      screen.getByRole('complementary', { name: 'Inspector' }),
+    ).getByRole<HTMLInputElement>('slider', { name: 'Position' });
+    fireEvent.change(slider, { target: { value: '1' } });
+
+    expect(window.circuitSim?.project().parts[0]?.controlValues).toEqual({ position: 1 });
+    expect(knob()).toBe('rotate(135 49.5 42)');
+    // Operating a part is not an edit.
+    await user.keyboard('{Control>}z{/Control}');
+    expect(window.circuitSim?.project().parts).toEqual([]);
+  });
+
+  it('turns the knob by dragging it on the bench, without moving the part', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await placeFromLibrary(user, 'Potentiometer', 20, 20);
+    const position = window.circuitSim?.project().parts[0]?.position;
+    const knob = benchSurface().querySelector('[id="RV1-knob"]')?.firstElementChild;
+    if (knob === null || knob === undefined) throw new Error('the knob is not drawn');
+    expect(
+      benchSurface().querySelector('[id="RV1-knob"]')?.classList.contains('part-control'),
+    ).toBe(true);
+
+    fireEvent.pointerDown(knob, {
+      clientX: 200,
+      clientY: 200,
+      pointerId: 1,
+      button: 0,
+      buttons: 1,
+    });
+    fireEvent.pointerMove(knob, { clientX: 240, clientY: 200, pointerId: 1, buttons: 1 });
+    expect(window.circuitSim?.project().parts[0]?.controlValues).toEqual({ position: 0.75 });
+    fireEvent.pointerUp(knob, { clientX: 240, clientY: 200, pointerId: 1, button: 0, buttons: 0 });
+
+    expect(window.circuitSim?.project().parts[0]?.position).toEqual(position);
+    expect(window.circuitSim?.editor().mode.kind).toBe('idle');
+  });
+
+  it('presses a push button for as long as the pointer is held on its cap', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await placeFromLibrary(user, 'Push button 6 mm', 20, 20);
+    const cap = benchSurface().querySelector('[id="SW1-cap"]');
+    if (cap === null) throw new Error('the cap is not drawn');
+    const pressed = () => window.circuitSim?.project().parts[0]?.controlValues;
+
+    fireEvent.pointerDown(cap, { clientX: 180, clientY: 180, pointerId: 1, button: 0, buttons: 1 });
+    expect(pressed()).toEqual({ pressed: true });
+    fireEvent.pointerUp(cap, { clientX: 180, clientY: 180, pointerId: 1, button: 0, buttons: 0 });
+    expect(pressed()).toEqual({});
+
+    // The inspector's button does the same with the keyboard.
+    const hold = within(screen.getByRole('complementary', { name: 'Inspector' })).getByRole(
+      'button',
+      { name: 'Pressed: hold to press' },
+    );
+    fireEvent.keyDown(hold, { key: ' ' });
+    expect(pressed()).toEqual({ pressed: true });
+    fireEvent.keyUp(hold, { key: ' ' });
+    expect(pressed()).toEqual({});
+  });
+});
+
+describe('overlays and probes', () => {
+  it('colours the wires by voltage while the circuit runs', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    act(() => {
+      useEditorStore.getState().loadProject(ledLoop(1000));
+    });
+    const strokes = () =>
+      [...benchSurface().querySelectorAll('[data-wire] polyline.wire')].map((wire) =>
+        wire.getAttribute('stroke'),
+      );
+    const tools = within(screen.getByRole('group', { name: 'Wire overlay' }));
+
+    await user.click(tools.getByRole('button', { name: 'Voltage' }));
+    // Not running: nothing to colour by, and the bench says so.
+    expect(strokes()).toEqual(['#1565c0', '#1565c0', '#1565c0']);
+    screen.getByText('Run the circuit to see it.');
+
+    await user.click(screen.getByRole('button', { name: 'Run' }));
+    await waitFor(() => {
+      // About 9 V, about 1.8 V, and 0 V on a 10 V scale.
+      expect(strokes()).toEqual([
+        '#ca3839',
+        expect.stringMatching(/^#8[0-9a-f]7[0-9a-f]7[0-9a-f]$/),
+        '#7d8790',
+      ]);
+    });
+    screen.getByRole('img', { name: 'Voltage scale from minus 10 to plus 10 volts' });
+
+    await user.click(tools.getByRole('button', { name: 'Colours' }));
+    expect(strokes()).toEqual(['#1565c0', '#1565c0', '#1565c0']);
+  });
+
+  it('draws flow marks on the wires for the current overlay', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    act(() => {
+      useEditorStore.getState().loadProject(ledLoop(1000));
+    });
+    await user.click(
+      within(screen.getByRole('group', { name: 'Wire overlay' })).getByRole('button', {
+        name: 'Current',
+      }),
+    );
+    expect(benchSurface().querySelectorAll('[data-flow]')).toHaveLength(0);
+
+    await user.click(screen.getByRole('button', { name: 'Run' }));
+
+    await waitFor(() => {
+      expect(benchSurface().querySelectorAll('[data-flow]')).toHaveLength(3);
+    });
+    screen.getByText(/^Marks move 10 mm\/s for every 10 mA/);
+  });
+
+  it('pins a voltage probe on a pin and a current probe on a wire', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    act(() => {
+      useEditorStore.getState().loadProject(ledLoop(1000));
+    });
+    const at = (instanceId: string, pinId: string): [number, number] => {
+      const position = window.circuitSim?.pinToClient(instanceId, pinId);
+      if (position === null || position === undefined) throw new Error('no such pin');
+      return [(position.x - 80) / 5, (position.y - 80) / 5];
+    };
+    const [x1, y1] = at('R1', '2');
+    const [x2, y2] = at('LED1', 'A');
+
+    await user.click(screen.getByRole('button', { name: /^Probe/ }));
+    clickBench(...at('BAT1', '+'));
+    clickBench((x1 + x2) / 2, (y1 + y2) / 2);
+    // The probe tool did not start a wire or select anything.
+    expect(window.circuitSim?.editor().mode.kind).toBe('idle');
+    expect(window.circuitSim?.project().wires).toHaveLength(3);
+    screen.getByRole('status', { name: 'Probe on BAT1.+' });
+    expect(screen.getByRole('status', { name: 'Probe on wire w2' }).textContent).toBe('—');
+
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('button', { name: /^Probe/ }).getAttribute('aria-pressed')).toBe(
+      'false',
+    );
+    await user.click(screen.getByRole('button', { name: 'Run' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('status', { name: 'Probe on BAT1.+' }).textContent).toMatch(
+        /^8\.9\d V$/,
+      );
+    });
+    expect(screen.getByRole('status', { name: 'Probe on wire w2' }).textContent).toMatch(
+      /^7\.\d+ mA$/,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Remove the probe on wire w2' }));
+    expect(screen.queryByRole('status', { name: 'Probe on wire w2' })).toBeNull();
+  });
+});
+
 describe('project', () => {
   it('renames the project from the top bar', async () => {
     const user = userEvent.setup();
@@ -345,7 +664,7 @@ describe('bottom tool tabs', () => {
     expect(tabs).toEqual(['Problems', 'Serial Monitor', 'Code', 'Scope']);
     expect(selectedTabName()).toBe('Problems');
     expect(screen.getByRole('tabpanel', { name: 'Problems' }).textContent).toContain(
-      'No checks have run',
+      'Nothing has run yet',
     );
   });
 
