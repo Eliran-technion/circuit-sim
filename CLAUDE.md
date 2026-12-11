@@ -9,8 +9,13 @@ This file is the short version of its section 0 plus what a new session needs to
   docs and the whole UI are in **English**.
 - **Do the git work yourself** — the owner is new to git. Never leave him manual git steps.
 - **Work milestone by milestone** (SPEC section 18). At the end of each: all checks green, a note
-  in `docs/progress/M<n>.md`, a commit (and push once a remote exists), then **stop and ask for
-  review**.
+  in `docs/progress/M<n>.md`, a commit merged into `main` (and pushed once a remote exists), then
+  **carry straight on to the next milestone**. The owner changed the spec's "stop and ask for
+  review" rule on 2026-12-11: no approval stops; one message when the final product is ready.
+- **Before reporting the product as ready, test it yourself in the running app**, the way the
+  owner will see it, looking for crashes and bugs the automated tests missed.
+- **The 3D bench view is part of the first release** (owner, 2026-12-11), not a later option as
+  SPEC sections 2 and 20 say. See `docs/DECISIONS.md`.
 - **SPEC sections 8–10 are a contract** (part package format, behavior API, rule engine). Other
   tools generate files against them. Never change them silently: bump `schemaVersion`, update
   `docs/COMPONENT_FORMAT.md`, tell the owner.

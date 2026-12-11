@@ -1,0 +1,272 @@
+{
+  "schemaVersion": "1.1",
+  "id": "diode-1n4148",
+  "version": "1.0.0",
+  "meta": {
+    "name": "1N4148 signal diode",
+    "manufacturer": "Generic",
+    "mpn": "1N4148",
+    "category": "semiconductor",
+    "tags": ["diode", "signal", "switching", "do-35"],
+    "description": "Small-signal switching diode in a DO-35 glass package. 100 V, 200 mA average, about 0.7 V at 10 mA.",
+    "notes": "Static model only: no junction capacitance and no reverse recovery, so switching is instantaneous. Parameters are the widely published SPICE values for the 1N4148. Limits enforced by rules: 300 mA forward (50 ms average) and 100 V reverse."
+  },
+  "pins": [
+    {
+      "id": "A",
+      "name": "Anode",
+      "number": "1",
+      "type": "passive",
+      "position": {
+        "x": 0.64,
+        "y": 1.05
+      },
+      "required": true,
+      "polarity": "positive"
+    },
+    {
+      "id": "K",
+      "name": "Cathode",
+      "number": "2",
+      "type": "passive",
+      "position": {
+        "x": 8.26,
+        "y": 1.05
+      },
+      "required": true,
+      "polarity": "negative"
+    }
+  ],
+  "visual": {
+    "widthMm": 8.9,
+    "heightMm": 2.1,
+    "svg": "<svg viewBox='0 0 89 21' xmlns='http://www.w3.org/2000/svg'><path d='M6.4 10.5 H82.6' stroke='#b0b4b8' stroke-width='5' stroke-linecap='round'/><rect id='body' x='25.0' y='2' width='39' height='17' rx='5.1' fill='#e0703a' stroke='#00000055' stroke-width='1'/><rect id='band' x='53.1' y='2' width='5.5' height='17' fill='#1a1a1a'/><circle cx='6.4' cy='10.5' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/><circle cx='82.6' cy='10.5' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "model3d": {
+      "solids": [
+        {
+          "shape": "tube",
+          "path": [
+            [0.64, 1.05, -3],
+            [0.64, 1.05, 1.6],
+            [8.26, 1.05, 1.6],
+            [8.26, 1.05, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "id": "body",
+          "shape": "cylinder",
+          "center": [4.45, 1.05, 1.6],
+          "radius": 0.85,
+          "height": 3.9,
+          "axis": "x",
+          "color": "#e0703a",
+          "material": "glass"
+        },
+        {
+          "shape": "cylinder",
+          "center": [5.581, 1.05, 1.6],
+          "radius": 0.87,
+          "height": 0.546,
+          "axis": "x",
+          "color": "#1a1a1a",
+          "material": "plastic"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "d",
+        "type": "diode",
+        "nodes": ["A", "K"],
+        "params": {
+          "is": 2.52e-9,
+          "n": 1.752,
+          "rs": 0.568,
+          "bv": 100,
+          "ibv": 0.0001
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "DIODE-OVERCURRENT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(I('A'), 0.05) > 0.3",
+      "title": "Diode current too high",
+      "explanation": "The 1N4148 is carrying {value}; its limit is {limit}. The junction overheats and fails.",
+      "suggestion": "Limit the current, or use a rectifier diode such as the 1N4007 for this load.",
+      "measure": {
+        "expr": "avg(I('A'), 0.05)",
+        "limit": 0.3,
+        "unit": "A"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.5
+      }
+    },
+    {
+      "id": "DIODE-REVERSE-BREAKDOWN",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "V('K', 'A') > 100",
+      "title": "Diode reverse voltage too high",
+      "explanation": "The 1N4148 has {value} across it in reverse; it breaks down at {limit} and conducts.",
+      "suggestion": "Use a diode with a higher reverse voltage rating.",
+      "measure": {
+        "expr": "V('K', 'A')",
+        "limit": 100,
+        "unit": "V"
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "Drops about 0.7 V at 10 mA",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 430
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.A"],
+          ["DUT.K", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.A', 'DUT.K')",
+          "min": 0.62,
+          "max": 0.76
+        },
+        {
+          "expr": "I('DUT.A')",
+          "min": 0.0098,
+          "max": 0.0102
+        },
+        {
+          "issue": "DIODE-OVERCURRENT",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Blocks 5 V in reverse",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 430
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.K"],
+          ["DUT.A", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "abs(I('DUT.A'))",
+          "max": 0.000001
+        },
+        {
+          "issue": "DIODE-REVERSE-BREAKDOWN",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Flags 1 A",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 4
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.A"],
+          ["DUT.K", "V1.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "issue": "DIODE-OVERCURRENT",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

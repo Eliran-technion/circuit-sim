@@ -229,3 +229,146 @@ of real time when linear, 61 % with 30 diodes added (small circuits: 7 to 11 tim
 SPEC 6.5 target is therefore met for linear circuits and not yet for large nonlinear ones. A
 sparse solver is planned for the performance pass (M10), or earlier if the interactive run loop
 (M4) needs it.
+
+## Owner's amendments to the specification (2026-12-11)
+
+### D30. No approval stops between milestones
+
+SPEC 0.2 and 18 say to stop and ask for review after every milestone. The owner replaced that:
+work straight through, record decisions here instead of asking, and send one message when the
+final product is ready. Before that message the product is to be tested in the running app, the
+way the owner will see it. Each milestone is still committed on its own and merged into `main`.
+
+### D31. The 3D bench view is part of the first release
+
+SPEC 2 lists the 3D bench view as P2 and SPEC 20.1 says "2D first". The owner raised it to the
+same importance as the 2D view: v1 ships both. Consequences:
+
+- The part format gains a 3D description (D32), so every built-in part has one from the start.
+- The 2D drawing of a part is its **top view**; the 3D view supplies the realism. The two views
+  share pin positions, so a part sits in the same holes in both.
+- A part without a 3D description still appears in 3D, as a flat block carrying its 2D drawing.
+
+## M2 — part format
+
+### D32. Part schema 1.1: `visual.model3d`
+
+An optional block of simple solids: `box`, `cylinder` (optionally tapered), `sphere`, `extrusion`
+(an outline given height) and `tube` (a centre line with a radius: leads and wires). Coordinates
+are millimetres; x and y are those of the 2D drawing and z points up from the board surface, so
+pins are at z = 0 and leads go negative. Each solid has a colour, an optional material (`plastic`,
+`metal`, `glass`, `ceramic`, `rubber`), opacity and rotation. `bindings` drive a solid's
+`emissive`, `opacity` or `visible` from an expression, as the 2D bindings drive SVG attributes.
+
+Nothing else changed, so files written for 1.0 load unchanged. The loader accepts both versions
+and writes 1.1; a 1.0 file may not contain `model3d`.
+
+### D33. The schema is validated by a validator of our own
+
+`packages/parts/schema/part.schema.json` is standard JSON Schema (draft 2020-12). The loader
+validates against it with a small validator written for the subset of keywords the schema uses,
+because its error messages are the product here (SPEC 8.10): exact path, plain words, "did you
+mean". It needs no code generation, so it also runs under a strict content security policy. A test
+compiles the same schema with Ajv, the reference implementation, and checks that both validators
+agree on every library part and on some thirty broken ones.
+
+### D34. Details of the format the specification left open
+
+- Unknown properties are errors everywhere, so a misspelled field cannot be silently ignored.
+- `id`: kebab-case. `version`: three dotted numbers. Property and control ids: identifiers, since
+  they appear as `prop.<id>` and `ctl.<id>`. Pin ids: anything without spaces, dots or quotes.
+  Rule ids: upper-case words joined by dashes.
+- `properties[].options` and `controls[].options` list the allowed values of an `enum` property
+  and of a `select` control.
+- `rules[].measure.limit` may be a number or an expression such as `"prop.powerRating"`.
+- `model.elements[].id` is optional; without it elements are named after their type and position.
+- `model.kind: "instrument"` takes an `instrument` name plus optional `elements` and `source`.
+  This shape is provisional until the instruments are built (M6).
+- Self-tests: the part under test may be given `props`; `{ "primitive": "ground" }` with the pin
+  `gnd` ties a net to ground (without one, the negative terminal of the first source is 0 V);
+  `runFor: 0` solves the DC operating point; a pin is named `REF.pin`, or just `pin` for the part
+  under test; primitive parameters are plain values.
+- Selectors: `#id`, `.class`, a tag name, or a combination such as `rect#body`. No combinators.
+- Drawings may not contain `<style>`, links, animations, `foreignObject` or scripts; `href` and
+  `url()` may only point at ids inside the drawing; raster images must be embedded.
+
+### D35. Primitives a part model may use
+
+`resistor` (r), `capacitor` (c, ic), `inductor` (l, ic), `vsource` (v or waveform), `isource` (i
+or waveform), `diode` (is, n, rs, bv, ibv, nbv), `bjt` (type, is, bf, br, nf, nr), `mosfet` (type,
+vto, kp, lambda, bodyDiode), `switch` (ron, roff, closed), `vcvs` (gain), `vccs` (gm), `cccs`
+(gain), `ccvs` (r), `opamp` (gain, rout, dropHigh, dropLow; 3 or 5 nodes), `driver` (rHigh, rLow,
+level) and `bsource` (mode, expr). A numeric or true/false parameter may be a string holding an
+expression of `prop.*`, `ctl.*` and `state.*`; it is re-evaluated when one of those changes. The
+`expr` of a `bsource` may also read node voltages with `V('node')` and the time with `t()`.
+
+### D36. Expression language
+
+- Values are numbers, true/false and text. In arithmetic true and false count as 1 and 0; text is
+  an error. A condition accepts true/false or a number (non-zero is true).
+- `state.x` that no script has written yet reads as 0, so bindings work before a script runs.
+- `avg(expr, seconds)` and `rms(expr, seconds)` are means over the last `seconds` of simulation
+  time. The time before the simulation started counts as zero, so a start-up spike cannot look
+  like a sustained value. The duration must be a literal number.
+- `rotate()`, `translate()` and `scale()` build SVG transform text for visual bindings (the
+  specification's own example uses `rotate`).
+- Pin names passed to `V`, `I` and the topology functions must be literal text, so a part can be
+  checked for unknown pins when it is loaded.
+- Each place an expression appears allows a fixed set of functions; anything else is a load-time
+  error. Element parameters: `prop`, `ctl`, `state`. Visual bindings: also `V`, `I`, `P`, `t`,
+  `avg`, `rms` and the transforms. Runtime rules: everything but the transforms. Static rules:
+  `prop`, `ctl` and the topology functions only (SPEC 10.3).
+
+### D37. Checks beyond the list of SPEC 8.10
+
+A node of a model that is not a pin and is used only once is an error: it is almost always a
+misspelled pin, which would otherwise silently become a dangling internal node. A part marked for
+breadboards must have its pins on the 2.54 mm grid. A recommended operating range may not exceed
+the absolute maximum. A pin the model never touches, and a pin drawn outside the drawing, are
+warnings.
+
+### D38. Part rules are evaluated; their effects are not applied yet
+
+`RuleMonitor` evaluates the rules a part declares (SPEC 10.3) and raises issues with the measured
+value and limit filled in. What a rule's `effect` does to the part (damage, the failed model) is
+milestone M5, together with the generic static and runtime rules.
+
+### D39. The behavior sandbox
+
+- Scripts run in a dedicated Worker and talk to the simulation only through messages: the
+  simulation sends a snapshot (time, pin voltages and levels, controls) with each callback and
+  gets back a list of effects (pin writes, timers, logs, issues) and the script's state.
+- One request at a time, each with a budget (200 ms per callback, 5 s to load). A script that
+  overruns gets the whole Worker terminated, the only way to stop a busy thread;
+  `PART-SCRIPT-TIMEOUT` names the part. A script that throws produces `PART-SCRIPT-ERROR` (a rule
+  id added here) and the sandbox carries on.
+- Before any script loads, the Worker loses: network access (`fetch`, `XMLHttpRequest`,
+  `WebSocket`, `importScripts`, ...), other threads and channels, storage, wall-clock timers,
+  `performance`, and under Node `process`, `require` and `Buffer`. `Date.now()`, `new Date()` and
+  `Math.random()` throw and point to `ctx.time` and `ctx.random()`, which keeps runs repeatable.
+- A script may not contain the word `import` at all, which rules out loading other code.
+- `ctx` has pins, `prop`, `ctl`, `state`, `time`, `after`, `setTickPeriod`, `random`, `log` and
+  `raise`. The protocol helpers, `display` and `audio` of SPEC 9 arrive with the digital kernel
+  (M8), as does applying the effects to the circuit; until then they throw a clear error.
+- The sandbox is a guard rail against mistakes and casual misuse, not a security boundary against
+  a determined attacker. The import dialog of M7 will say when a part contains script code.
+
+### D40. Library conventions
+
+Drawings are top views at 10 units per millimetre, with a pad drawn at every pin. Model parameters
+come from typical datasheet values or widely published SPICE models; every part states its
+assumptions in `meta.notes`. `datasheetUrl` is left empty rather than guessed. A library test
+requires of every part: no warnings, a 3D model whose leads pass through the pin positions, at
+least one rule guarding its ratings, and self-tests showing each rule both quiet and firing.
+
+### D41. `part validate` runs the self-tests too
+
+SPEC 8.10 counts passing self-tests as part of validation, so `npm run part -- validate` does
+everything: schema, semantic checks, loading the script in the sandbox, self-tests. `test` shows
+every expectation with its measured value; `preview` prints the summary card of SPEC 15.3. All
+three accept several files and folders. Exit code 0 means valid, 1 a part failed, 2 a usage error.
+
+### D42. Tests may assert non-null with `!`
+
+The lint rule against the non-null assertion is switched off for test files only: a test that
+indexes into a fixture it has just built is checking that assumption itself.

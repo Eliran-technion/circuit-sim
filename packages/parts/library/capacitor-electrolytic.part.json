@@ -1,0 +1,314 @@
+{
+  "schemaVersion": "1.1",
+  "id": "capacitor-electrolytic",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Electrolytic capacitor",
+    "manufacturer": "Generic",
+    "category": "passive",
+    "tags": ["capacitor", "electrolytic", "polarised", "radial"],
+    "description": "Radial aluminium electrolytic capacitor, polarised, 2.54 mm lead spacing. 100 µF / 16 V by default.",
+    "notes": "Capacitance in series with a fixed 0.2 Ω ESR; no leakage current and no ageing. Reverse polarity is flagged once the 10 ms average reverse voltage exceeds 1 V, and the part is taken to fail short after 1 s of it, as a vented capacitor does."
+  },
+  "properties": [
+    {
+      "id": "capacitance",
+      "label": "Capacitance",
+      "type": "number",
+      "default": 0.0001,
+      "min": 1e-7,
+      "max": 0.1,
+      "unit": "F"
+    },
+    {
+      "id": "voltageRating",
+      "label": "Voltage rating",
+      "type": "number",
+      "default": 16,
+      "min": 4,
+      "max": 450,
+      "unit": "V"
+    }
+  ],
+  "pins": [
+    {
+      "id": "+",
+      "name": "Positive",
+      "number": "1",
+      "type": "passive",
+      "position": {
+        "x": 1.88,
+        "y": 3.15
+      },
+      "required": true,
+      "polarity": "positive"
+    },
+    {
+      "id": "-",
+      "name": "Negative",
+      "number": "2",
+      "type": "passive",
+      "position": {
+        "x": 4.42,
+        "y": 3.15
+      },
+      "required": true,
+      "polarity": "negative"
+    }
+  ],
+  "visual": {
+    "widthMm": 6.3,
+    "heightMm": 6.3,
+    "svg": "<svg viewBox='0 0 63 63' xmlns='http://www.w3.org/2000/svg'><circle id='body' cx='31.5' cy='31.5' r='30.5' fill='#1f2a44' stroke='#111827' stroke-width='1'/><path d='M44 4.5 A30.5 30.5 0 0 1 44 58.5 Z' fill='#cfd8dc'/><circle cx='31.5' cy='31.5' r='22' fill='#c5cad1' stroke='#8d949c' stroke-width='1'/><path d='M16 31.5 H47 M31.5 16 V47' stroke='#8d949c' stroke-width='1.5'/><path d='M50 31.5 h7' stroke='#1f2a44' stroke-width='2'/></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "cylinder",
+          "center": [3.15, 3.15, 6.5],
+          "radius": 3.15,
+          "height": 11,
+          "color": "#1f2a44",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [3.15, 3.15, 12.05],
+          "radius": 2.9,
+          "height": 0.1,
+          "color": "#c5cad1",
+          "material": "metal"
+        },
+        {
+          "shape": "box",
+          "center": [5.9, 3.15, 6.5],
+          "size": [0.6, 2.4, 10],
+          "color": "#cfd8dc",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [1.88, 3.15, 1],
+            [1.88, 3.15, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [4.42, 3.15, 1],
+            [4.42, 3.15, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "esr",
+        "type": "resistor",
+        "nodes": ["+", "plate"],
+        "params": {
+          "r": 0.2
+        }
+      },
+      {
+        "id": "c",
+        "type": "capacitor",
+        "nodes": ["plate", "-"],
+        "params": {
+          "c": "prop.capacitance"
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "CAP-REVERSE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(V('-', '+'), 0.01) > 1",
+      "title": "Electrolytic capacitor connected backwards",
+      "explanation": "The capacitor has {value} across it in reverse; more than {limit} of reverse voltage destroys the oxide layer. It will heat up, vent and short.",
+      "suggestion": "Turn the capacitor around: the lead next to the stripe is negative and goes to the lower voltage.",
+      "measure": {
+        "expr": "avg(V('-', '+'), 0.01)",
+        "limit": 1,
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "vent",
+        "afterSeconds": 1
+      }
+    },
+    {
+      "id": "CAP-OVERVOLTAGE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "V('+', '-') > prop.voltageRating",
+      "title": "Capacitor above its voltage rating",
+      "explanation": "The capacitor has {value} across it, but it is rated for {limit}. It will leak heavily, heat up and vent.",
+      "suggestion": "Use a capacitor with a higher voltage rating; leave at least 20 % of margin.",
+      "measure": {
+        "expr": "V('+', '-')",
+        "limit": "prop.voltageRating",
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "vent",
+        "afterSeconds": 1
+      }
+    }
+  ],
+  "damage": {
+    "vent": {
+      "becomes": "short",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "Charges to 63 % in one time constant (1 kΩ, 100 µF)",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.+"],
+          ["DUT.-", "V1.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "expr": "V('DUT.+', 'DUT.-')",
+          "min": 3.1,
+          "max": 3.22
+        },
+        {
+          "issue": "CAP-REVERSE",
+          "present": false
+        },
+        {
+          "issue": "CAP-OVERVOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Flags reverse polarity",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 100
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.-"],
+          ["DUT.+", "V1.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "issue": "CAP-REVERSE",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "Flags 12 V on a 6.3 V part",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 100
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true,
+            "props": {
+              "voltageRating": 6.3
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.+"],
+          ["DUT.-", "V1.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "issue": "CAP-OVERVOLTAGE",
+          "present": true
+        },
+        {
+          "issue": "CAP-REVERSE",
+          "present": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "schemaVersion": "1.1",
+  "id": "capacitor-ceramic",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Ceramic capacitor",
+    "manufacturer": "Generic",
+    "category": "passive",
+    "tags": ["capacitor", "ceramic", "disc", "decoupling"],
+    "description": "Ceramic disc capacitor, non-polarised, 2.54 mm lead spacing. 100 nF / 50 V by default.",
+    "notes": "Ideal capacitance: no ESR, leakage, voltage coefficient or dielectric absorption. Above its voltage rating the part is taken to fail as a short circuit, the usual failure of a ceramic dielectric."
+  },
+  "properties": [
+    {
+      "id": "capacitance",
+      "label": "Capacitance",
+      "type": "number",
+      "default": 1e-7,
+      "min": 1e-12,
+      "max": 0.00001,
+      "unit": "F"
+    },
+    {
+      "id": "voltageRating",
+      "label": "Voltage rating",
+      "type": "number",
+      "default": 50,
+      "min": 6.3,
+      "max": 1000,
+      "unit": "V"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "name": "Lead 1",
+      "number": "1",
+      "type": "passive",
+      "position": {
+        "x": 1.23,
+        "y": 1.25
+      },
+      "required": true
+    },
+    {
+      "id": "2",
+      "name": "Lead 2",
+      "number": "2",
+      "type": "passive",
+      "position": {
+        "x": 3.77,
+        "y": 1.25
+      },
+      "required": true
+    }
+  ],
+  "visual": {
+    "widthMm": 5,
+    "heightMm": 2.5,
+    "svg": "<svg viewBox='0 0 50 25' xmlns='http://www.w3.org/2000/svg'><rect id='body' x='2' y='3' width='46' height='19' rx='9.5' fill='#d98a2b' stroke='#a8641a' stroke-width='1'/><circle cx='12.3' cy='12.5' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/><circle cx='37.7' cy='12.5' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "cylinder",
+          "center": [2.5, 1.25, 3.6],
+          "radius": 2.3,
+          "height": 1.9,
+          "axis": "y",
+          "color": "#d98a2b",
+          "material": "ceramic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [1.23, 1.25, 2],
+            [1.23, 1.25, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.77, 1.25, 2],
+            [3.77, 1.25, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "c",
+        "type": "capacitor",
+        "nodes": ["1", "2"],
+        "params": {
+          "c": "prop.capacitance"
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "CAP-OVERVOLTAGE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "abs(V('1', '2')) > prop.voltageRating",
+      "title": "Capacitor above its voltage rating",
+      "explanation": "The capacitor has {value} across it, but it is rated for {limit}. The dielectric can break down and short the capacitor.",
+      "suggestion": "Use a capacitor with a higher voltage rating.",
+      "measure": {
+        "expr": "abs(V('1', '2'))",
+        "limit": "prop.voltageRating",
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "breakdown",
+        "afterSeconds": 0.1
+      }
+    }
+  ],
+  "damage": {
+    "breakdown": {
+      "becomes": "short",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "Charges to 63 % in one time constant (10 kΩ, 100 nF)",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "runFor": 0.001,
+      "expect": [
+        {
+          "expr": "V('DUT.1', 'DUT.2')",
+          "min": 3.13,
+          "max": 3.19
+        },
+        {
+          "issue": "CAP-OVERVOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Blocks direct current once charged",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "runFor": 0.02,
+      "expect": [
+        {
+          "expr": "V('DUT.1', 'DUT.2')",
+          "min": 4.99,
+          "max": 5.01
+        },
+        {
+          "expr": "abs(I('DUT.1'))",
+          "max": 0.000001
+        }
+      ]
+    },
+    {
+      "name": "Flags 12 V on a 6.3 V part",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 100
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true,
+            "props": {
+              "voltageRating": 6.3
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "runFor": 0.001,
+      "expect": [
+        {
+          "issue": "CAP-OVERVOLTAGE",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "schemaVersion": "1.1",
+  "id": "zener-bzx55c5v1",
+  "version": "1.0.0",
+  "meta": {
+    "name": "BZX55C5V1 zener diode, 5.1 V",
+    "manufacturer": "Generic",
+    "mpn": "BZX55C5V1",
+    "category": "semiconductor",
+    "tags": ["diode", "zener", "regulator", "reference", "do-35"],
+    "description": "Zener diode in a DO-35 glass package: 5.1 V at 5 mA, 500 mW. Used reverse-biased as a simple voltage reference.",
+    "notes": "The breakdown knee is modelled as an exponential fitted to 5.1 V at the 5 mA test current with a dynamic resistance of about 40 Ω there, in line with the datasheet maximum of 60 Ω. No temperature coefficient. Above 500 mW (50 ms average) the part is taken to fail short after 0.5 s."
+  },
+  "pins": [
+    {
+      "id": "A",
+      "name": "Anode",
+      "number": "1",
+      "type": "passive",
+      "position": {
+        "x": 0.64,
+        "y": 1.05
+      },
+      "required": true,
+      "polarity": "positive"
+    },
+    {
+      "id": "K",
+      "name": "Cathode",
+      "number": "2",
+      "type": "passive",
+      "position": {
+        "x": 8.26,
+        "y": 1.05
+      },
+      "required": true,
+      "polarity": "negative"
+    }
+  ],
+  "visual": {
+    "widthMm": 8.9,
+    "heightMm": 2.1,
+    "svg": "<svg viewBox='0 0 89 21' xmlns='http://www.w3.org/2000/svg'><path d='M6.4 10.5 H82.6' stroke='#b0b4b8' stroke-width='5' stroke-linecap='round'/><rect id='body' x='25.0' y='2' width='39' height='17' rx='5.1' fill='#c9502a' stroke='#00000055' stroke-width='1'/><rect id='band' x='53.1' y='2' width='5.5' height='17' fill='#1a1a1a'/><circle cx='6.4' cy='10.5' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/><circle cx='82.6' cy='10.5' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "model3d": {
+      "solids": [
+        {
+          "shape": "tube",
+          "path": [
+            [0.64, 1.05, -3],
+            [0.64, 1.05, 1.6],
+            [8.26, 1.05, 1.6],
+            [8.26, 1.05, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "id": "body",
+          "shape": "cylinder",
+          "center": [4.45, 1.05, 1.6],
+          "radius": 0.85,
+          "height": 3.9,
+          "axis": "x",
+          "color": "#c9502a",
+          "material": "glass"
+        },
+        {
+          "shape": "cylinder",
+          "center": [5.581, 1.05, 1.6],
+          "radius": 0.87,
+          "height": 0.546,
+          "axis": "x",
+          "color": "#1a1a1a",
+          "material": "plastic"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "d",
+        "type": "diode",
+        "nodes": ["A", "K"],
+        "params": {
+          "is": 1e-14,
+          "n": 1,
+          "bv": 5.1,
+          "ibv": 0.005,
+          "nbv": 8
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "ZENER-OVERPOWER",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(P(), 0.05) > 0.5",
+      "title": "Zener diode dissipating more than its rating",
+      "explanation": "The zener is dissipating {value}; it is rated for {limit}. It overheats and fails as a short circuit.",
+      "suggestion": "Increase the series resistor so less current flows through the zener, or use a regulator.",
+      "measure": {
+        "expr": "avg(P(), 0.05)",
+        "limit": 0.5,
+        "unit": "W"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.5
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "short",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "Regulates 12 V down to about 5.2 V through 470 Ω",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 470
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.K"],
+          ["DUT.A", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.K', 'DUT.A')",
+          "min": 5.1,
+          "max": 5.45
+        },
+        {
+          "issue": "ZENER-OVERPOWER",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Is 5.1 V at its 5 mA test current",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "I1",
+            "primitive": "isource",
+            "params": {
+              "i": 0.005
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["I1.-", "DUT.K"],
+          ["DUT.A", "I1.+"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.K', 'DUT.A')",
+          "min": 5.09,
+          "max": 5.11
+        }
+      ]
+    },
+    {
+      "name": "Conducts like an ordinary diode when forward biased",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 470
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.A"],
+          ["DUT.K", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.A', 'DUT.K')",
+          "min": 0.6,
+          "max": 0.8
+        }
+      ]
+    },
+    {
+      "name": "Flags 1.3 W",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 22
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.K"],
+          ["DUT.A", "V1.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "issue": "ZENER-OVERPOWER",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

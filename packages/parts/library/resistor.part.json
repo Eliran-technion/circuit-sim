@@ -1,0 +1,282 @@
+{
+  "schemaVersion": "1.1",
+  "id": "resistor",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Resistor",
+    "manufacturer": "Generic",
+    "category": "passive",
+    "tags": ["resistor", "axial", "through-hole"],
+    "description": "Axial through-hole resistor, 0.25 W by default, leads bent to 10.16 mm.",
+    "notes": "Ideal resistance: no tolerance, temperature coefficient or parasitics. The colour bands in the drawing are decorative and do not encode the value. Overpower is judged on the 50 ms average, and the part is taken to burn open after 2 s above its rating."
+  },
+  "properties": [
+    {
+      "id": "resistance",
+      "label": "Resistance",
+      "type": "number",
+      "default": 1000,
+      "min": 0.1,
+      "max": 100000000,
+      "unit": "Ω"
+    },
+    {
+      "id": "powerRating",
+      "label": "Power rating",
+      "type": "number",
+      "default": 0.25,
+      "min": 0.05,
+      "max": 5,
+      "unit": "W"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "name": "Lead 1",
+      "number": "1",
+      "type": "passive",
+      "position": {
+        "x": 0.62,
+        "y": 1.25
+      },
+      "required": true
+    },
+    {
+      "id": "2",
+      "name": "Lead 2",
+      "number": "2",
+      "type": "passive",
+      "position": {
+        "x": 10.78,
+        "y": 1.25
+      },
+      "required": true
+    }
+  ],
+  "visual": {
+    "widthMm": 11.4,
+    "heightMm": 2.5,
+    "svg": "<svg viewBox='0 0 114 25' xmlns='http://www.w3.org/2000/svg'><path d='M6.2 12.5 H107.8' stroke='#b0b4b8' stroke-width='5' stroke-linecap='round'/><rect id='body' x='25.5' y='1.5' width='63' height='22' rx='9' fill='#d9b98c' stroke='#a8875a' stroke-width='1'/><rect x='35' y='1.5' width='5' height='22' fill='#6d4c41'/><rect x='46' y='1.5' width='5' height='22' fill='#212121'/><rect x='57' y='1.5' width='5' height='22' fill='#c62828'/><rect x='74' y='1.5' width='5' height='22' fill='#c9a227'/><circle cx='6.2' cy='12.5' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/><circle cx='107.8' cy='12.5' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "model3d": {
+      "solids": [
+        {
+          "shape": "tube",
+          "path": [
+            [0.62, 1.25, -3],
+            [0.62, 1.25, 1.6],
+            [10.78, 1.25, 1.6],
+            [10.78, 1.25, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "id": "body",
+          "shape": "cylinder",
+          "center": [5.7, 1.25, 1.6],
+          "radius": 1.15,
+          "height": 6.3,
+          "axis": "x",
+          "color": "#d9b98c",
+          "material": "ceramic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [3.9, 1.25, 1.6],
+          "radius": 1.17,
+          "height": 0.5,
+          "axis": "x",
+          "color": "#6d4c41",
+          "material": "ceramic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [5, 1.25, 1.6],
+          "radius": 1.17,
+          "height": 0.5,
+          "axis": "x",
+          "color": "#212121",
+          "material": "ceramic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [6.1, 1.25, 1.6],
+          "radius": 1.17,
+          "height": 0.5,
+          "axis": "x",
+          "color": "#c62828",
+          "material": "ceramic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [7.8, 1.25, 1.6],
+          "radius": 1.17,
+          "height": 0.5,
+          "axis": "x",
+          "color": "#c9a227",
+          "material": "ceramic"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "r",
+        "type": "resistor",
+        "nodes": ["1", "2"],
+        "params": {
+          "r": "prop.resistance"
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "RESISTOR-OVERPOWER",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(P(), 0.05) > prop.powerRating",
+      "title": "Resistor dissipating more than its rating",
+      "explanation": "The resistor is dissipating {value}, but it is rated for {limit}. It will overheat, drift and eventually burn open.",
+      "suggestion": "Use a resistor with a higher power rating, or a larger resistance so less current flows.",
+      "measure": {
+        "expr": "avg(P(), 0.05)",
+        "limit": "prop.powerRating",
+        "unit": "W"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 2
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "5 mA at 5 V with the default 1 kΩ",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "I('DUT.1')",
+          "min": 0.00499,
+          "max": 0.00501
+        },
+        {
+          "expr": "P()",
+          "min": 0.0249,
+          "max": 0.0251
+        },
+        {
+          "issue": "RESISTOR-OVERPOWER",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Follows the resistance property: 220 Ω",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 3.3
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true,
+            "props": {
+              "resistance": 220
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "I('DUT.1')",
+          "min": 0.01499,
+          "max": 0.01501
+        }
+      ]
+    },
+    {
+      "name": "Overheats at 1.44 W on a 0.25 W part",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true,
+            "props": {
+              "resistance": 100
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "expr": "P()",
+          "min": 1.43,
+          "max": 1.45
+        },
+        {
+          "issue": "RESISTOR-OVERPOWER",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

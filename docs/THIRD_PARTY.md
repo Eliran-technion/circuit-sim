@@ -15,28 +15,29 @@ removes or upgrades a dependency.
 
 ## Development only (never shipped)
 
-| Package                       | Version | License    | Purpose                                   |
-| ----------------------------- | ------- | ---------- | ----------------------------------------- |
-| `typescript`                  | 6.0.3   | Apache-2.0 | Type checker                              |
-| `vite`                        | 8.4.1   | MIT        | Dev server and bundler                    |
-| `@vitejs/plugin-react`        | 6.3.1   | MIT        | React support for Vite                    |
-| `vitest`                      | 5.1.2   | MIT        | Unit test runner                          |
-| `jsdom`                       | 31.0.1  | MIT        | DOM for unit tests of the app             |
-| `@testing-library/react`      | 16.3.3  | MIT        | Render React components in tests          |
-| `@testing-library/dom`        | 10.4.2  | MIT        | Peer of `@testing-library/react`          |
-| `@testing-library/user-event` | 14.6.14 | MIT        | Simulate typing and clicking in tests     |
-| `@playwright/test`            | 1.65.2  | Apache-2.0 | Browser smoke tests                       |
-| `eslint`                      | 10.16.0 | MIT        | Linter                                    |
-| `@eslint/js`                  | 10.0.1  | MIT        | ESLint's recommended rule set             |
-| `typescript-eslint`           | 8.74.0  | MIT        | Type-aware lint rules for TypeScript      |
-| `eslint-plugin-react-hooks`   | 7.1.1   | MIT        | Lint rules for React hooks                |
-| `eslint-plugin-react-refresh` | 0.5.8   | MIT        | Lint rules for hot-reload-safe components |
-| `eslint-config-prettier`      | 10.1.9  | MIT        | Turns off lint rules Prettier handles     |
-| `globals`                     | 17.15.0 | MIT        | Lists of browser / Node global names      |
-| `prettier`                    | 3.10.2  | MIT        | Code formatter                            |
-| `@types/node`                 | 26.6.11 | MIT        | Node typings (tests and tools)            |
-| `@types/react`                | 19.3.3  | MIT        | React typings                             |
-| `@types/react-dom`            | 19.3.0  | MIT        | React DOM typings                         |
+| Package                       | Version | License    | Purpose                                     |
+| ----------------------------- | ------- | ---------- | ------------------------------------------- |
+| `typescript`                  | 6.0.3   | Apache-2.0 | Type checker                                |
+| `vite`                        | 8.4.1   | MIT        | Dev server and bundler                      |
+| `@vitejs/plugin-react`        | 6.3.1   | MIT        | React support for Vite                      |
+| `vitest`                      | 5.1.2   | MIT        | Unit test runner                            |
+| `ajv`                         | 8.20.0  | MIT        | Reference JSON Schema validator, tests only |
+| `jsdom`                       | 31.0.1  | MIT        | DOM for unit tests of the app               |
+| `@testing-library/react`      | 16.3.3  | MIT        | Render React components in tests            |
+| `@testing-library/dom`        | 10.4.2  | MIT        | Peer of `@testing-library/react`            |
+| `@testing-library/user-event` | 14.6.14 | MIT        | Simulate typing and clicking in tests       |
+| `@playwright/test`            | 1.65.2  | Apache-2.0 | Browser smoke tests                         |
+| `eslint`                      | 10.16.0 | MIT        | Linter                                      |
+| `@eslint/js`                  | 10.0.1  | MIT        | ESLint's recommended rule set               |
+| `typescript-eslint`           | 8.74.0  | MIT        | Type-aware lint rules for TypeScript        |
+| `eslint-plugin-react-hooks`   | 7.1.1   | MIT        | Lint rules for React hooks                  |
+| `eslint-plugin-react-refresh` | 0.5.8   | MIT        | Lint rules for hot-reload-safe components   |
+| `eslint-config-prettier`      | 10.1.9  | MIT        | Turns off lint rules Prettier handles       |
+| `globals`                     | 17.15.0 | MIT        | Lists of browser / Node global names        |
+| `prettier`                    | 3.10.2  | MIT        | Code formatter                              |
+| `@types/node`                 | 26.6.11 | MIT        | Node typings (tests and tools)              |
+| `@types/react`                | 19.3.3  | MIT        | React typings                               |
+| `@types/react-dom`            | 19.3.0  | MIT        | React DOM typings                           |
 
 ## Transitive dependencies
 

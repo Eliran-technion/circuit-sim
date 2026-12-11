@@ -8,9 +8,10 @@ The full product and technical specification is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Status
 
-Milestone **M1** — the analog simulation engine exists in `packages/core` and passes its golden
-tests against analytic results. It is a library so far: the application is still the empty shell
-of M0 and cannot run a circuit yet. Progress notes for each milestone are in
+Milestone **M2** — the analog simulation engine (`packages/core`) and the part format
+(`packages/parts`) exist: a part is one `.part.json` file, checked and self-tested by
+`npm run part`, and the built-in library holds its first 15 parts. The application is still the
+empty shell of M0 and cannot run a circuit yet. Progress notes for each milestone are in
 [docs/progress/](docs/progress/).
 
 ## Start
@@ -25,18 +26,18 @@ Then open <http://localhost:5173>.
 
 ## Commands
 
-| Command             | What it does                                                    |
-| ------------------- | --------------------------------------------------------------- |
-| `npm run dev`       | Start the app with hot reload on port 5173.                     |
-| `npm run build`     | Build the static site into `packages/app/dist`.                 |
-| `npm run preview`   | Serve the built site on port 4173.                              |
-| `npm test`          | Run the unit tests of every package.                            |
-| `npm run e2e`       | Run the browser smoke tests against the built site.             |
-| `npm run lint`      | Lint all code.                                                  |
-| `npm run format`    | Format all files with Prettier.                                 |
-| `npm run typecheck` | Type-check every package.                                       |
-| `npm run check`     | Everything CI runs: lint, format, typecheck, tests, build, e2e. |
-| `npm run part -- …` | Part file tool: `validate`, `test`, `preview` (arrives in M2).  |
+| Command             | What it does                                                       |
+| ------------------- | ------------------------------------------------------------------ |
+| `npm run dev`       | Start the app with hot reload on port 5173.                        |
+| `npm run build`     | Build the static site into `packages/app/dist`.                    |
+| `npm run preview`   | Serve the built site on port 4173.                                 |
+| `npm test`          | Run the unit tests of every package.                               |
+| `npm run e2e`       | Run the browser smoke tests against the built site.                |
+| `npm run lint`      | Lint all code.                                                     |
+| `npm run format`    | Format all files with Prettier.                                    |
+| `npm run typecheck` | Type-check every package.                                          |
+| `npm run check`     | Everything CI runs: lint, format, typecheck, tests, build, e2e.    |
+| `npm run part -- …` | Part file tool: `validate`, `test`, `preview` a `.part.json` file. |
 
 The browser tests need a one-time browser download: `npm run e2e:install`.
 

@@ -1,0 +1,716 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:circuit-sim:part-schema:1.1",
+  "title": "Circuit Sim part package (.part.json)",
+  "description": "One self-contained electronic part: pins, drawing, electrical model, rules and self-tests. SI base units everywhere (V, A, ohm, F, H, s, W, Hz, degC). Geometry in millimetres.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "version", "meta", "pins", "visual", "model"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "description": "Version of this file format. Write \"1.1\".",
+      "enum": ["1.0", "1.1"]
+    },
+    "id": {
+      "description": "Globally unique, kebab-case, stable forever.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "x-hint": "kebab-case: lower-case letters, digits and single dashes, e.g. \"led-5mm-red\""
+    },
+    "version": {
+      "description": "Semantic version of this definition.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "x-hint": "three numbers separated by dots, e.g. \"1.0.0\""
+    },
+    "meta": { "$ref": "#/$defs/meta" },
+    "properties": {
+      "description": "User-editable per-instance parameters, referenced in expressions as prop.<id>.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/property" }
+    },
+    "controls": {
+      "description": "Run-time interactive inputs, referenced in expressions as ctl.<id>.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/control" }
+    },
+    "pins": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/pin" }
+    },
+    "internalConnections": {
+      "description": "Groups of pin ids that are the same electrical node inside the part.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "uniqueItems": true,
+        "items": { "type": "string", "minLength": 1 }
+      }
+    },
+    "visual": { "$ref": "#/$defs/visual" },
+    "model": { "$ref": "#/$defs/model" },
+    "rules": {
+      "description": "Part-specific electrical checks.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/rule" }
+    },
+    "damage": {
+      "description": "Failure modes by name, and what the part becomes electrically when one happens.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/damageMode" }
+    },
+    "selfTests": {
+      "description": "Small circuits that prove the part works.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/selfTest" }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "schemaVersion": { "const": "1.0" } },
+        "required": ["schemaVersion"]
+      },
+      "then": {
+        "properties": {
+          "visual": {
+            "not": { "required": ["model3d"] },
+            "x-hint": "visual.model3d needs schemaVersion \"1.1\""
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "x-hint": "a name made of letters, digits and underscores that does not start with a digit, e.g. \"powerRating\""
+    },
+    "scalar": { "type": ["number", "string", "boolean"] },
+    "expression": {
+      "description": "An expression in the part expression language.",
+      "type": "string",
+      "minLength": 1
+    },
+    "selector": {
+      "description": "Selects elements of the part's SVG: #id, .class, tag, or a combination such as rect#body.",
+      "type": "string",
+      "minLength": 1
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "x-hint": "a six-digit hex colour, e.g. \"#d32f2f\""
+    },
+    "vector3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "number" }
+    },
+    "meta": {
+      "type": "object",
+      "required": ["name", "category"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "manufacturer": { "type": "string" },
+        "mpn": { "description": "Exact manufacturer part number when known.", "type": "string" },
+        "category": {
+          "enum": [
+            "power",
+            "passive",
+            "semiconductor",
+            "optoelectronics",
+            "switches-input",
+            "sensors",
+            "actuators",
+            "displays",
+            "ics-logic",
+            "ics-analog",
+            "microcontrollers",
+            "modules",
+            "connectors",
+            "instruments",
+            "breadboards"
+          ]
+        },
+        "tags": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "description": { "type": "string" },
+        "datasheetUrl": { "type": "string" },
+        "author": { "type": "string" },
+        "notes": {
+          "description": "Assumptions made where the datasheet is silent.",
+          "type": "string"
+        }
+      }
+    },
+    "property": {
+      "type": "object",
+      "required": ["id", "label", "type", "default"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "label": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["number", "enum", "boolean", "string"] },
+        "default": { "$ref": "#/$defs/scalar" },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "unit": { "type": "string" },
+        "options": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/scalar" } }
+      }
+    },
+    "control": {
+      "type": "object",
+      "required": ["id", "label", "type", "default"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "label": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["slider", "toggle", "momentary", "knob", "select"] },
+        "default": { "$ref": "#/$defs/scalar" },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "step": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "type": "string" },
+        "options": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/scalar" } },
+        "attachTo": { "$ref": "#/$defs/selector" }
+      }
+    },
+    "pin": {
+      "type": "object",
+      "required": ["id", "name", "type", "position"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Unique within the part; used everywhere a pin is named.",
+          "type": "string",
+          "pattern": "^[^\\s.']+$",
+          "x-hint": "any text without spaces, dots or quotes, e.g. \"VCC\", \"D13\", \"+\""
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "number": { "description": "Package pin number or label.", "type": "string" },
+        "type": {
+          "enum": [
+            "power_in",
+            "power_out",
+            "ground",
+            "input",
+            "output",
+            "bidirectional",
+            "tri_state",
+            "open_drain",
+            "open_source",
+            "analog_in",
+            "analog_out",
+            "passive",
+            "no_connect"
+          ]
+        },
+        "position": {
+          "description": "Millimetres from the top-left corner of the drawing.",
+          "type": "object",
+          "required": ["x", "y"],
+          "additionalProperties": false,
+          "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+        },
+        "limits": {
+          "description": "Absolute maximum ratings.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vMin": { "type": "number" },
+            "vMax": { "type": "number" },
+            "iMaxSource": { "type": "number", "minimum": 0 },
+            "iMaxSink": { "type": "number", "minimum": 0 }
+          }
+        },
+        "operating": {
+          "description": "Recommended operating range.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "vMin": { "type": "number" }, "vMax": { "type": "number" } }
+        },
+        "logic": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "family": { "type": "string" },
+            "vil": { "type": "number" },
+            "vih": { "type": "number" },
+            "relativeTo": {
+              "description": "Pin id that vil and vih are fractions of. Absolute volts when omitted.",
+              "type": "string"
+            },
+            "vol": { "type": "number" },
+            "voh": { "type": "number" },
+            "rOut": { "type": "number", "exclusiveMinimum": 0 },
+            "tolerant5V": { "type": "boolean" }
+          }
+        },
+        "functions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "required": {
+          "description": "Must be connected for the part to work.",
+          "type": "boolean"
+        },
+        "polarity": { "enum": ["positive", "negative"] }
+      }
+    },
+    "visual": {
+      "type": "object",
+      "required": ["widthMm", "heightMm", "svg"],
+      "additionalProperties": false,
+      "properties": {
+        "widthMm": { "type": "number", "exclusiveMinimum": 0 },
+        "heightMm": { "type": "number", "exclusiveMinimum": 0 },
+        "svg": {
+          "description": "A complete <svg> document with a viewBox. No scripts, no external references, no foreignObject.",
+          "type": "string",
+          "minLength": 1
+        },
+        "placement": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "breadboard": { "type": "boolean" },
+            "freeStanding": { "type": "boolean" },
+            "rotatable": { "type": "boolean" }
+          }
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["selector", "attr", "expr"],
+            "additionalProperties": false,
+            "properties": {
+              "selector": { "$ref": "#/$defs/selector" },
+              "attr": { "type": "string", "minLength": 1 },
+              "expr": { "$ref": "#/$defs/expression" }
+            }
+          }
+        },
+        "display": {
+          "description": "Framebuffer target for parts with a screen.",
+          "type": "object",
+          "required": ["widthPx", "heightPx", "selector"],
+          "additionalProperties": false,
+          "properties": {
+            "widthPx": { "type": "integer", "minimum": 1 },
+            "heightPx": { "type": "integer", "minimum": 1 },
+            "selector": { "$ref": "#/$defs/selector" }
+          }
+        },
+        "model3d": { "$ref": "#/$defs/model3d" }
+      }
+    },
+    "model3d": {
+      "description": "The part as simple solids for the 3D bench view. x and y are the same millimetres as the 2D drawing; z points up from the board surface, so pins are at z = 0 and leads go negative.",
+      "type": "object",
+      "required": ["solids"],
+      "additionalProperties": false,
+      "properties": {
+        "solids": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/solid" } },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["solid", "property", "expr"],
+            "additionalProperties": false,
+            "properties": {
+              "solid": { "description": "id of the solid to drive.", "type": "string" },
+              "property": { "enum": ["emissive", "opacity", "visible"] },
+              "expr": { "$ref": "#/$defs/expression" }
+            }
+          }
+        }
+      }
+    },
+    "solid": {
+      "type": "object",
+      "required": ["shape", "color"],
+      "properties": {
+        "shape": { "enum": ["box", "cylinder", "sphere", "extrusion", "tube"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "shape": { "const": "box" } }, "required": ["shape"] },
+          "then": {
+            "required": ["center", "size"],
+            "additionalProperties": false,
+            "properties": {
+              "shape": {},
+              "id": { "$ref": "#/$defs/identifier" },
+              "color": { "$ref": "#/$defs/color" },
+              "material": { "$ref": "#/$defs/material" },
+              "opacity": { "$ref": "#/$defs/opacity" },
+              "rotate": { "$ref": "#/$defs/vector3" },
+              "center": { "$ref": "#/$defs/vector3" },
+              "size": { "$ref": "#/$defs/vector3" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "shape": { "const": "cylinder" } }, "required": ["shape"] },
+          "then": {
+            "required": ["center", "radius", "height"],
+            "additionalProperties": false,
+            "properties": {
+              "shape": {},
+              "id": { "$ref": "#/$defs/identifier" },
+              "color": { "$ref": "#/$defs/color" },
+              "material": { "$ref": "#/$defs/material" },
+              "opacity": { "$ref": "#/$defs/opacity" },
+              "rotate": { "$ref": "#/$defs/vector3" },
+              "center": { "$ref": "#/$defs/vector3" },
+              "radius": { "type": "number", "exclusiveMinimum": 0 },
+              "radiusTop": { "type": "number", "minimum": 0 },
+              "height": { "type": "number", "exclusiveMinimum": 0 },
+              "axis": { "enum": ["x", "y", "z"] }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "shape": { "const": "sphere" } }, "required": ["shape"] },
+          "then": {
+            "required": ["center", "radius"],
+            "additionalProperties": false,
+            "properties": {
+              "shape": {},
+              "id": { "$ref": "#/$defs/identifier" },
+              "color": { "$ref": "#/$defs/color" },
+              "material": { "$ref": "#/$defs/material" },
+              "opacity": { "$ref": "#/$defs/opacity" },
+              "rotate": { "$ref": "#/$defs/vector3" },
+              "center": { "$ref": "#/$defs/vector3" },
+              "radius": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "shape": { "const": "extrusion" } }, "required": ["shape"] },
+          "then": {
+            "required": ["outline", "base", "height"],
+            "additionalProperties": false,
+            "properties": {
+              "shape": {},
+              "id": { "$ref": "#/$defs/identifier" },
+              "color": { "$ref": "#/$defs/color" },
+              "material": { "$ref": "#/$defs/material" },
+              "opacity": { "$ref": "#/$defs/opacity" },
+              "rotate": { "$ref": "#/$defs/vector3" },
+              "outline": {
+                "type": "array",
+                "minItems": 3,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": { "type": "number" }
+                }
+              },
+              "base": { "type": "number" },
+              "height": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "shape": { "const": "tube" } }, "required": ["shape"] },
+          "then": {
+            "required": ["path", "radius"],
+            "additionalProperties": false,
+            "properties": {
+              "shape": {},
+              "id": { "$ref": "#/$defs/identifier" },
+              "color": { "$ref": "#/$defs/color" },
+              "material": { "$ref": "#/$defs/material" },
+              "opacity": { "$ref": "#/$defs/opacity" },
+              "rotate": { "$ref": "#/$defs/vector3" },
+              "path": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/vector3" } },
+              "radius": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        }
+      ]
+    },
+    "material": { "enum": ["plastic", "metal", "glass", "ceramic", "rubber"] },
+    "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+    "element": {
+      "description": "One primitive of the analog engine, connected between pins and internal nodes.",
+      "type": "object",
+      "required": ["type", "nodes"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "minLength": 1 },
+        "nodes": {
+          "description": "Pin ids, or names of nodes internal to the part.",
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "params": {
+          "description": "Parameters of the primitive. A numeric parameter may be a number or a string holding an expression.",
+          "type": "object"
+        },
+        "id": { "$ref": "#/$defs/identifier" }
+      }
+    },
+    "elements": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/element" } },
+    "model": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "enum": ["subcircuit", "behavioral", "hybrid", "mcu", "breadboard", "instrument"]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "subcircuit" } }, "required": ["kind"] },
+          "then": {
+            "required": ["elements"],
+            "additionalProperties": false,
+            "properties": { "kind": {}, "elements": { "$ref": "#/$defs/elements" } }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "behavioral" } }, "required": ["kind"] },
+          "then": {
+            "required": ["language", "source"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {},
+              "language": { "const": "js" },
+              "source": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "hybrid" } }, "required": ["kind"] },
+          "then": {
+            "required": ["elements", "language", "source"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {},
+              "elements": { "$ref": "#/$defs/elements" },
+              "language": { "const": "js" },
+              "source": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "mcu" } }, "required": ["kind"] },
+          "then": {
+            "required": ["core", "clockHz", "pinMap"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {},
+              "core": { "type": "string", "minLength": 1 },
+              "clockHz": { "type": "number", "exclusiveMinimum": 0 },
+              "pinMap": {
+                "description": "Pin id of the board to port or peripheral name of the core.",
+                "type": "object",
+                "additionalProperties": { "type": "string", "minLength": 1 }
+              },
+              "onBoard": {
+                "type": "object",
+                "required": ["elements"],
+                "additionalProperties": false,
+                "properties": { "elements": { "$ref": "#/$defs/elements" } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "breadboard" } }, "required": ["kind"] },
+          "then": { "additionalProperties": false, "properties": { "kind": {} } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "instrument" } }, "required": ["kind"] },
+          "then": {
+            "required": ["instrument"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {},
+              "instrument": { "type": "string", "minLength": 1 },
+              "elements": { "$ref": "#/$defs/elements" },
+              "language": { "const": "js" },
+              "source": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "required": ["id", "severity", "phase", "when", "title", "explanation", "suggestion"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$",
+          "x-hint": "upper-case words joined by dashes, e.g. \"LED-OVERCURRENT\""
+        },
+        "severity": { "enum": ["error", "warning", "info"] },
+        "phase": { "enum": ["static", "runtime"] },
+        "when": { "$ref": "#/$defs/expression" },
+        "title": { "type": "string", "minLength": 1 },
+        "explanation": {
+          "description": "May contain the placeholders {value} and {limit}.",
+          "type": "string",
+          "minLength": 1
+        },
+        "suggestion": { "type": "string", "minLength": 1 },
+        "measure": {
+          "type": "object",
+          "required": ["expr", "limit", "unit"],
+          "additionalProperties": false,
+          "properties": {
+            "expr": { "$ref": "#/$defs/expression" },
+            "limit": {
+              "description": "A number, or an expression such as \"prop.powerRating\".",
+              "type": ["number", "string"]
+            },
+            "unit": { "type": "string" }
+          }
+        },
+        "effect": {
+          "type": "object",
+          "required": ["damage"],
+          "additionalProperties": false,
+          "properties": {
+            "damage": { "description": "Key into the damage block.", "type": "string" },
+            "afterSeconds": { "type": "number", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "damageMode": {
+      "type": "object",
+      "required": ["becomes"],
+      "additionalProperties": false,
+      "properties": {
+        "becomes": {
+          "anyOf": [
+            { "enum": ["open", "short"] },
+            {
+              "type": "object",
+              "required": ["elements"],
+              "additionalProperties": false,
+              "properties": { "elements": { "$ref": "#/$defs/elements" } }
+            }
+          ]
+        },
+        "visual": {
+          "type": "object",
+          "required": ["selector", "class"],
+          "additionalProperties": false,
+          "properties": {
+            "selector": { "$ref": "#/$defs/selector" },
+            "class": { "$ref": "#/$defs/identifier" }
+          }
+        }
+      }
+    },
+    "selfTest": {
+      "type": "object",
+      "required": ["name", "circuit", "runFor", "expect"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "circuit": {
+          "type": "object",
+          "required": ["parts", "nets"],
+          "additionalProperties": false,
+          "properties": {
+            "parts": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/selfTestPart" }
+            },
+            "nets": {
+              "description": "Each net lists the ref.pin names that are wired together.",
+              "type": "array",
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 3 }
+              }
+            }
+          }
+        },
+        "controls": {
+          "description": "Control values of the part under test.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/scalar" }
+        },
+        "runFor": {
+          "description": "Seconds to simulate from an unpowered circuit. 0 solves the DC operating point instead.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "expect": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/expectation" }
+        }
+      }
+    },
+    "selfTestPart": {
+      "type": "object",
+      "required": ["ref"],
+      "properties": { "ref": { "$ref": "#/$defs/identifier" } },
+      "if": { "required": ["self"] },
+      "then": {
+        "additionalProperties": false,
+        "properties": {
+          "ref": {},
+          "self": { "const": true },
+          "props": {
+            "description": "Property values of the part under test.",
+            "type": "object",
+            "additionalProperties": { "$ref": "#/$defs/scalar" }
+          }
+        }
+      },
+      "else": {
+        "required": ["primitive"],
+        "additionalProperties": false,
+        "properties": {
+          "ref": {},
+          "primitive": { "type": "string", "minLength": 1 },
+          "params": { "type": "object" }
+        }
+      }
+    },
+    "expectation": {
+      "type": "object",
+      "if": { "required": ["issue"] },
+      "then": {
+        "required": ["issue", "present"],
+        "additionalProperties": false,
+        "properties": {
+          "issue": { "type": "string", "minLength": 1 },
+          "present": { "type": "boolean" }
+        }
+      },
+      "else": {
+        "required": ["expr"],
+        "minProperties": 2,
+        "x-hint": "give \"min\", \"max\" or both",
+        "additionalProperties": false,
+        "properties": {
+          "expr": { "$ref": "#/$defs/expression" },
+          "min": { "type": "number" },
+          "max": { "type": "number" }
+        }
+      }
+    }
+  }
+}

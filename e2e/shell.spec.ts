@@ -21,7 +21,7 @@ test.describe('application shell', () => {
     await expect(page.getByRole('main', { name: 'Canvas' })).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Inspector' })).toBeVisible();
     await expect(page.getByRole('tablist', { name: 'Tools' })).toBeVisible();
-    await expect(page.getByRole('contentinfo')).toContainText('Part format 1.0');
+    await expect(page.getByRole('contentinfo')).toContainText('Part format 1.1');
 
     expect(errors).toEqual([]);
     expect(failedRequests).toEqual([]);

@@ -1,0 +1,361 @@
+{
+  "schemaVersion": "1.1",
+  "id": "slide-switch-spdt",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Slide switch SPDT",
+    "manufacturer": "Generic",
+    "category": "switches-input",
+    "tags": ["switch", "slide", "spdt", "toggle"],
+    "description": "Single-pole double-throw slide switch, three pins in line at 2.54 mm. Pin 2 is the common; it connects to pin 1 or to pin 3.",
+    "notes": "Contacts are 50 mΩ when closed and 1 GΩ when open; the changeover is instantaneous (break-before-make is not modelled) and there is no bounce. Rated 300 mA, typical of miniature slide switches."
+  },
+  "controls": [
+    {
+      "id": "on",
+      "label": "Towards pin 3",
+      "type": "toggle",
+      "default": false,
+      "attachTo": "#slider"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "name": "Throw 1",
+      "number": "1",
+      "type": "passive",
+      "position": {
+        "x": 1.51,
+        "y": 1.9
+      }
+    },
+    {
+      "id": "2",
+      "name": "Common",
+      "number": "2",
+      "type": "passive",
+      "position": {
+        "x": 4.05,
+        "y": 1.9
+      }
+    },
+    {
+      "id": "3",
+      "name": "Throw 3",
+      "number": "3",
+      "type": "passive",
+      "position": {
+        "x": 6.59,
+        "y": 1.9
+      }
+    }
+  ],
+  "visual": {
+    "widthMm": 8.1,
+    "heightMm": 3.8,
+    "svg": "<svg viewBox='0 0 81 38' xmlns='http://www.w3.org/2000/svg'><rect id='body' x='1' y='1' width='79' height='36' rx='3' fill='#c5cad1' stroke='#7d848c' stroke-width='1'/><rect x='19' y='11' width='43' height='16' rx='2' fill='#2f3337'/><rect id='slider' x='20' y='9' width='20' height='20' rx='2' fill='#111315' stroke='#000000' stroke-width='1'/></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#slider",
+        "attr": "transform",
+        "expr": "translate(ctl.on ? 21 : 0, 0)"
+      }
+    ],
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [4.05, 1.9, 1.75],
+          "size": [7.9, 3.6, 3.5],
+          "color": "#c5cad1",
+          "material": "metal"
+        },
+        {
+          "id": "slider",
+          "shape": "box",
+          "center": [3, 1.9, 4.5],
+          "size": [2, 2, 2],
+          "color": "#111315",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [1.51, 1.9, 0.5],
+            [1.51, 1.9, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [4.05, 1.9, 0.5],
+            [4.05, 1.9, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [6.59, 1.9, 0.5],
+            [6.59, 1.9, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "throw1",
+        "type": "switch",
+        "nodes": ["2", "1"],
+        "params": {
+          "ron": 0.05,
+          "roff": 1000000000,
+          "closed": "!ctl.on"
+        }
+      },
+      {
+        "id": "throw3",
+        "type": "switch",
+        "nodes": ["2", "3"],
+        "params": {
+          "ron": 0.05,
+          "roff": 1000000000,
+          "closed": "ctl.on"
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "SWITCH-OVERCURRENT",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "avg(abs(I('2')), 0.05) > 0.3",
+      "title": "Slide switch carrying too much current",
+      "explanation": "The switch is carrying {value}; it is rated for {limit}. The contacts overheat and wear out quickly.",
+      "suggestion": "Use a switch rated for the load, or let this switch control a transistor or relay.",
+      "measure": {
+        "expr": "avg(abs(I('2')), 0.05)",
+        "limit": 0.3,
+        "unit": "A"
+      }
+    }
+  ],
+  "selfTests": [
+    {
+      "name": "Common connects to pin 1 by default",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.2"],
+          ["DUT.1", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "I('DUT.2')",
+          "min": 0.00499,
+          "max": 0.00501
+        },
+        {
+          "issue": "SWITCH-OVERCURRENT",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Pin 3 is open by default",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.2"],
+          ["DUT.3", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "abs(I('DUT.2'))",
+          "max": 0.000001
+        }
+      ]
+    },
+    {
+      "name": "Common connects to pin 3 when switched over",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.2"],
+          ["DUT.3", "V1.-"]
+        ]
+      },
+      "controls": {
+        "on": true
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "I('DUT.2')",
+          "min": 0.00499,
+          "max": 0.00501
+        }
+      ]
+    },
+    {
+      "name": "Pin 1 is open when switched over",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.2"],
+          ["DUT.1", "V1.-"]
+        ]
+      },
+      "controls": {
+        "on": true
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "abs(I('DUT.2'))",
+          "max": 0.000001
+        }
+      ]
+    },
+    {
+      "name": "Flags 500 mA through the contacts",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.2"],
+          ["DUT.1", "V1.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "issue": "SWITCH-OVERCURRENT",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

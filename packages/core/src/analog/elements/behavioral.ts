@@ -122,6 +122,14 @@ export class BehavioralSource extends CircuitElement {
     this.terminalCurrents[1] = -through;
   }
 
+  /**
+   * Tells the solver that something the function depends on, other than node voltages
+   * and time, has just changed (a control was moved, a property was edited).
+   */
+  markChanged(): void {
+    this.discontinuity();
+  }
+
   /** The function's value at the last accepted solution. */
   value(): number {
     return this.lastValue;

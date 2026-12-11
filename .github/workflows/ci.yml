@@ -40,6 +40,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Validate and self-test the part library
+        run: npm run parts:check
+
       - name: Build
         run: npm run build
 

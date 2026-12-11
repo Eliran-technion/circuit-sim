@@ -98,6 +98,16 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
 
+  {
+    // Tests poke at fixtures they have just built: `list[0]!` there is an assumption the
+    // test itself checks, and a wrong one fails the test rather than hiding a bug.
+    name: 'circuit-sim/tests',
+    files: ['**/*.test.{ts,tsx}', '**/tests/**/*.ts', 'e2e/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-non-null-assertion': 'off',
+    },
+  },
+
   ...layerRules,
 
   prettier,

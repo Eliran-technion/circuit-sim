@@ -1,0 +1,346 @@
+{
+  "schemaVersion": "1.1",
+  "id": "led-5mm-yellow",
+  "version": "1.0.0",
+  "meta": {
+    "name": "LED 5 mm Yellow",
+    "manufacturer": "Generic",
+    "category": "optoelectronics",
+    "tags": ["led", "indicator", "yellow"],
+    "description": "Standard 5 mm yellow LED, 2.1 V / 20 mA. The flat side of the rim marks the cathode.",
+    "notes": "Shockley diode with series resistance, fitted to the typical forward voltage at 20 mA. Absolute maximum 30 mA continuous and 5 V reverse, typical of 5 mm indicator LEDs; overcurrent is judged on the 50 ms average, and the LED is taken to burn open after 0.5 s of it. Brightness in the drawing is proportional to current up to 20 mA."
+  },
+  "pins": [
+    {
+      "id": "A",
+      "name": "Anode",
+      "number": "1",
+      "type": "passive",
+      "position": {
+        "x": 1.68,
+        "y": 2.95
+      },
+      "required": true,
+      "polarity": "positive"
+    },
+    {
+      "id": "K",
+      "name": "Cathode",
+      "number": "2",
+      "type": "passive",
+      "position": {
+        "x": 4.22,
+        "y": 2.95
+      },
+      "required": true,
+      "polarity": "negative"
+    }
+  ],
+  "visual": {
+    "widthMm": 5.9,
+    "heightMm": 5.9,
+    "svg": "<svg viewBox='0 0 59 59' xmlns='http://www.w3.org/2000/svg'><defs><radialGradient id='dome' cx='0.4' cy='0.35' r='0.75'><stop offset='0' stop-color='#fff59d'/><stop offset='1' stop-color='#f9a825'/></radialGradient></defs><path id='rim' d='M29.5 0 A29.5 29.5 0 1 0 52 48.6 L52 10.4 A29.5 29.5 0 0 0 29.5 0 Z' fill='#f9a825' stroke='#00000033' stroke-width='1'/><circle id='body' cx='29.5' cy='29.5' r='25' fill='url(#dome)'/><circle id='glow' cx='29.5' cy='29.5' r='27' fill='#ffea00' opacity='0'/></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#glow",
+        "attr": "opacity",
+        "expr": "clamp(I('A') / 0.02, 0, 1) * 0.85"
+      }
+    ],
+    "model3d": {
+      "solids": [
+        {
+          "shape": "cylinder",
+          "center": [2.95, 2.95, 0.5],
+          "radius": 2.95,
+          "height": 1,
+          "color": "#f9a825",
+          "material": "plastic",
+          "opacity": 0.85
+        },
+        {
+          "id": "body",
+          "shape": "cylinder",
+          "center": [2.95, 2.95, 3.6],
+          "radius": 2.5,
+          "height": 5.2,
+          "color": "#f9a825",
+          "material": "plastic",
+          "opacity": 0.85
+        },
+        {
+          "id": "dome",
+          "shape": "sphere",
+          "center": [2.95, 2.95, 6.2],
+          "radius": 2.5,
+          "color": "#f9a825",
+          "material": "plastic",
+          "opacity": 0.85
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [1.68, 2.95, 1],
+            [1.68, 2.95, -4]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [4.22, 2.95, 1],
+            [4.22, 2.95, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ],
+      "bindings": [
+        {
+          "solid": "body",
+          "property": "emissive",
+          "expr": "clamp(I('A') / 0.02, 0, 1)"
+        },
+        {
+          "solid": "dome",
+          "property": "emissive",
+          "expr": "clamp(I('A') / 0.02, 0, 1)"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "d",
+        "type": "diode",
+        "nodes": ["A", "K"],
+        "params": {
+          "is": 4.8e-19,
+          "n": 2,
+          "rs": 6
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "LED-OVERCURRENT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(I('A'), 0.05) > 0.03",
+      "title": "LED current too high",
+      "explanation": "The LED is carrying {value} (limit {limit}). It will overheat and fail.",
+      "suggestion": "Add a series resistor, or increase the one that is there.",
+      "measure": {
+        "expr": "avg(I('A'), 0.05)",
+        "limit": 0.03,
+        "unit": "A"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.5
+      }
+    },
+    {
+      "id": "LED-REVERSE-VOLTAGE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "V('K', 'A') > 5",
+      "title": "LED reverse voltage too high",
+      "explanation": "The LED has {value} across it in reverse (limit {limit}). An LED is not built to block voltage and breaks down.",
+      "suggestion": "Turn the LED around: the longer lead, away from the flat side, is the anode and goes to the higher voltage.",
+      "measure": {
+        "expr": "V('K', 'A')",
+        "limit": 5,
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.5
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "About 20 mA at 5 V with 150 Ω",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 150
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.A"],
+          ["DUT.K", "V1.-"]
+        ]
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "I('DUT.A')",
+          "min": 0.017,
+          "max": 0.022
+        },
+        {
+          "expr": "V('DUT.A', 'DUT.K')",
+          "min": 1.9500000000000002,
+          "max": 2.25
+        },
+        {
+          "issue": "LED-OVERCURRENT",
+          "present": false
+        },
+        {
+          "issue": "LED-REVERSE-VOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Burns when wired to 5 V with no resistor",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.A"],
+          ["DUT.K", "V1.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "expr": "I('DUT.A')",
+          "min": 0.1
+        },
+        {
+          "issue": "LED-OVERCURRENT",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "Stays dark when reversed at 3.3 V",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 3.3
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 150
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.K"],
+          ["DUT.A", "V1.-"]
+        ]
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "abs(I('DUT.A'))",
+          "max": 0.000001
+        },
+        {
+          "issue": "LED-REVERSE-VOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Flags 9 V in reverse",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 9
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 150
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.K"],
+          ["DUT.A", "V1.-"]
+        ]
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "issue": "LED-REVERSE-VOLTAGE",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

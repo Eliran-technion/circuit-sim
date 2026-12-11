@@ -1,0 +1,313 @@
+import type { Circuit, CircuitElement, NodeName, Solver } from '@circuit-sim/core';
+import type { ExpressionScope } from '../expression/compile.ts';
+import type { LoadedElement, LoadedPart } from '../loader.ts';
+import type { PartControl, PartProperty, Scalar } from '../types.ts';
+import type { ResolvedParams } from './registry.ts';
+
+/** A part could not be built or changed: a bad value, or a parameter that makes no sense. */
+export class PartRuntimeError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'PartRuntimeError';
+  }
+}
+
+export interface PartInstanceOptions {
+  /** Unique id of this placed part; becomes the prefix of its element and node names. */
+  readonly instanceId: string;
+  /** Property values that differ from the defaults. */
+  readonly props?: Readonly<Record<string, Scalar>>;
+  /** Control values that differ from the defaults. */
+  readonly controls?: Readonly<Record<string, Scalar>>;
+  /**
+   * Circuit node each pin is on. Pins joined by the part's `internalConnections` must be
+   * given the same node; the netlist takes care of that when it treats each group as a
+   * connection.
+   */
+  readonly nodeOf: (pinId: string) => NodeName;
+}
+
+interface BuiltElement {
+  readonly spec: LoadedElement;
+  element: CircuitElement;
+  params: ResolvedParams;
+}
+
+function describe(value: Scalar): string {
+  return JSON.stringify(value);
+}
+
+function checkValue(
+  kind: 'property' | 'control',
+  item: PartProperty | PartControl,
+  value: Scalar,
+): void {
+  const fail = (expected: string): never => {
+    throw new PartRuntimeError(`${kind} "${item.id}" must be ${expected}, got ${describe(value)}`);
+  };
+  switch (item.type) {
+    case 'number':
+    case 'slider':
+    case 'knob':
+      if (typeof value !== 'number' || !Number.isFinite(value)) fail('a number');
+      if (
+        typeof value === 'number' &&
+        ((item.min !== undefined && value < item.min) ||
+          (item.max !== undefined && value > item.max))
+      ) {
+        fail(`between ${item.min ?? '-∞'} and ${item.max ?? '∞'}`);
+      }
+      break;
+    case 'boolean':
+    case 'toggle':
+    case 'momentary':
+      if (typeof value !== 'boolean') fail('true or false');
+      break;
+    case 'string':
+      if (typeof value !== 'string') fail('text');
+      break;
+    case 'enum':
+    case 'select':
+      if (!(item.options ?? []).includes(value)) {
+        fail(`one of ${(item.options ?? []).map(describe).join(', ')}`);
+      }
+      break;
+  }
+}
+
+function sameParams(a: ResolvedParams, b: ResolvedParams): boolean {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
+}
+
+/**
+ * One placed part: its property and control values, and the engine elements its model
+ * turns into. Moving a control re-evaluates the parameters that depend on it and applies
+ * them to the running circuit.
+ */
+export class PartInstance {
+  readonly part: LoadedPart;
+  readonly instanceId: string;
+  /** Current property values, as expressions see them under `prop.*`. */
+  readonly prop: Record<string, Scalar> = {};
+  /** Current control values, as expressions see them under `ctl.*`. */
+  readonly ctl: Record<string, Scalar> = {};
+  /** State written by the part's behavior script; plain data. */
+  state: Record<string, unknown> = {};
+
+  private readonly nodeOfPin: (pinId: string) => NodeName;
+  private readonly built: BuiltElement[] = [];
+  private readonly pinTerminals = new Map<string, { built: BuiltElement; terminal: number }[]>();
+  private circuit: Circuit | null = null;
+
+  constructor(part: LoadedPart, options: PartInstanceOptions) {
+    this.part = part;
+    this.instanceId = options.instanceId;
+    this.nodeOfPin = options.nodeOf;
+    const { properties = [], controls = [] } = part.definition;
+
+    for (const property of properties) this.prop[property.id] = property.default;
+    for (const [id, value] of Object.entries(options.props ?? {})) {
+      const property = properties.find((candidate) => candidate.id === id);
+      if (property === undefined) throw new PartRuntimeError(`the part has no property "${id}"`);
+      checkValue('property', property, value);
+      this.prop[id] = value;
+    }
+    for (const control of controls) this.ctl[control.id] = control.default;
+    for (const [id, value] of Object.entries(options.controls ?? {})) {
+      const control = controls.find((candidate) => candidate.id === id);
+      if (control === undefined) throw new PartRuntimeError(`the part has no control "${id}"`);
+      checkValue('control', control, value);
+      this.ctl[id] = value;
+    }
+
+    for (const spec of part.elements) {
+      const params = this.resolve(spec);
+      const built: BuiltElement = { spec, element: this.create(spec, params), params };
+      this.built.push(built);
+      spec.nodes.forEach((node, terminal) => {
+        if (!part.pinIds.has(node)) return;
+        const list = this.pinTerminals.get(node);
+        if (list === undefined) {
+          this.pinTerminals.set(node, [{ built, terminal }]);
+        } else {
+          list.push({ built, terminal });
+        }
+      });
+    }
+  }
+
+  /** The engine elements this part currently consists of. */
+  get elements(): readonly CircuitElement[] {
+    return this.built.map((built) => built.element);
+  }
+
+  /** Circuit node of a pin or of one of the part's internal nodes. */
+  node(name: string): NodeName {
+    return this.part.pinIds.has(name) ? this.nodeOfPin(name) : `${this.instanceId}/${name}`;
+  }
+
+  private values = (): {
+    prop: Record<string, Scalar>;
+    ctl: Record<string, Scalar>;
+    state: unknown;
+  } => ({
+    prop: this.prop,
+    ctl: this.ctl,
+    state: this.state,
+  });
+
+  private fail(spec: LoadedElement, error: unknown): never {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new PartRuntimeError(
+      `${this.instanceId}: element "${spec.id}" (${spec.type.name}): ${message}`,
+    );
+  }
+
+  private resolve(spec: LoadedElement): ResolvedParams {
+    const params: Record<string, unknown> = { ...spec.constants };
+    for (const [name, expression] of Object.entries(spec.dynamic)) {
+      try {
+        if (spec.type.params[name]?.kind === 'boolean') {
+          params[name] = expression.boolean(this.values());
+        } else {
+          const value = expression.number(this.values());
+          if (!Number.isFinite(value)) {
+            throw new RangeError(
+              `"${expression.source}" gives ${value}, which is not a usable number`,
+            );
+          }
+          params[name] = value;
+        }
+      } catch (error) {
+        this.fail(
+          spec,
+          `parameter "${name}": ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+    return params;
+  }
+
+  private create(spec: LoadedElement, params: ResolvedParams): CircuitElement {
+    try {
+      return spec.type.create(
+        `${this.instanceId}/${spec.id}`,
+        spec.nodes.map((node) => this.node(node)),
+        params,
+        {
+          expressions: spec.expressions,
+          values: this.values,
+          resolveNode: (name) => this.node(name),
+        },
+      );
+    } catch (error) {
+      return this.fail(spec, error);
+    }
+  }
+
+  /** Adds the part's elements to a circuit. */
+  attach(circuit: Circuit): void {
+    if (this.circuit !== null)
+      throw new PartRuntimeError(`${this.instanceId} is already in a circuit`);
+    for (const built of this.built) circuit.add(built.element);
+    this.circuit = circuit;
+  }
+
+  /** Removes the part's elements from the circuit it was attached to. */
+  detach(): void {
+    if (this.circuit === null) return;
+    for (const built of this.built) this.circuit.remove(built.element.id);
+    this.circuit = null;
+  }
+
+  /** Re-evaluates every parameter that is an expression and applies what changed. */
+  private refresh(): void {
+    for (const built of this.built) {
+      const { spec } = built;
+      const hasDynamic = Object.keys(spec.dynamic).length > 0;
+      const hasExpressions = Object.keys(spec.expressions).length > 0;
+      if (!hasDynamic && !hasExpressions) continue;
+      const params = this.resolve(spec);
+      if (!hasExpressions && sameParams(params, built.params)) continue;
+      let updated: boolean;
+      try {
+        updated = spec.type.update?.(built.element, params) ?? false;
+      } catch (error) {
+        this.fail(spec, error);
+      }
+      if (!updated) {
+        // The primitive cannot change this parameter in place: build it again.
+        const replacement = this.create(spec, params);
+        if (this.circuit !== null) {
+          this.circuit.remove(built.element.id);
+          this.circuit.add(replacement);
+        }
+        built.element = replacement;
+      }
+      built.params = params;
+    }
+  }
+
+  /** The user moved a slider, pressed a button, turned a knob. */
+  setControl(id: string, value: Scalar): void {
+    const control = this.part.definition.controls?.find((candidate) => candidate.id === id);
+    if (control === undefined) throw new PartRuntimeError(`the part has no control "${id}"`);
+    checkValue('control', control, value);
+    if (this.ctl[id] === value) return;
+    const previous = this.ctl[id];
+    this.ctl[id] = value;
+    try {
+      this.refresh();
+    } catch (error) {
+      if (previous !== undefined) this.ctl[id] = previous;
+      throw error;
+    }
+  }
+
+  /** The user edited a property in the inspector. */
+  setProperty(id: string, value: Scalar): void {
+    const property = this.part.definition.properties?.find((candidate) => candidate.id === id);
+    if (property === undefined) throw new PartRuntimeError(`the part has no property "${id}"`);
+    checkValue('property', property, value);
+    if (this.prop[id] === value) return;
+    const previous = this.prop[id];
+    this.prop[id] = value;
+    try {
+      this.refresh();
+    } catch (error) {
+      if (previous !== undefined) this.prop[id] = previous;
+      throw error;
+    }
+  }
+
+  /** Current flowing into the part at a pin, summed over the elements connected to it. */
+  pinCurrent(pinId: string): number {
+    let sum = 0;
+    for (const { built, terminal } of this.pinTerminals.get(pinId) ?? []) {
+      sum += built.element.current(terminal);
+    }
+    return sum;
+  }
+
+  /** Power dissipated in the part. */
+  power(): number {
+    let sum = 0;
+    for (const built of this.built) sum += built.element.power();
+    return sum;
+  }
+
+  /** What the part's own expressions (rules, bindings) are evaluated against. */
+  scope(solver: Solver): Partial<ExpressionScope> {
+    return {
+      prop: this.prop,
+      ctl: this.ctl,
+      state: this.state,
+      voltage: (pin, reference) =>
+        solver.voltage(this.node(pin), reference === undefined ? undefined : this.node(reference)),
+      current: (pin) => this.pinCurrent(pin),
+      power: () => this.power(),
+      time: () => solver.time,
+    };
+  }
+}

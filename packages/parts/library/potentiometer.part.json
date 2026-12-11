@@ -1,0 +1,323 @@
+{
+  "schemaVersion": "1.1",
+  "id": "potentiometer",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Potentiometer",
+    "manufacturer": "Generic",
+    "category": "passive",
+    "tags": ["potentiometer", "trimmer", "variable resistor"],
+    "description": "Single-turn linear potentiometer, three pins in line at 2.54 mm. Pin 2 is the wiper.",
+    "notes": "Linear taper. Each half of the track is at least 1 Ω, so the wiper never becomes a perfect short to an end. Rated 0.2 W over the whole track; the rule compares total dissipation with that rating."
+  },
+  "properties": [
+    {
+      "id": "resistance",
+      "label": "Track resistance",
+      "type": "number",
+      "default": 10000,
+      "min": 100,
+      "max": 10000000,
+      "unit": "Ω"
+    }
+  ],
+  "controls": [
+    {
+      "id": "position",
+      "label": "Position",
+      "type": "knob",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.5,
+      "attachTo": "#knob"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "name": "End (counter-clockwise)",
+      "number": "1",
+      "type": "passive",
+      "position": {
+        "x": 2.41,
+        "y": 8.6
+      }
+    },
+    {
+      "id": "2",
+      "name": "Wiper",
+      "number": "2",
+      "type": "passive",
+      "position": {
+        "x": 4.95,
+        "y": 8.6
+      }
+    },
+    {
+      "id": "3",
+      "name": "End (clockwise)",
+      "number": "3",
+      "type": "passive",
+      "position": {
+        "x": 7.49,
+        "y": 8.6
+      }
+    }
+  ],
+  "visual": {
+    "widthMm": 9.9,
+    "heightMm": 9.9,
+    "svg": "<svg viewBox='0 0 99 99' xmlns='http://www.w3.org/2000/svg'><rect id='body' x='2' y='2' width='95' height='95' rx='8' fill='#1e5fa8' stroke='#144477' stroke-width='1.5'/><circle cx='49.5' cy='42' r='30' fill='#e8eaed' stroke='#9aa0a6' stroke-width='1.5'/><g id='knob'><circle cx='49.5' cy='42' r='22' fill='#f5f5f5' stroke='#757575' stroke-width='1.5'/><rect x='46.5' y='21' width='6' height='21' rx='2' fill='#424242'/></g><circle cx='24.1' cy='86' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/><circle cx='49.5' cy='86' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/><circle cx='74.9' cy='86' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#knob",
+        "attr": "transform",
+        "expr": "rotate(270 * ctl.position - 135, 49.5, 42)"
+      }
+    ],
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [4.95, 4.95, 2.5],
+          "size": [9.5, 9.5, 5],
+          "color": "#1e5fa8",
+          "material": "plastic"
+        },
+        {
+          "id": "knob",
+          "shape": "cylinder",
+          "center": [4.95, 4.2, 6],
+          "radius": 2.6,
+          "height": 2,
+          "color": "#f5f5f5",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [2.41, 8.6, 0.5],
+            [2.41, 8.6, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [4.95, 8.6, 0.5],
+            [4.95, 8.6, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [7.49, 8.6, 0.5],
+            [7.49, 8.6, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "lower",
+        "type": "resistor",
+        "nodes": ["1", "2"],
+        "params": {
+          "r": "max(prop.resistance * ctl.position, 1)"
+        }
+      },
+      {
+        "id": "upper",
+        "type": "resistor",
+        "nodes": ["2", "3"],
+        "params": {
+          "r": "max(prop.resistance * (1 - ctl.position), 1)"
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "POT-OVERPOWER",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "avg(P(), 0.05) > 0.2",
+      "title": "Potentiometer dissipating more than its rating",
+      "explanation": "The potentiometer is dissipating {value}; its track is rated for {limit}. Near the end of its travel almost all of that heat lands on a short piece of track.",
+      "suggestion": "Put a fixed resistor in series so the potentiometer never carries the full current.",
+      "measure": {
+        "expr": "avg(P(), 0.05)",
+        "limit": 0.2,
+        "unit": "W"
+      }
+    }
+  ],
+  "selfTests": [
+    {
+      "name": "Divides 5 V in half at mid travel",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.3"],
+          ["DUT.1", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.2', 'DUT.1')",
+          "min": 2.49,
+          "max": 2.51
+        },
+        {
+          "expr": "I('DUT.3')",
+          "min": 0.000499,
+          "max": 0.000501
+        },
+        {
+          "issue": "POT-OVERPOWER",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Wiper follows the position control",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.3"],
+          ["DUT.1", "V1.-"]
+        ]
+      },
+      "controls": {
+        "position": 0.25
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.2', 'DUT.1')",
+          "min": 1.24,
+          "max": 1.26
+        }
+      ]
+    },
+    {
+      "name": "Works as a variable resistor between pins 1 and 2",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true,
+            "props": {
+              "resistance": 1000
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.2"],
+          ["DUT.1", "V1.-"]
+        ]
+      },
+      "controls": {
+        "position": 0.8
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "I('DUT.2')",
+          "min": 0.00624,
+          "max": 0.00626
+        }
+      ]
+    },
+    {
+      "name": "Flags 2.5 W near the end of its travel",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true,
+            "props": {
+              "resistance": 1000
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.2"],
+          ["DUT.1", "V1.-"]
+        ]
+      },
+      "controls": {
+        "position": 0.01
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "expr": "P()",
+          "min": 2.4,
+          "max": 2.6
+        },
+        {
+          "issue": "POT-OVERPOWER",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

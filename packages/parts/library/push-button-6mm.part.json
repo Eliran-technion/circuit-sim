@@ -1,0 +1,364 @@
+{
+  "schemaVersion": "1.1",
+  "id": "push-button-6mm",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Push button 6 mm",
+    "manufacturer": "Generic",
+    "category": "switches-input",
+    "tags": ["button", "tactile", "momentary", "switch"],
+    "description": "Momentary tactile push button, normally open. The two pins of each row are joined inside; pressing connects row 1 to row 2.",
+    "notes": "Contacts are 50 mΩ when closed and 1 GΩ when open; there is no contact bounce. Rated 50 mA, the usual figure for 6 mm tactile switches. Leg spacing is 7.62 mm across and 5.08 mm along, so the part straddles the centre channel of a breadboard."
+  },
+  "controls": [
+    {
+      "id": "pressed",
+      "label": "Pressed",
+      "type": "momentary",
+      "default": false,
+      "attachTo": "#cap"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1L",
+      "name": "Row 1, left",
+      "number": "1",
+      "type": "passive",
+      "position": {
+        "x": 0.6,
+        "y": 0.6
+      }
+    },
+    {
+      "id": "1R",
+      "name": "Row 1, right",
+      "number": "2",
+      "type": "passive",
+      "position": {
+        "x": 8.22,
+        "y": 0.6
+      }
+    },
+    {
+      "id": "2L",
+      "name": "Row 2, left",
+      "number": "3",
+      "type": "passive",
+      "position": {
+        "x": 0.6,
+        "y": 5.68
+      }
+    },
+    {
+      "id": "2R",
+      "name": "Row 2, right",
+      "number": "4",
+      "type": "passive",
+      "position": {
+        "x": 8.22,
+        "y": 5.68
+      }
+    }
+  ],
+  "internalConnections": [
+    ["1L", "1R"],
+    ["2L", "2R"]
+  ],
+  "visual": {
+    "widthMm": 8.82,
+    "heightMm": 6.28,
+    "svg": "<svg viewBox='0 0 88.2 62.800000000000004' xmlns='http://www.w3.org/2000/svg'><path d='M6 6 H82.2 M6 56.8 H82.2' stroke='#b0b4b8' stroke-width='5' stroke-linecap='round'/><rect id='body' x='14.1' y='1.4' width='60' height='60' rx='5' fill='#2f3337' stroke='#17191b' stroke-width='1'/><circle id='cap' cx='44.1' cy='31.4' r='17.5' fill='#d32f2f' stroke='#8e1c1c' stroke-width='1.5'/><circle id='press' cx='44.1' cy='31.4' r='17.5' fill='#000000' opacity='0'/></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#press",
+        "attr": "opacity",
+        "expr": "ctl.pressed ? 0.35 : 0"
+      }
+    ],
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [4.41, 3.14, 1.75],
+          "size": [6, 6, 3.5],
+          "color": "#2f3337",
+          "material": "plastic"
+        },
+        {
+          "id": "cap",
+          "shape": "cylinder",
+          "center": [4.41, 3.14, 4.25],
+          "radius": 1.75,
+          "height": 1.5,
+          "color": "#d32f2f",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [0.6, 0.6, -3],
+            [0.6, 0.6, 0.6],
+            [8.22, 0.6, 0.6],
+            [8.22, 0.6, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [0.6, 5.68, -3],
+            [0.6, 5.68, 0.6],
+            [8.22, 5.68, 0.6],
+            [8.22, 5.68, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "contact",
+        "type": "switch",
+        "nodes": ["1L", "2L"],
+        "params": {
+          "ron": 0.05,
+          "roff": 1000000000,
+          "closed": "ctl.pressed"
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "BUTTON-OVERCURRENT",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "avg(abs(I('1L') + I('1R')), 0.05) > 0.05",
+      "title": "Push button carrying too much current",
+      "explanation": "The button contacts are carrying {value}; they are rated for {limit}. The contacts pit and eventually weld shut.",
+      "suggestion": "Let the button switch a transistor or a logic input instead of the load itself.",
+      "measure": {
+        "expr": "avg(abs(I('1L') + I('1R')), 0.05)",
+        "limit": 0.05,
+        "unit": "A"
+      }
+    }
+  ],
+  "selfTests": [
+    {
+      "name": "Open when released",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.1L"],
+          ["DUT.2L", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "abs(I('R1.1'))",
+          "max": 0.000001
+        }
+      ]
+    },
+    {
+      "name": "Closed when pressed",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.1L"],
+          ["DUT.2L", "V1.-"]
+        ]
+      },
+      "controls": {
+        "pressed": true
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "I('R1.1')",
+          "min": 0.00499,
+          "max": 0.00501
+        },
+        {
+          "issue": "BUTTON-OVERCURRENT",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "The two pins of a row are one node, pressed or not",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.1L"],
+          ["DUT.1R", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "I('R1.1')",
+          "min": 0.00499,
+          "max": 0.00501
+        }
+      ]
+    },
+    {
+      "name": "Pressing connects opposite corners too",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.1R"],
+          ["DUT.2L", "V1.-"]
+        ]
+      },
+      "controls": {
+        "pressed": true
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "I('R1.1')",
+          "min": 0.00499,
+          "max": 0.00501
+        }
+      ]
+    },
+    {
+      "name": "Flags 500 mA through the contacts",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.1L"],
+          ["DUT.2L", "V1.-"]
+        ]
+      },
+      "controls": {
+        "pressed": true
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "issue": "BUTTON-OVERCURRENT",
+          "present": true
+        }
+      ]
+    }
+  ]
+}
