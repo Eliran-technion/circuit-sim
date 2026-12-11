@@ -1,0 +1,428 @@
+{
+  "schemaVersion": "1.2",
+  "id": "multimeter",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Digital multimeter",
+    "manufacturer": "Generic",
+    "category": "instruments",
+    "tags": ["multimeter", "dmm", "voltmeter", "ammeter", "ohmmeter", "meter", "continuity"],
+    "description": "Hand-held multimeter: DC and AC voltage, DC and AC current, resistance, continuity and diode test. Choose the function in the inspector; wire COM and the V or A socket like a part.",
+    "notes": "Voltage is measured through 10 MΩ between V and COM. Current is measured through a 0.1 Ω shunt between A and COM, which is always there, as in a real meter: the A socket must go in series with the load, never across a supply. Resistance and continuity send a small test current from 0.5 V behind 1 kΩ; the diode test uses 3 V behind 1 kΩ and shows the forward voltage. AC readings are the true RMS of the alternating part over 200 ms, DC readings the average over 200 ms. Resistance is good to about 1 % up to 1 MΩ."
+  },
+  "controls": [
+    {
+      "id": "mode",
+      "label": "Function",
+      "type": "select",
+      "options": ["vdc", "vac", "adc", "aac", "ohm", "cont", "diode"],
+      "default": "vdc"
+    }
+  ],
+  "pins": [
+    {
+      "id": "COM",
+      "name": "COM",
+      "number": "1",
+      "type": "passive",
+      "position": {
+        "x": 23,
+        "y": 70
+      }
+    },
+    {
+      "id": "V",
+      "name": "V Ω",
+      "number": "2",
+      "type": "passive",
+      "position": {
+        "x": 35.7,
+        "y": 70
+      }
+    },
+    {
+      "id": "A",
+      "name": "A",
+      "number": "3",
+      "type": "passive",
+      "position": {
+        "x": 10.3,
+        "y": 70
+      }
+    }
+  ],
+  "visual": {
+    "widthMm": 46,
+    "heightMm": 80,
+    "svg": "<svg viewBox='0 0 460 800' xmlns='http://www.w3.org/2000/svg'><rect id='body' x='2' y='2' width='456' height='796' rx='40' fill='#f2b01e' stroke='#a8770a' stroke-width='3'/><rect x='30' y='30' width='400' height='740' rx='24' fill='#2b2f36'/><rect id='display' x='50' y='52' width='360' height='150' rx='8' fill='#c9d3c0' stroke='#101214' stroke-width='3'/><text id='function' x='66' y='88' font-family='sans-serif' font-weight='700' font-size='26' fill='#1a211c'></text><text id='reading' x='394' y='176' font-family='monospace' font-weight='700' font-size='70' text-anchor='end' fill='#1a211c'></text><text x='102' y='374' font-family='sans-serif' font-weight='700' font-size='24' text-anchor='middle' fill='#e8eaed'>V=</text><text x='129' y='323' font-family='sans-serif' font-weight='700' font-size='24' text-anchor='middle' fill='#e8eaed'>V~</text><text x='174' y='288' font-family='sans-serif' font-weight='700' font-size='24' text-anchor='middle' fill='#e8eaed'>A=</text><text x='230' y='276' font-family='sans-serif' font-weight='700' font-size='24' text-anchor='middle' fill='#e8eaed'>A~</text><text x='286' y='288' font-family='sans-serif' font-weight='700' font-size='24' text-anchor='middle' fill='#e8eaed'>Ω</text><text x='331' y='323' font-family='sans-serif' font-weight='700' font-size='24' text-anchor='middle' fill='#e8eaed'>•))</text><text x='358' y='374' font-family='sans-serif' font-weight='700' font-size='24' text-anchor='middle' fill='#e8eaed'>-|&gt;|-</text><circle cx='230' cy='400' r='96' fill='#16181b'/><g id='dial'><circle cx='230' cy='400' r='88' fill='#3d434c' stroke='#101214' stroke-width='3'/><rect x='221' y='316' width='18' height='78' rx='8' fill='#e8eaed'/></g><circle cx='103' cy='700' r='34' fill='#c62828' stroke='#101214' stroke-width='3'/><circle cx='103' cy='700' r='19' fill='#c9ccd0' stroke='#6d7378' stroke-width='2'/><circle cx='103' cy='700' r='10' fill='#16181b'/><circle cx='230' cy='700' r='34' fill='#16181b' stroke='#101214' stroke-width='3'/><circle cx='230' cy='700' r='19' fill='#c9ccd0' stroke='#6d7378' stroke-width='2'/><circle cx='230' cy='700' r='10' fill='#16181b'/><circle cx='357' cy='700' r='34' fill='#c62828' stroke='#101214' stroke-width='3'/><circle cx='357' cy='700' r='19' fill='#c9ccd0' stroke='#6d7378' stroke-width='2'/><circle cx='357' cy='700' r='10' fill='#16181b'/><text x='103' y='636' font-family='sans-serif' font-weight='700' font-size='26' text-anchor='middle' fill='#e8eaed'>A</text><text x='230' y='636' font-family='sans-serif' font-weight='700' font-size='26' text-anchor='middle' fill='#e8eaed'>COM</text><text x='357' y='636' font-family='sans-serif' font-weight='700' font-size='26' text-anchor='middle' fill='#e8eaed'>VΩ</text><text x='230' y='760' font-family='sans-serif' font-weight='700' font-size='20' text-anchor='middle' fill='#9aa0a6'>10 A MAX</text></svg>",
+    "placement": {
+      "breadboard": false,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#dial",
+        "attr": "transform",
+        "expr": "rotate(ctl.mode == 'vdc' ? -75 : ctl.mode == 'vac' ? -50 : ctl.mode == 'adc' ? -25 : ctl.mode == 'aac' ? 0 : ctl.mode == 'ohm' ? 25 : ctl.mode == 'cont' ? 50 : 75, 230, 400)"
+      }
+    ],
+    "model3d": {
+      "drawingZ": 24,
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [23, 40, 12],
+          "size": [46, 80, 24],
+          "color": "#f2b01e",
+          "material": "plastic"
+        },
+        {
+          "id": "dial",
+          "shape": "cylinder",
+          "center": [23, 40, 26],
+          "radius": 8.8,
+          "height": 4,
+          "color": "#3d434c",
+          "material": "plastic"
+        },
+        {
+          "id": "pointer",
+          "shape": "box",
+          "center": [23, 35.6, 28.2],
+          "size": [1.8, 7.6, 0.5],
+          "color": "#e8eaed",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [10.3, 70, 25.5],
+          "radius": 3.4,
+          "height": 3,
+          "color": "#c62828",
+          "material": "plastic"
+        },
+        {
+          "id": "a",
+          "shape": "cylinder",
+          "center": [10.3, 70, 27.2],
+          "radius": 1.9,
+          "height": 0.6,
+          "color": "#c9ccd0",
+          "material": "metal"
+        },
+        {
+          "shape": "cylinder",
+          "center": [23, 70, 25.5],
+          "radius": 3.4,
+          "height": 3,
+          "color": "#16181b",
+          "material": "plastic"
+        },
+        {
+          "id": "com",
+          "shape": "cylinder",
+          "center": [23, 70, 27.2],
+          "radius": 1.9,
+          "height": 0.6,
+          "color": "#c9ccd0",
+          "material": "metal"
+        },
+        {
+          "shape": "cylinder",
+          "center": [35.7, 70, 25.5],
+          "radius": 3.4,
+          "height": 3,
+          "color": "#c62828",
+          "material": "plastic"
+        },
+        {
+          "id": "v",
+          "shape": "cylinder",
+          "center": [35.7, 70, 27.2],
+          "radius": 1.9,
+          "height": 0.6,
+          "color": "#c9ccd0",
+          "material": "metal"
+        }
+      ],
+      "pinHeights": {
+        "COM": 27.5,
+        "V": 27.5,
+        "A": 27.5
+      },
+      "bindings": [
+        {
+          "solid": "pointer",
+          "property": "angle",
+          "about": [23, 40, 28.2],
+          "expr": "ctl.mode == 'vdc' ? -75 : ctl.mode == 'vac' ? -50 : ctl.mode == 'adc' ? -25 : ctl.mode == 'aac' ? 0 : ctl.mode == 'ohm' ? 25 : ctl.mode == 'cont' ? 50 : 75"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "instrument",
+    "instrument": "multimeter",
+    "elements": [
+      {
+        "id": "vsw",
+        "type": "switch",
+        "nodes": ["V", "vin"],
+        "params": {
+          "ron": 0.01,
+          "roff": 1000000000000,
+          "closed": "ctl.mode == 'vdc' || ctl.mode == 'vac'"
+        }
+      },
+      {
+        "id": "rin",
+        "type": "resistor",
+        "nodes": ["vin", "COM"],
+        "params": {
+          "r": 10000000
+        }
+      },
+      {
+        "id": "shunt",
+        "type": "resistor",
+        "nodes": ["A", "COM"],
+        "params": {
+          "r": 0.1
+        }
+      },
+      {
+        "id": "test",
+        "type": "vsource",
+        "nodes": ["vt", "COM"],
+        "params": {
+          "v": "ctl.mode == 'diode' ? 3 : 0.5"
+        }
+      },
+      {
+        "id": "rtest",
+        "type": "resistor",
+        "nodes": ["vt", "vts"],
+        "params": {
+          "r": 1000
+        }
+      },
+      {
+        "id": "tsw",
+        "type": "switch",
+        "nodes": ["vts", "V"],
+        "params": {
+          "ron": 0.01,
+          "roff": 1000000000000,
+          "closed": "ctl.mode == 'ohm' || ctl.mode == 'cont' || ctl.mode == 'diode'"
+        }
+      }
+    ],
+    "readouts": {
+      "vdc": "avg(V('V', 'COM'), 0.2)",
+      "vac": "sqrt(max(0, pow(rms(V('V', 'COM'), 0.2), 2) - pow(avg(V('V', 'COM'), 0.2), 2)))",
+      "adc": "avg(I('A'), 0.2)",
+      "aac": "sqrt(max(0, pow(rms(I('A'), 0.2), 2) - pow(avg(I('A'), 0.2), 2)))",
+      "ohms": "avg(V('V', 'COM'), 0.1) / max(avg(0 - I('V'), 0.1), 0.000000000001)",
+      "vf": "avg(V('V', 'COM'), 0.1)"
+    }
+  },
+  "rules": [
+    {
+      "id": "METER-OVERCURRENT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(abs(I('A')), 0.02) > 10",
+      "title": "Too much current through the meter",
+      "explanation": "The A socket of the multimeter is carrying {value} (limit {limit}). Between A and COM the meter is almost a piece of wire, so it must be in series with a load. Its fuse blows.",
+      "suggestion": "Put the meter in series with the part whose current you want to know. To measure a voltage, use the V socket.",
+      "measure": {
+        "expr": "avg(abs(I('A')), 0.02)",
+        "limit": 10,
+        "unit": "A"
+      },
+      "effect": {
+        "damage": "fuse",
+        "afterSeconds": 0.1
+      }
+    }
+  ],
+  "damage": {
+    "fuse": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#display",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "Loads a circuit with 10 MΩ when measuring voltage",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 9
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.V"],
+          ["DUT.COM", "V1.-"]
+        ]
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "V('DUT.V', 'DUT.COM')",
+          "min": 4.499,
+          "max": 4.501
+        }
+      ]
+    },
+    {
+      "name": "Is all but a short between A and COM when measuring current",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 9
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 900
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.A"],
+          ["DUT.COM", "V1.-"]
+        ]
+      },
+      "controls": {
+        "mode": "adc"
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "I('DUT.A')",
+          "min": 0.009998,
+          "max": 0.01
+        },
+        {
+          "expr": "V('DUT.A', 'DUT.COM')",
+          "min": 0.00099,
+          "max": 0.00101
+        },
+        {
+          "issue": "METER-OVERCURRENT",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Sends a quarter of a milliampere through 1 kΩ when measuring resistance",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.V", "R1.1"],
+          ["R1.2", "DUT.COM"]
+        ]
+      },
+      "controls": {
+        "mode": "ohm"
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "V('DUT.V', 'DUT.COM')",
+          "min": 0.2499,
+          "max": 0.2501
+        },
+        {
+          "expr": "I('R1.1')",
+          "min": 0.0002499,
+          "max": 0.0002501
+        }
+      ]
+    },
+    {
+      "name": "Its fuse blows when the A socket is put across a supply",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 9
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 0.2
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.A"],
+          ["DUT.COM", "V1.-"]
+        ]
+      },
+      "controls": {
+        "mode": "adc"
+      },
+      "runFor": 0.06,
+      "expect": [
+        {
+          "issue": "METER-OVERCURRENT",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

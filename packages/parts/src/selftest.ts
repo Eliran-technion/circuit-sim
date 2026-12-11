@@ -18,6 +18,7 @@ import {
   SELF_TEST_CAPABILITIES,
   selfTestPins,
   splitPinReference,
+  unsupportedReason,
   type LoadedPart,
 } from './loader.ts';
 import { PartInstance } from './model/instance.ts';
@@ -61,12 +62,15 @@ function formatNumber(value: number): string {
 
 function runOne(part: LoadedPart, test: SelfTest): SelfTestResult {
   const { definition } = part;
-  if (definition.model.kind !== 'subcircuit') {
+  const unsupported = unsupportedReason(part);
+  if (unsupported !== undefined || definition.model.kind === 'breadboard') {
     return {
       name: test.name,
       status: 'unsupported',
       expectations: [],
-      message: `a "${definition.model.kind}" part cannot be simulated by this build yet; only "subcircuit" parts can`,
+      message:
+        unsupported ??
+        'a breadboard has no model of its own to test; it is tested by what is plugged into it',
       issues: [],
     };
   }

@@ -52,6 +52,19 @@ const battery = (id: string, plus: string, minus: string, voltage = 9): ErcPart 
     { tags: ['battery'] },
   );
 
+/** A bench supply: a set voltage, and a limit on the current it delivers. */
+const benchSupply = (id: string, plus: string, minus: string, voltage: number, limit: number) =>
+  part(
+    id,
+    'Bench power supply',
+    [
+      ['+', 'power_out', plus],
+      ['-', 'ground', minus],
+    ],
+    [{ role: 'source', nodes: [plus, minus], voltage, currentLimit: limit }],
+    { tags: ['supply'] },
+  );
+
 const resistor = (id: string, a: string, b: string, resistance = 1000): ErcPart =>
   part(
     id,
@@ -400,11 +413,18 @@ const CASES: Record<StaticRuleId, Case> = {
         circuit([battery('BAT1', 'plus', 'gnd'), led('LED1', 'plus', 'gnd')]),
         /LED1 \(LED\) sits across 9 V with only 1\.7 Ω in series/,
       ],
+      [
+        // A bench supply that would deliver two amperes.
+        circuit([benchSupply('PS1', 'plus', 'gnd', 5, 2), led('LED1', 'plus', 'gnd')]),
+        /LED1 \(LED\) sits across 5 V with only 0 Ω in series\. A diode does not limit its own current: the supply's limit of 2 A would flow/,
+      ],
     ],
     passes: [
       circuit(goodLoop()),
       // The same LED the other way round blocks: no current to limit.
       circuit([battery('BAT1', 'plus', 'gnd'), led('LED1', 'gnd', 'plus')]),
+      // A bench supply limited to 20 mA is itself what limits the current.
+      circuit([benchSupply('PS1', 'plus', 'gnd', 5, 0.02), led('LED1', 'plus', 'gnd')]),
     ],
   },
 
@@ -681,6 +701,29 @@ describe('checkWiring', () => {
     expect(issue?.targets.parts).toEqual(['LED1']);
     expect(issue?.suggestion).toBe(
       'Put a resistor in series with LED1. For an LED on 9 V, 470 Ω gives about 15 mA.',
+    );
+  });
+
+  it('takes a bench supply for the rail it is set to', () => {
+    const fine = checkWiring(
+      circuit([benchSupply('PS1', 'vcc', 'gnd', 5, 1), chip('U1', 'vcc', 'gnd')]),
+    );
+    const tooMuch = checkWiring(
+      circuit([benchSupply('PS1', 'vcc', 'gnd', 12, 1), chip('U1', 'vcc', 'gnd')]),
+    );
+
+    expect(fine).toEqual([]);
+    expect(idsOf(tooMuch)).toEqual(['PIN-OVERVOLTAGE-STATIC']);
+    expect(tooMuch[0]?.explanation).toContain('U1 VCC is wired to the 12 V supply of PS1.');
+  });
+
+  it('suggests the current knob when an LED sits on a bench supply', () => {
+    const [issue] = checkWiring(
+      circuit([benchSupply('PS1', 'plus', 'gnd', 5, 2), led('LED1', 'plus', 'gnd')]),
+    );
+
+    expect(issue?.suggestion).toBe(
+      "Turn the supply's current limit down to about 20 mA, or put a resistor in series with LED1. For an LED on 5 V, 200 Ω gives about 15 mA.",
     );
   });
 

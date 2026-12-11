@@ -10,6 +10,7 @@ import { create } from 'zustand';
 import { lookupPart } from '../library/catalog.ts';
 import { SimClient } from '../sim/sim-client.ts';
 import { useEditorStore } from './editor-store.ts';
+import { clearScopes, feedScopes } from './scope-store.ts';
 
 /** How wires are drawn while the circuit runs (SPEC 12, overlays). */
 export type Overlay = 'plain' | 'voltage' | 'current';
@@ -115,6 +116,12 @@ export const useSimStore = create<SimState>()((set, get) => {
     client = new SimClient(
       (frame) => {
         const before = get();
+        // Stopped, nothing is recorded and nothing recorded is kept.
+        if (frame.snapshot === null) {
+          clearScopes();
+        } else {
+          feedScopes(frame.traces);
+        }
         const issues = frame.snapshot?.issues ?? NO_ISSUES;
         const active = frame.snapshot?.active ?? NO_IDS;
         set({
@@ -206,6 +213,7 @@ export const useSimStore = create<SimState>()((set, get) => {
     reset: () => {
       client?.command('reset');
       // Shown at once; the simulation's own confirmation follows.
+      clearScopes();
       set({ status: 'stopped', snapshot: null, speed: 0, issues: NO_ISSUES, active: NO_IDS });
     },
 

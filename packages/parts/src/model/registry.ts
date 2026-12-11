@@ -10,6 +10,7 @@ import {
   Inductor,
   Mosfet,
   OpAmp,
+  RegulatedSource,
   Resistor,
   Switch,
   Vccs,
@@ -28,7 +29,8 @@ import type { Scalar } from '../types.ts';
  * - `number`: a number, or a string holding an expression of prop.*, ctl.* and state.*.
  * - `boolean`: true / false, or such an expression.
  * - `enum`: one of a fixed list of words.
- * - `waveform`: an object describing a time function, e.g. { "type": "sine", ... }.
+ * - `waveform`: an object describing a time function, e.g. { "type": "sine", ... }. Its
+ *   numbers may be expressions of prop.*, ctl.* and state.* (since 1.2).
  * - `expression`: an expression that may also read node voltages with V('node').
  * - `bodyDiode`: false, or an object with the diode's `is` and `n`.
  */
@@ -64,6 +66,8 @@ export interface ElementType {
   readonly params: Readonly<Record<string, ParamSpec>>;
   /** Pin names when the primitive stands on its own in a self-test circuit. */
   readonly pins?: readonly string[];
+  /** The first `schemaVersion` that has this primitive, when it is not 1.0. */
+  readonly since?: string;
   create(
     id: string,
     nodes: readonly NodeName[],
@@ -169,8 +173,12 @@ const TYPES: readonly ElementType[] = [
     pins: ['+', '-'],
     create: (id, nodes, params) => new VoltageSource(id, nodes, sourceParams(params, 'v')),
     update: (element, params) => {
-      if (!(element instanceof VoltageSource) || params.waveform !== undefined) return false;
-      element.setVoltage(number(params, 'v') ?? 0);
+      if (!(element instanceof VoltageSource)) return false;
+      if (params.waveform === undefined) {
+        element.setVoltage(number(params, 'v') ?? 0);
+      } else {
+        element.setWaveform(params.waveform as Waveform);
+      }
       return true;
     },
   },
@@ -183,8 +191,45 @@ const TYPES: readonly ElementType[] = [
     pins: ['+', '-'],
     create: (id, nodes, params) => new CurrentSource(id, nodes, sourceParams(params, 'i')),
     update: (element, params) => {
-      if (!(element instanceof CurrentSource) || params.waveform !== undefined) return false;
-      element.setCurrent(number(params, 'i') ?? 0);
+      if (!(element instanceof CurrentSource)) return false;
+      if (params.waveform === undefined) {
+        element.setCurrent(number(params, 'i') ?? 0);
+      } else {
+        element.setWaveform(params.waveform as Waveform);
+      }
+      return true;
+    },
+  },
+  {
+    name: 'supply',
+    minNodes: 2,
+    maxNodes: 2,
+    nodeNames: 'positive, negative',
+    params: {
+      v: REQUIRED_NUMBER,
+      ilimit: REQUIRED_NUMBER,
+      rout: NUMBER,
+      on: { kind: 'boolean' },
+    },
+    pins: ['+', '-'],
+    since: '1.2',
+    create: (id, nodes, params) =>
+      new RegulatedSource(id, nodes, {
+        v: required(params, 'v'),
+        iLimit: required(params, 'ilimit'),
+        ...(number(params, 'rout') === undefined ? {} : { rOut: number(params, 'rout') ?? 0 }),
+        ...(typeof params.on === 'boolean' ? { on: params.on } : {}),
+      }),
+    update: (element, params) => {
+      // The output resistance is how the supply is built, not a knob.
+      if (!(element instanceof RegulatedSource)) return false;
+      const rout = number(params, 'rout');
+      if (rout !== undefined && rout !== element.outputResistance) return false;
+      element.set({
+        v: required(params, 'v'),
+        iLimit: required(params, 'ilimit'),
+        ...(typeof params.on === 'boolean' ? { on: params.on } : {}),
+      });
       return true;
     },
   },

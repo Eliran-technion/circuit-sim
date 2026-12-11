@@ -7,12 +7,14 @@
 
 /**
  * Value of `schemaVersion` written by this version of the format (section 8.1).
- * 1.1 added the optional `visual.model3d` block; everything else is 1.0.
+ * 1.1 added the optional `visual.model3d` block. 1.2 added what instruments need: the
+ * `supply` primitive, expressions inside a source's `waveform`, and the `readouts` and
+ * `traces` of an instrument model. Everything else is 1.0.
  */
-export const PART_SCHEMA_VERSION = '1.1';
+export const PART_SCHEMA_VERSION = '1.2';
 
 /** Every `schemaVersion` the loader accepts. */
-export const SUPPORTED_SCHEMA_VERSIONS = ['1.0', '1.1'] as const;
+export const SUPPORTED_SCHEMA_VERSIONS = ['1.0', '1.1', '1.2'] as const;
 
 /** Pins intended for breadboards sit on this grid, in millimetres (section 8). */
 export const PIN_GRID_PITCH_MM = 2.54;

@@ -1,6 +1,7 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { useEditorStore } from './state/editor-store.ts';
+import { clearScopes, useScopeStore } from './state/scope-store.ts';
 import { disconnectSimulation, useSimStore } from './state/sim-store.ts';
 import { useUiStore } from './state/ui-store.ts';
 
@@ -29,6 +30,12 @@ provide(Element.prototype, 'releasePointerCapture', () => undefined);
 provide(Element.prototype, 'hasPointerCapture', () => false);
 provide(Element.prototype, 'scrollIntoView', () => undefined);
 provide(document, 'elementFromPoint', () => null);
+// jsdom cannot draw: asked for a drawing context it complains at length. Here it says no quietly.
+Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+  value: () => null,
+  configurable: true,
+  writable: true,
+});
 provide(document, 'elementsFromPoint', () => []);
 
 // Vitest runs without injected globals, so Testing Library cannot register its own cleanup.
@@ -39,5 +46,7 @@ afterEach(() => {
   useUiStore.setState(useUiStore.getInitialState(), true);
   disconnectSimulation();
   useSimStore.setState(useSimStore.getInitialState(), true);
+  clearScopes();
+  useScopeStore.setState(useScopeStore.getInitialState(), true);
   useEditorStore.setState(useEditorStore.getInitialState(), true);
 });

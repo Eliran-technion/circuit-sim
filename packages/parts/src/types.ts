@@ -217,8 +217,13 @@ export type PartModel =
   | { kind: 'breadboard' }
   | {
       kind: 'instrument';
+      /** Which instrument it is; the app shows the panel that goes with the name. */
       instrument: string;
       elements?: ModelElement[];
+      /** What it measures, by name: expressions reported with every frame (since 1.2). */
+      readouts?: Record<string, string>;
+      /** What it records against time, by name: expressions sampled at every step (since 1.2). */
+      traces?: Record<string, string>;
       language?: 'js';
       source?: string;
     };

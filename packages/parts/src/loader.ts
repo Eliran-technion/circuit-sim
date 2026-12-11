@@ -1,9 +1,10 @@
 import schemaJson from '../schema/part.schema.json' with { type: 'json' };
-import { PIN_GRID_PITCH_MM } from './contract.ts';
+import { PIN_GRID_PITCH_MM, SUPPORTED_SCHEMA_VERSIONS } from './contract.ts';
 import {
   compileExpression,
   type Capability,
   type CompiledExpression,
+  type ExpressionScope,
 } from './expression/compile.ts';
 import { ExpressionSyntaxError } from './expression/parser.ts';
 import {
@@ -51,6 +52,12 @@ export interface LoadedRule {
   readonly limit?: CompiledExpression;
 }
 
+/** A named expression an instrument measures with (SPEC 13). */
+export interface Measurement {
+  readonly name: string;
+  readonly expr: CompiledExpression;
+}
+
 export interface LoadedDamage {
   readonly mode: DamageMode;
   /** The elements the part becomes, when the mode replaces its model. */
@@ -74,8 +81,24 @@ export interface LoadedPart {
     readonly expr: CompiledExpression;
   }[];
   readonly damage: Readonly<Record<string, LoadedDamage>>;
+  /** What an instrument reports with every frame; empty for other parts. */
+  readonly readouts: readonly Measurement[];
+  /** What an instrument records at every step of the simulation; empty for other parts. */
+  readonly traces: readonly Measurement[];
   /** The behavior script, when the part has one. */
   readonly script: string | undefined;
+}
+
+/**
+ * Why a part cannot be simulated by this build, or undefined when it can. A part whose
+ * model is primitives only can: a sub-circuit, or an instrument without a script.
+ */
+export function unsupportedReason(part: LoadedPart): string | undefined {
+  const { kind } = part.definition.model;
+  if (kind === 'subcircuit' || kind === 'breadboard') return undefined;
+  if (kind === 'instrument' && part.script === undefined) return undefined;
+  if (kind === 'mcu') return 'Microcontroller boards are not simulated in this build yet.';
+  return 'Parts driven by a script are not simulated in this build yet.';
 }
 
 export type LoadResult =
@@ -107,6 +130,8 @@ const SOLID_BINDING: readonly Capability[] = [
   'time',
   'window',
 ];
+/** What an instrument's readouts and traces may use: what it can see, and time. */
+const MEASUREMENT: readonly Capability[] = SOLID_BINDING;
 const RUNTIME_RULE: readonly Capability[] = [
   'props',
   'controls',
@@ -170,6 +195,21 @@ class Checker {
 
   error(path: string, message: string): void {
     this.errors.push({ path, message });
+  }
+
+  /** Reports the use of something the file's own `schemaVersion` does not have yet. */
+  since(version: string, path: string, what: string): void {
+    const order = SUPPORTED_SCHEMA_VERSIONS as readonly string[];
+    if (order.indexOf(this.part.schemaVersion) < order.indexOf(version)) {
+      this.error(path, `${what} needs schemaVersion "${version}"`);
+    }
+  }
+
+  /** The values expressions see before anything has been set: every default. */
+  defaults(): Partial<ExpressionScope> {
+    const values = (items: readonly (PartProperty | PartControl)[] = []): Record<string, Scalar> =>
+      Object.fromEntries(items.map((item) => [item.id, item.default]));
+    return { prop: values(this.part.properties), ctl: values(this.part.controls), state: {} };
   }
 
   warn(path: string, message: string): void {
@@ -470,6 +510,9 @@ function loadElements(
       );
       return;
     }
+    if (type.since !== undefined) {
+      checker.since(type.since, `${at}.type`, `the element type "${type.name}"`);
+    }
     const count = element.nodes.length;
     if (count < type.minNodes || count > type.maxNodes) {
       const expected =
@@ -547,12 +590,38 @@ function loadElements(
           break;
         }
         case 'waveform': {
-          const problem = waveformProblem(value);
+          // A number of the waveform may be an expression: it is checked with every
+          // property and control at its default, and evaluated again whenever one changes.
+          const written: Record<string, unknown> =
+            typeof value === 'object' && !Array.isArray(value) ? { ...value } : {};
+          let fieldsValid = true;
+          for (const [field, fieldValue] of Object.entries(written)) {
+            if (field === 'type' || typeof fieldValue !== 'string') continue;
+            const fieldPath = `${paramPath}.${field}`;
+            checker.since('1.2', fieldPath, 'an expression inside a waveform');
+            const compiled = checker.compile(fieldValue, fieldPath, PARAM);
+            if (compiled === undefined) {
+              fieldsValid = false;
+              continue;
+            }
+            try {
+              written[field] = compiled.number(checker.defaults());
+              dynamic[`waveform.${field}`] = compiled;
+            } catch (error) {
+              checker.error(fieldPath, error instanceof Error ? error.message : String(error));
+              fieldsValid = false;
+            }
+          }
+          const problem = fieldsValid
+            ? waveformProblem(Object.keys(written).length === 0 ? value : written)
+            : undefined;
           if (problem !== undefined) {
             checker.error(paramPath, problem);
             valid = false;
+          } else if (!fieldsValid) {
+            valid = false;
           } else {
-            constants[name] = value;
+            constants[name] = Object.keys(written).length === 0 ? value : written;
           }
           break;
         }
@@ -641,10 +710,17 @@ function checkScript(checker: Checker, source: string, path: string): void {
   }
 }
 
-function loadModel(checker: Checker): { elements: LoadedElement[]; script: string | undefined } {
+function loadModel(checker: Checker): {
+  elements: LoadedElement[];
+  script: string | undefined;
+  readouts: Measurement[];
+  traces: Measurement[];
+} {
   const { model, pins, internalConnections = [] } = checker.part;
   let elements: LoadedElement[] = [];
   let script: string | undefined;
+  const readouts: Measurement[] = [];
+  const traces: Measurement[] = [];
   switch (model.kind) {
     case 'subcircuit':
       elements = loadElements(checker, model.elements, 'model.elements');
@@ -661,6 +737,17 @@ function loadModel(checker: Checker): { elements: LoadedElement[]; script: strin
         elements = loadElements(checker, model.elements, 'model.elements');
       }
       script = model.source;
+      for (const [block, entries] of [
+        ['readouts', model.readouts],
+        ['traces', model.traces],
+      ] as const) {
+        if (entries === undefined) continue;
+        checker.since('1.2', `model.${block}`, `"${block}"`);
+        for (const [name, source] of Object.entries(entries)) {
+          const expr = checker.compile(source, `model.${block}.${name}`, MEASUREMENT);
+          if (expr !== undefined) (block === 'readouts' ? readouts : traces).push({ name, expr });
+        }
+      }
       break;
     case 'mcu':
       for (const pin of Object.keys(model.pinMap)) {
@@ -683,8 +770,11 @@ function loadModel(checker: Checker): { elements: LoadedElement[]; script: strin
   }
   if (script !== undefined) checkScript(checker, script, 'model.source');
 
-  if (model.kind === 'subcircuit') {
+  if (model.kind === 'subcircuit' || (model.kind === 'instrument' && script === undefined)) {
     const used = new Set<string>(internalConnections.flat());
+    for (const { expr } of [...readouts, ...traces]) {
+      for (const node of expr.analysis.pins) used.add(node);
+    }
     for (const element of elements) {
       for (const node of element.nodes) used.add(node);
       for (const expression of Object.values(element.expressions)) {
@@ -697,7 +787,7 @@ function loadModel(checker: Checker): { elements: LoadedElement[]; script: strin
       }
     });
   }
-  return { elements, script };
+  return { elements, script, readouts, traces };
 }
 
 // ----- drawing -----------------------------------------------------------------------------
@@ -1073,7 +1163,7 @@ export function loadPart(input: unknown): LoadResult {
   checkProperties(checker);
   checkControls(checker);
   checkPins(checker);
-  const { elements, script } = loadModel(checker);
+  const { elements, script, readouts, traces } = loadModel(checker);
   const damage = loadDamage(checker);
   const rules = loadRules(checker, damage);
   checkSelfTests(checker, new Set((part.rules ?? []).map((rule) => rule.id)));
@@ -1093,6 +1183,8 @@ export function loadPart(input: unknown): LoadResult {
       bindings,
       solidBindings,
       damage,
+      readouts,
+      traces,
       script,
     },
   };

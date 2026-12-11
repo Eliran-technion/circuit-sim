@@ -34,6 +34,15 @@ export function referencePrefix(definition: PartDefinition): string {
   if (id.startsWith('inductor')) return 'L';
   if (id.startsWith('led')) return 'LED';
   if (id.startsWith('diode') || id.startsWith('zener')) return 'D';
+  if (definition.model.kind === 'instrument') {
+    const names: Readonly<Record<string, string>> = {
+      'power-supply': 'PS',
+      'signal-generator': 'FG',
+      multimeter: 'DMM',
+      oscilloscope: 'OSC',
+    };
+    return names[definition.model.instrument] ?? 'M';
+  }
   if (tags.includes('battery')) return 'BAT';
   if (tags.includes('motor')) return 'MOT';
   if (tags.includes('transistor')) return 'Q';

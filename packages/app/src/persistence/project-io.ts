@@ -42,15 +42,12 @@ export function projectFileText(project: Project): string {
   );
 }
 
-/** Hands the open project to the browser as a `.circuit.json` download. */
-export function saveProjectAsFile(): void {
-  const { project } = useEditorStore.getState();
-  const url = URL.createObjectURL(
-    new Blob([projectFileText(project)], { type: 'application/json' }),
-  );
+/** Hands a file made on the page to the browser as a download. */
+export function downloadFile(content: Blob, fileName: string): void {
+  const url = URL.createObjectURL(content);
   const link = document.createElement('a');
   link.href = url;
-  link.download = projectFileName(project);
+  link.download = fileName;
   document.body.append(link);
   link.click();
   link.remove();
@@ -58,6 +55,15 @@ export function saveProjectAsFile(): void {
   window.setTimeout(() => {
     URL.revokeObjectURL(url);
   }, 1000);
+}
+
+/** Hands the open project to the browser as a `.circuit.json` download. */
+export function saveProjectAsFile(): void {
+  const { project } = useEditorStore.getState();
+  downloadFile(
+    new Blob([projectFileText(project)], { type: 'application/json' }),
+    projectFileName(project),
+  );
 }
 
 /** Opens a project from the text of a `.circuit.json` file. Problems become a notice. */

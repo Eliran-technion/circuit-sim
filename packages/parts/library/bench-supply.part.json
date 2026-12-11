@@ -1,0 +1,460 @@
+{
+  "schemaVersion": "1.2",
+  "id": "bench-supply",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Bench power supply",
+    "manufacturer": "Generic",
+    "category": "instruments",
+    "tags": ["supply", "power supply", "bench", "cc", "cv", "adjustable"],
+    "description": "Adjustable laboratory supply, 0 to 30 V and 0 to 3 A, with a current limit. Turn the knobs on the bench or set the values in the inspector.",
+    "notes": "It holds the set voltage while the load draws less than the current limit (CV) and holds the limit, letting the voltage fall, when the load asks for more (CC). The output resistance in CV is 10 mΩ. It does not take current back: with a higher voltage on its terminals it passes nothing. The display shows what is measured at the terminals, averaged over 50 ms."
+  },
+  "controls": [
+    {
+      "id": "voltage",
+      "label": "Voltage",
+      "type": "knob",
+      "min": 0,
+      "max": 30,
+      "step": 0.1,
+      "default": 5,
+      "unit": "V",
+      "attachTo": "#vknob"
+    },
+    {
+      "id": "currentLimit",
+      "label": "Current limit",
+      "type": "knob",
+      "min": 0,
+      "max": 3,
+      "step": 0.01,
+      "default": 0.5,
+      "unit": "A",
+      "attachTo": "#iknob"
+    },
+    {
+      "id": "output",
+      "label": "Output on",
+      "type": "toggle",
+      "default": true,
+      "attachTo": "#outbtn"
+    }
+  ],
+  "pins": [
+    {
+      "id": "+",
+      "name": "Positive",
+      "number": "1",
+      "type": "power_out",
+      "position": {
+        "x": 22,
+        "y": 38
+      },
+      "polarity": "positive"
+    },
+    {
+      "id": "-",
+      "name": "Negative",
+      "number": "2",
+      "type": "ground",
+      "position": {
+        "x": 41.05,
+        "y": 38
+      },
+      "polarity": "negative"
+    }
+  ],
+  "visual": {
+    "widthMm": 64,
+    "heightMm": 46,
+    "svg": "<svg viewBox='0 0 640 460' xmlns='http://www.w3.org/2000/svg'><rect id='body' x='2' y='2' width='636' height='456' rx='16' fill='#3a3f47' stroke='#1d2025' stroke-width='3'/><rect id='display' x='28' y='28' width='330' height='176' rx='8' fill='#07110c' stroke='#000' stroke-width='3'/><text id='mode' x='44' y='66' font-family='sans-serif' font-weight='700' font-size='28' fill='#ffd54a'></text><text id='volts' x='344' y='122' font-family='monospace' font-weight='700' font-size='62' text-anchor='end' fill='#7dff9a'></text><text id='amps' x='344' y='188' font-family='monospace' font-weight='700' font-size='62' text-anchor='end' fill='#7dff9a'></text><circle cx='445' cy='92' r='52' fill='#1d2025'/><g id='vknob'><circle cx='445' cy='92' r='44' fill='#d9dce0' stroke='#6d7378' stroke-width='2'/><rect x='441' y='51' width='8' height='38' rx='3' fill='#c62828'/></g><circle cx='565' cy='92' r='52' fill='#1d2025'/><g id='iknob'><circle cx='565' cy='92' r='44' fill='#d9dce0' stroke='#6d7378' stroke-width='2'/><rect x='561' y='51' width='8' height='38' rx='3' fill='#c62828'/></g><text x='445' y='176' font-family='sans-serif' font-weight='700' font-size='20' text-anchor='middle' fill='#e8eaed'>VOLTAGE</text><text x='565' y='176' font-family='sans-serif' font-weight='700' font-size='20' text-anchor='middle' fill='#e8eaed'>CURRENT</text><g id='outbtn'><rect x='400' y='222' width='208' height='62' rx='12' fill='#22262b' stroke='#101214' stroke-width='3'/><circle id='outled' cx='430' cy='253' r='11' fill='#57e389' opacity='0.15'/><text x='520' y='262' font-family='sans-serif' font-weight='700' font-size='24' text-anchor='middle' fill='#e8eaed'>OUTPUT</text></g><circle cx='220' cy='380' r='34' fill='#c62828' stroke='#101214' stroke-width='3'/><circle cx='220' cy='380' r='19' fill='#c9ccd0' stroke='#6d7378' stroke-width='2'/><circle cx='220' cy='380' r='10' fill='#16181b'/><circle cx='410.5' cy='380' r='34' fill='#16181b' stroke='#101214' stroke-width='3'/><circle cx='410.5' cy='380' r='19' fill='#c9ccd0' stroke='#6d7378' stroke-width='2'/><circle cx='410.5' cy='380' r='10' fill='#16181b'/><text x='220' y='322' font-family='sans-serif' font-weight='700' font-size='44' text-anchor='middle' fill='#e8eaed'>+</text><text x='410.5' y='320' font-family='sans-serif' font-weight='700' font-size='44' text-anchor='middle' fill='#e8eaed'>-</text><text x='40' y='440' font-family='sans-serif' font-weight='700' font-size='20' text-anchor='start' fill='#9aa0a6'>0-30 V  0-3 A</text></svg>",
+    "placement": {
+      "breadboard": false,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#vknob",
+        "attr": "transform",
+        "expr": "rotate(270 * ctl.voltage / 30 - 135, 445, 92)"
+      },
+      {
+        "selector": "#iknob",
+        "attr": "transform",
+        "expr": "rotate(270 * ctl.currentLimit / 3 - 135, 565, 92)"
+      },
+      {
+        "selector": "#outled",
+        "attr": "opacity",
+        "expr": "ctl.output ? 1 : 0.15"
+      }
+    ],
+    "model3d": {
+      "drawingZ": 20,
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [32, 23, 10],
+          "size": [64, 46, 20],
+          "color": "#3a3f47",
+          "material": "plastic"
+        },
+        {
+          "id": "vknob",
+          "shape": "cylinder",
+          "center": [44.5, 9.2, 22.5],
+          "radius": 4.4,
+          "height": 5,
+          "color": "#d9dce0",
+          "material": "plastic"
+        },
+        {
+          "id": "vpointer",
+          "shape": "box",
+          "center": [44.5, 6.9, 25.2],
+          "size": [0.8, 3.8, 0.5],
+          "color": "#c62828",
+          "material": "plastic"
+        },
+        {
+          "id": "iknob",
+          "shape": "cylinder",
+          "center": [56.5, 9.2, 22.5],
+          "radius": 4.4,
+          "height": 5,
+          "color": "#d9dce0",
+          "material": "plastic"
+        },
+        {
+          "id": "ipointer",
+          "shape": "box",
+          "center": [56.5, 6.9, 25.2],
+          "size": [0.8, 3.8, 0.5],
+          "color": "#c62828",
+          "material": "plastic"
+        },
+        {
+          "id": "outbtn",
+          "shape": "box",
+          "center": [50.4, 25.3, 20.8],
+          "size": [20.8, 6.2, 1.6],
+          "color": "#22262b",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [22, 38, 21.5],
+          "radius": 3.4,
+          "height": 3,
+          "color": "#c62828",
+          "material": "plastic"
+        },
+        {
+          "id": "plus",
+          "shape": "cylinder",
+          "center": [22, 38, 23.2],
+          "radius": 1.9,
+          "height": 0.6,
+          "color": "#c9ccd0",
+          "material": "metal"
+        },
+        {
+          "shape": "cylinder",
+          "center": [41.05, 38, 21.5],
+          "radius": 3.4,
+          "height": 3,
+          "color": "#16181b",
+          "material": "plastic"
+        },
+        {
+          "id": "minus",
+          "shape": "cylinder",
+          "center": [41.05, 38, 23.2],
+          "radius": 1.9,
+          "height": 0.6,
+          "color": "#c9ccd0",
+          "material": "metal"
+        }
+      ],
+      "pinHeights": {
+        "+": 23.5,
+        "-": 23.5
+      },
+      "bindings": [
+        {
+          "solid": "vpointer",
+          "property": "angle",
+          "about": [44.5, 9.2, 25.2],
+          "expr": "270 * ctl.voltage / 30 - 135"
+        },
+        {
+          "solid": "ipointer",
+          "property": "angle",
+          "about": [56.5, 9.2, 25.2],
+          "expr": "270 * ctl.currentLimit / 3 - 135"
+        },
+        {
+          "solid": "outbtn",
+          "property": "dz",
+          "expr": "ctl.output ? -0.6 : 0"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "instrument",
+    "instrument": "power-supply",
+    "elements": [
+      {
+        "id": "reg",
+        "type": "supply",
+        "nodes": ["+", "-"],
+        "params": {
+          "v": "ctl.voltage",
+          "ilimit": "ctl.currentLimit",
+          "on": "ctl.output"
+        }
+      }
+    ],
+    "readouts": {
+      "volts": "avg(V('+', '-'), 0.05)",
+      "amps": "avg(0 - I('+'), 0.05)"
+    }
+  },
+  "rules": [
+    {
+      "id": "SUPPLY-BACKFED",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "avg(V('+', '-'), 0.05) > (ctl.output ? ctl.voltage : 0) + 0.5 || avg(V('+', '-'), 0.05) < -0.5",
+      "title": "Something else is driving the supply output",
+      "explanation": "The terminals of the bench supply are at {value}, which is not what the supply itself puts there. Another source is forcing a voltage onto its output, or is connected the wrong way round.",
+      "suggestion": "Do not connect two supplies in parallel. If the circuit has a battery too, give each its own part of the circuit, with the grounds joined.",
+      "measure": {
+        "expr": "avg(V('+', '-'), 0.05)",
+        "limit": "ctl.output ? ctl.voltage : 0",
+        "unit": "V"
+      }
+    }
+  ],
+  "selfTests": [
+    {
+      "name": "Warns when a battery forces a higher voltage onto its output",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 9
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.+"],
+          ["DUT.-", "V1.-"]
+        ]
+      },
+      "runFor": 0.2,
+      "expect": [
+        {
+          "expr": "V('DUT.+', 'DUT.-')",
+          "min": 8.99,
+          "max": 9
+        },
+        {
+          "issue": "SUPPLY-BACKFED",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "Holds 5 V into a light load (constant voltage)",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.+", "R1.1"],
+          ["R1.2", "DUT.-"]
+        ]
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "V('DUT.+', 'DUT.-')",
+          "min": 4.999,
+          "max": 5
+        },
+        {
+          "expr": "I('R1.1')",
+          "min": 0.00499,
+          "max": 0.005
+        },
+        {
+          "issue": "SUPPLY-BACKFED",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Follows the voltage knob",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.+", "R1.1"],
+          ["R1.2", "DUT.-"]
+        ]
+      },
+      "controls": {
+        "voltage": 12.5
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "V('DUT.+', 'DUT.-')",
+          "min": 12.49,
+          "max": 12.5
+        }
+      ]
+    },
+    {
+      "name": "Limits the current into a heavy load (constant current)",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 2
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.+", "R1.1"],
+          ["R1.2", "DUT.-"]
+        ]
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "I('R1.1')",
+          "min": 0.4999,
+          "max": 0.5001
+        },
+        {
+          "expr": "V('DUT.+', 'DUT.-')",
+          "min": 0.999,
+          "max": 1.001
+        }
+      ]
+    },
+    {
+      "name": "Delivers no more than the limit into a short circuit",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 0.01
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.+", "R1.1"],
+          ["R1.2", "DUT.-"]
+        ]
+      },
+      "controls": {
+        "currentLimit": 0.02
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "I('R1.1')",
+          "min": 0.01999,
+          "max": 0.02001
+        }
+      ]
+    },
+    {
+      "name": "Gives nothing with the output switched off",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.+", "R1.1"],
+          ["R1.2", "DUT.-"]
+        ]
+      },
+      "controls": {
+        "output": false
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "V('DUT.+', 'DUT.-')",
+          "min": -0.000001,
+          "max": 0.000001
+        }
+      ]
+    }
+  ]
+}

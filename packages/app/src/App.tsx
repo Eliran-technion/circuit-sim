@@ -21,6 +21,8 @@ const Bench3D = lazy(() => import('./components/Bench3D.tsx'));
  */
 export function App() {
   const view = useUiStore((state) => state.view);
+  // The oscilloscope's screen needs room: its tab takes the full width of the window.
+  const bottomTab = useUiStore((state) => state.bottomTab);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -37,7 +39,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="shell">
+    <div className="shell" data-bottom={bottomTab}>
       <TopBar />
       <LibraryPanel />
       {view === '3d' ? (

@@ -12,6 +12,7 @@ import { useUiStore } from '../state/ui-store.ts';
 import { BenchRenderer } from '../three/bench-renderer.ts';
 import { BenchTools } from './BenchTools.tsx';
 import { PinTooltip } from './PinTooltip.tsx';
+import { InstrumentTags } from './InstrumentTags.tsx';
 import { ProblemMarks } from './ProblemMarks.tsx';
 import { ProbeLabels, WireTooltip } from './Readings.tsx';
 
@@ -94,6 +95,10 @@ function Overlays({
             ),
           )
         }
+      />
+      <InstrumentTags
+        scene={scene}
+        place={(instanceId, centre) => toView(centre, bench.partTop(instanceId) + 6)}
       />
       <ProblemMarks
         scene={scene}

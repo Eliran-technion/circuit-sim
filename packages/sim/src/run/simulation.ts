@@ -14,6 +14,7 @@ import {
   PartInstance,
   PartRuntimeError,
   RuleMonitor,
+  unsupportedReason,
   type CompiledExpression,
   type ExpressionScope,
   type LoadedPart,
@@ -37,6 +38,21 @@ export interface PartReading {
   readonly solids: readonly Scalar[];
   /** How the part has fared (SPEC 11). Absent while it is fine. */
   readonly damage?: PartDamage;
+  /** What an instrument measures (SPEC 13), by the names of its `model.readouts`. */
+  readonly readouts?: Readonly<Record<string, number>>;
+}
+
+/**
+ * What an instrument recorded since it was last asked: one sample per step of the
+ * simulation, for each of its `model.traces` (SPEC 13, the oscilloscope).
+ */
+export interface TraceChunk {
+  /** Names of the traces, in the order of `values`. */
+  readonly names: readonly string[];
+  /** Simulation time of each sample, s, increasing. */
+  readonly times: readonly number[];
+  /** For each trace, its value at each of `times`. */
+  readonly values: readonly (readonly number[])[];
 }
 
 /** What overstress has done to a part during this run (SPEC 11). */
@@ -101,14 +117,16 @@ interface LivePart {
   solids: Watched[];
   /** True when a binding averages over time and so must be fed every step. */
   windowed: boolean;
+  /** The instrument's readouts, in the order of the part file. */
+  readouts: Watched[];
+  /** The instrument's traces, with the samples nobody has collected yet. */
+  traces: Watched[];
+  traceTimes: number[];
+  traceValues: number[][];
 }
 
-const NOT_SIMULATED: Readonly<Record<string, string>> = {
-  behavioral: 'Parts driven by a script are not simulated in this build yet.',
-  hybrid: 'Parts driven by a script are not simulated in this build yet.',
-  mcu: 'Microcontroller boards are not simulated in this build yet.',
-  instrument: 'Instruments are not simulated in this build yet.',
-};
+/** Samples a trace keeps while nobody collects them; older ones are dropped. */
+const MAX_PENDING_SAMPLES = 200_000;
 
 /**
  * A project turned into a running circuit: every part's model attached to the solver,
@@ -154,7 +172,7 @@ export class Simulation {
       }
       const { kind } = part.definition.model;
       if (kind === 'breadboard') continue;
-      const reason = NOT_SIMULATED[kind];
+      const reason = unsupportedReason(part);
       if (reason !== undefined) {
         unsupported.push({ instanceId: data.instanceId, reason });
         continue;
@@ -235,7 +253,17 @@ export class Simulation {
   private watch(
     part: LoadedPart,
     instance: PartInstance,
-  ): Pick<LivePart, 'monitor' | 'bindings' | 'solids' | 'windowed'> {
+  ): Pick<
+    LivePart,
+    | 'monitor'
+    | 'bindings'
+    | 'solids'
+    | 'windowed'
+    | 'readouts'
+    | 'traces'
+    | 'traceTimes'
+    | 'traceValues'
+  > {
     const watched = (expression: CompiledExpression): Watched => ({
       expression,
       windows: expression.createWindows(),
@@ -243,11 +271,19 @@ export class Simulation {
     });
     const bindings = part.bindings.map(({ expr }) => watched(expr));
     const solids = part.solidBindings.map(({ expr }) => watched(expr));
+    const readouts = part.readouts.map(({ expr }) => watched(expr));
+    const traces = part.traces.map(({ expr }) => watched(expr));
     return {
       monitor: new RuleMonitor(instance, () => this.scopeOf(instance)),
       bindings,
       solids,
-      windowed: [...bindings, ...solids].some((entry) => entry.windows.length > 0),
+      readouts,
+      traces,
+      traceTimes: [],
+      traceValues: traces.map(() => []),
+      windowed:
+        traces.length > 0 ||
+        [...bindings, ...solids, ...readouts].some((entry) => entry.windows.length > 0),
     };
   }
 
@@ -364,7 +400,43 @@ export class Simulation {
       const scope = part.instance.scope(this.solver);
       for (const entry of part.bindings) if (entry.windows.length > 0) this.evaluate(entry, scope);
       for (const entry of part.solids) if (entry.windows.length > 0) this.evaluate(entry, scope);
+      for (const entry of part.readouts) if (entry.windows.length > 0) this.evaluate(entry, scope);
+      if (part.traces.length > 0) this.record(part, scope, time);
     }
+  }
+
+  /** Takes one sample of every trace of an instrument. */
+  private record(part: LivePart, scope: Partial<ExpressionScope>, time: number): void {
+    if (part.traceTimes.length >= MAX_PENDING_SAMPLES) {
+      // Nobody is looking: keep the newer half.
+      const keep = MAX_PENDING_SAMPLES / 2;
+      part.traceTimes = part.traceTimes.slice(-keep);
+      part.traceValues = part.traceValues.map((values) => values.slice(-keep));
+    }
+    part.traceTimes.push(time);
+    part.traces.forEach((entry, index) => {
+      this.evaluate(entry, scope);
+      part.traceValues[index]?.push(typeof entry.value === 'number' ? entry.value : 0);
+    });
+  }
+
+  /**
+   * What the instruments recorded since this was last called, by part reference: the
+   * samples are handed over and forgotten here.
+   */
+  takeTraces(): Record<string, TraceChunk> {
+    const chunks: Record<string, TraceChunk> = {};
+    for (const [instanceId, part] of this.live) {
+      if (part.traces.length === 0 || part.traceTimes.length === 0) continue;
+      chunks[instanceId] = {
+        names: part.part.traces.map((trace) => trace.name),
+        times: part.traceTimes,
+        values: part.traceValues,
+      };
+      part.traceTimes = [];
+      part.traceValues = part.traces.map(() => []);
+    }
+    return chunks;
   }
 
   /**
@@ -456,10 +528,20 @@ export class Simulation {
     ];
     for (const [instanceId, part] of this.live) {
       const scope = part.instance.scope(this.solver);
-      for (const entry of [...part.bindings, ...part.solids]) {
+      for (const entry of [...part.bindings, ...part.solids, ...part.readouts]) {
         // The ones that average over time were brought up to date by the last step.
         if (entry.windows.length === 0) this.evaluate(entry, scope);
       }
+      // A destroyed instrument measures nothing.
+      const readouts =
+        part.readouts.length === 0 || part.destroyed !== undefined
+          ? undefined
+          : Object.fromEntries(
+              part.part.readouts.map(({ name }, index) => {
+                const value = part.readouts[index]?.value;
+                return [name, typeof value === 'number' ? value : 0];
+              }),
+            );
       const currents: Record<string, number> = {};
       for (const pin of part.part.definition.pins) {
         currents[pin.id] = part.instance.pinCurrent(pin.id);
@@ -478,6 +560,7 @@ export class Simulation {
         bindings: part.bindings.map((entry) => entry.value),
         solids: part.solids.map((entry) => entry.value),
         ...(damage === undefined ? {} : { damage }),
+        ...(readouts === undefined ? {} : { readouts }),
       };
       if (part.destroyed === undefined || part.obituary === undefined) {
         issues.push(...part.monitor.raised.values());

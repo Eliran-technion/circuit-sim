@@ -75,11 +75,29 @@ export {
   type PartDamage,
   type PartReading,
   type Snapshot,
+  type TraceChunk,
   type UnsupportedPart,
 } from './run/simulation.ts';
 
 export { WireCurrents } from './run/wire-currents.ts';
 export { checkProject, describeCircuit } from './run/erc-input.ts';
+export {
+  ROLL_SPAN_SECONDS,
+  SCOPE_DIVISIONS,
+  SCOPE_ROWS,
+  TRIGGER_POSITION,
+  TraceMemory,
+  findSweep,
+  lastCrossing,
+  measureTrace,
+  scaleSteps,
+  sweepCsv,
+  valueAt,
+  type Sweep,
+  type SweepSettings,
+  type TraceMeasurements,
+  type TriggerEdge,
+} from './run/scope.ts';
 
 export {
   FRAME_INTERVAL_MS,

@@ -115,7 +115,7 @@ describe('loadPart: schema errors', () => {
     [
       'an unsupported schema version',
       (p) => (p.schemaVersion = '2.0'),
-      ['schemaVersion: expected one of "1.0", "1.1", got "2.0"'],
+      ['schemaVersion: expected one of "1.0", "1.1", "1.2", got "2.0"'],
     ],
     [
       'a 3D model in a 1.0 file',
@@ -259,7 +259,7 @@ describe('loadPart: the model', () => {
       'an unknown element type',
       { kind: 'subcircuit', elements: [{ type: 'resister', nodes: ['A', 'B'] }] },
       [
-        'model.elements[0].type: unknown element type "resister" (did you mean "resistor"?) (known: resistor, capacitor, inductor, vsource, isource, diode, bjt, mosfet, switch, vcvs, vccs, cccs, ccvs, opamp, driver, bsource)',
+        'model.elements[0].type: unknown element type "resister" (did you mean "resistor"?) (known: resistor, capacitor, inductor, vsource, isource, supply, diode, bjt, mosfet, switch, vcvs, vccs, cccs, ccvs, opamp, driver, bsource)',
       ],
     ],
     [
@@ -474,6 +474,148 @@ describe('loadPart: the model', () => {
     expect(warningsOf(part)).toEqual([
       'pins[0].position: (9, 1) is outside the drawing, which is 5 by 2 mm',
     ]);
+  });
+});
+
+describe('loadPart: what format 1.2 added for instruments', () => {
+  /** A part in format 1.2 with one control more: a frequency. */
+  function part12(model: PartDefinition['model']): PartDefinition {
+    const part = { ...minimalPart(), schemaVersion: '1.2', model };
+    part.controls = [
+      ...(part.controls ?? []),
+      { id: 'frequency', label: 'Frequency', type: 'slider', min: 1, max: 1e5, default: 1000 },
+    ];
+    return part;
+  }
+  const generator: PartDefinition['model'] = {
+    kind: 'subcircuit',
+    elements: [
+      {
+        type: 'vsource',
+        nodes: ['A', 'B'],
+        params: {
+          waveform: {
+            type: 'sine',
+            amplitude: 'ctl.level * 5',
+            frequency: 'ctl.frequency',
+            offset: 1,
+          },
+        },
+      },
+    ],
+  };
+  const supply: PartDefinition['model'] = {
+    kind: 'subcircuit',
+    elements: [
+      {
+        type: 'supply',
+        nodes: ['A', 'B'],
+        params: { v: 'ctl.level * 30', ilimit: 0.5, on: 'ctl.enabled' },
+      },
+    ],
+  };
+  const meter: PartDefinition['model'] = {
+    kind: 'instrument',
+    instrument: 'multimeter',
+    elements: [{ type: 'resistor', nodes: ['A', 'B'], params: { r: 1e7 } }],
+    readouts: { vdc: "avg(V('A', 'B'), 0.1)", vac: "rms(V('A', 'B'), 0.1)" },
+    traces: { CH1: "V('A', 'B')" },
+  };
+
+  it('takes expressions for the numbers of a waveform', () => {
+    const loaded = mustLoad(part12(generator));
+    const [element] = loaded.elements;
+
+    expect(Object.keys(element?.dynamic ?? {})).toEqual([
+      'waveform.amplitude',
+      'waveform.frequency',
+    ]);
+    // What is kept as the constant is the waveform with every default filled in.
+    expect(element?.constants.waveform).toEqual({
+      type: 'sine',
+      amplitude: 2.5,
+      frequency: 1000,
+      offset: 1,
+    });
+  });
+
+  it('checks such a waveform with every control at its default', () => {
+    const model = structuredClone(generator);
+    model.elements[0]!.params = {
+      waveform: { type: 'sine', amplitude: 1, frequency: 'ctl.frequency - 1000' },
+    };
+    expect(errorsOf(part12(model))).toEqual([
+      'model.elements[0].params.waveform: the frequency must be positive.',
+    ]);
+
+    model.elements[0]!.params = {
+      waveform: { type: 'sine', amplitude: 1, frequency: 'ctl.pitch' },
+    };
+    expect(errorsOf(part12(model))).toEqual([
+      'model.elements[0].params.waveform.frequency: the part has no control "pitch" (it has: level, enabled, frequency) (column 1) in "ctl.pitch"',
+    ]);
+  });
+
+  it('knows the supply primitive', () => {
+    const loaded = mustLoad(part12(supply));
+
+    expect(loaded.elements[0]?.type.name).toBe('supply');
+    expect(
+      errorsOf(
+        part12({
+          kind: 'subcircuit',
+          elements: [{ type: 'supply', nodes: ['A', 'B'], params: { v: 5 } }],
+        }),
+      ),
+    ).toEqual(['model.elements[0].params.ilimit: is required for a supply']);
+  });
+
+  it('compiles the readouts and traces of an instrument', () => {
+    const loaded = mustLoad(part12(meter));
+
+    expect(loaded.readouts.map((readout) => readout.name)).toEqual(['vdc', 'vac']);
+    expect(loaded.traces.map((trace) => trace.name)).toEqual(['CH1']);
+    expect(mustLoad(minimalPart()).readouts).toEqual([]);
+
+    const wrong = structuredClone(meter);
+    wrong.readouts = { vdc: "V('C')", 'not a name': '1' };
+    expect(errorsOf(part12(wrong))).toEqual([
+      'model.readouts["not a name"]: name "not a name" is not valid: expected a name made of letters, digits and underscores that does not start with a digit, e.g. "powerRating"',
+    ]);
+    wrong.readouts = { vdc: "V('C')" };
+    expect(errorsOf(part12(wrong))).toEqual([
+      'model.readouts.vdc: the part has no pin "C" (pins: A, B) (column 3) in "V(\'C\')"',
+    ]);
+  });
+
+  it('counts a pin an instrument only measures at as connected', () => {
+    const part = part12({
+      kind: 'instrument',
+      instrument: 'oscilloscope',
+      elements: [{ type: 'resistor', nodes: ['A', 'B'], params: { r: 1e6 } }],
+      traces: { CH1: "V('A', 'B')", CH2: "V('C', 'B')" },
+    });
+    part.pins.push({ id: 'C', name: 'C', type: 'analog_in', position: { x: 1, y: 1 } });
+
+    expect(warningsOf(part)).toEqual([]);
+  });
+
+  it.each<[string, PartDefinition['model'], string]>([
+    [
+      'a supply',
+      supply,
+      'model.elements[0].type: the element type "supply" needs schemaVersion "1.2"',
+    ],
+    [
+      'an expression in a waveform',
+      generator,
+      'model.elements[0].params.waveform.amplitude: an expression inside a waveform needs schemaVersion "1.2"',
+    ],
+    ['readouts', meter, 'model.readouts: "readouts" needs schemaVersion "1.2"'],
+  ])('asks for schemaVersion 1.2 in a file that uses %s', (_, model, expected) => {
+    const errors = errorsOf({ ...part12(model), schemaVersion: '1.1' });
+
+    expect(errors[0]).toBe(expected);
   });
 });
 
@@ -779,7 +921,7 @@ describe('loadPart: self-tests', () => {
       'a primitive that does not exist',
       (t) => (t.circuit.parts[0] = { ref: 'V1', primitive: 'battery', params: { v: 5 } }),
       [
-        'selfTests[0].circuit.parts[0].primitive: "battery" cannot be used in a self-test circuit (usable: ground, resistor, capacitor, inductor, vsource, isource, diode, bjt, mosfet, switch)',
+        'selfTests[0].circuit.parts[0].primitive: "battery" cannot be used in a self-test circuit (usable: ground, resistor, capacitor, inductor, vsource, isource, supply, diode, bjt, mosfet, switch)',
         'selfTests[0].circuit.nets[0][0]: "V1" has no pin "+" (pins: )',
         'selfTests[0].circuit.nets[1][1]: "V1" has no pin "-" (pins: )',
       ],

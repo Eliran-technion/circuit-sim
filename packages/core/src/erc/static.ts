@@ -35,6 +35,8 @@ export type StaticRuleId = (typeof STATIC_RULE_IDS)[number];
 const OPEN_CIRCUIT_OHMS = 1e7;
 /** Less series resistance than this in front of a diode is none at all, Ω. */
 const NO_RESISTANCE_OHMS = 10;
+/** A current that a small diode or LED carries without harm, A. */
+const SAFE_DIODE_AMPS = 0.03;
 /** A winding with at least this inductance kicks when it is switched off, H. */
 const INDUCTIVE_HENRY = 1e-3;
 /** Tags that mark a part as a load too heavy or too inductive for a logic pin. */
@@ -80,8 +82,20 @@ interface Rail {
   readonly voltage: number;
   /** Resistance inside the supply between its source and this pin, Ω. */
   readonly internalResistance: number;
+  /** The most the supply delivers, A, when it limits its own current. */
+  readonly currentLimit?: number;
   readonly pin: ErcPin;
   readonly part: ErcPart;
+}
+
+/** A supply rail or a ground that direct current can reach from somewhere. */
+interface Reached {
+  readonly net: string;
+  readonly voltage: number;
+  /** Resistance on the way there, the supply's own included, Ω. */
+  readonly resistance: number;
+  /** The most the supply behind the rail delivers, A, when it limits its own current. */
+  readonly currentLimit?: number;
 }
 
 /** A plain direct-current path between two nodes, belonging to a part. */
@@ -161,7 +175,7 @@ class Analysis {
     const ground = part.pins.find((pin) => pin.type === 'ground');
     if (outputs.length === 0 || ground === undefined) return;
 
-    const potential = new Map<string, { volts: number; ohms: number }>([
+    const potential = new Map<string, { volts: number; ohms: number; limit?: number }>([
       [ground.net, { volts: 0, ohms: 0 }],
     ]);
     const queue = [ground.net];
@@ -176,9 +190,14 @@ class Analysis {
         if (element.role === 'source' && element.voltage !== undefined) {
           // Node 0 of a source is `voltage` above node 1.
           const step = a === node ? -element.voltage : element.voltage;
-          potential.set(other, { volts: here.volts + step, ohms: here.ohms });
+          const limit = Math.min(here.limit ?? Infinity, element.currentLimit ?? Infinity);
+          potential.set(other, {
+            volts: here.volts + step,
+            ohms: here.ohms,
+            ...(Number.isFinite(limit) ? { limit } : {}),
+          });
         } else if (element.resistance !== undefined && element.resistance <= OPEN_CIRCUIT_OHMS) {
-          potential.set(other, { volts: here.volts, ohms: here.ohms + element.resistance });
+          potential.set(other, { ...here, ohms: here.ohms + element.resistance });
         } else {
           continue;
         }
@@ -191,6 +210,7 @@ class Analysis {
       this.rails.set(pin.net, {
         voltage: found.volts,
         internalResistance: found.ohms,
+        ...(found.limit === undefined ? {} : { currentLimit: found.limit }),
         pin,
         part,
       });
@@ -210,10 +230,10 @@ class Analysis {
    * resistance on the way. The search does not go on past a rail, and never through a
    * part in `without`.
    */
-  reach(from: string, without?: ErcPart): { net: string; voltage: number; resistance: number }[] {
+  reach(from: string, without?: ErcPart): Reached[] {
     const best = new Map<string, number>([[from, 0]]);
     const pending = [from];
-    const found: { net: string; voltage: number; resistance: number }[] = [];
+    const found: Reached[] = [];
     while (pending.length > 0) {
       // The nearest node not yet settled; the graphs are small.
       pending.sort((a, b) => (best.get(a) ?? 0) - (best.get(b) ?? 0));
@@ -223,7 +243,12 @@ class Analysis {
       const voltage = this.knownVoltage(node);
       if (voltage !== undefined) {
         const rail = this.rails.get(node);
-        found.push({ net: node, voltage, resistance: sofar + (rail?.internalResistance ?? 0) });
+        found.push({
+          net: node,
+          voltage,
+          resistance: sofar + (rail?.internalResistance ?? 0),
+          ...(rail?.currentLimit === undefined ? {} : { currentLimit: rail.currentLimit }),
+        });
         continue;
       }
       for (const conductor of this.conductorsAt.get(node) ?? []) {
@@ -646,14 +671,20 @@ const RULES: Record<StaticRuleId, Rule> = {
         if (element.role !== 'diode' || anode === undefined || cathode === undefined) continue;
         const sources = analysis.reach(anode, part);
         const returns = analysis.reach(cathode, part);
-        let worst: { drop: number; resistance: number } | undefined;
+        let worst: { drop: number; resistance: number; limit?: number } | undefined;
         for (const source of sources) {
           for (const sink of returns) {
             const drop = source.voltage - sink.voltage;
             const resistance = source.resistance + sink.resistance;
             // Enough voltage to turn any diode on hard, and nothing to limit the current.
             if (drop <= 1.5 || resistance >= NO_RESISTANCE_OHMS) continue;
-            if (worst === undefined || resistance < worst.resistance) worst = { drop, resistance };
+            // A bench supply set to limit the current to what a small diode takes is
+            // itself what limits it: that is what its current knob is for.
+            const limit = source.currentLimit;
+            if (limit !== undefined && limit <= SAFE_DIODE_AMPS) continue;
+            if (worst === undefined || resistance < worst.resistance) {
+              worst = { drop, resistance, ...(limit === undefined ? {} : { limit }) };
+            }
           }
         }
         if (worst === undefined) continue;
@@ -664,8 +695,8 @@ const RULES: Record<StaticRuleId, Rule> = {
             severity: 'error',
             phase: 'static',
             title: 'Nothing limits the current through the diode',
-            explanation: `${part.instanceId} (${part.name}) sits across ${volts(worst.drop)} with only ${ohms(worst.resistance)} in series. A diode does not limit its own current: several amperes would flow, far more than it survives.`,
-            suggestion: `Put a resistor in series with ${part.instanceId}. For an LED on ${volts(worst.drop)}, ${ohms(Math.max(100, Math.ceil((worst.drop - 2) / 0.015 / 10) * 10))} gives about 15 mA.`,
+            explanation: `${part.instanceId} (${part.name}) sits across ${volts(worst.drop)} with only ${ohms(worst.resistance)} in series. A diode does not limit its own current: ${worst.limit === undefined ? 'several amperes' : `the supply's limit of ${formatQuantity(worst.limit, 'A')}`} would flow, far more than it survives.`,
+            suggestion: `${worst.limit === undefined ? 'Put' : "Turn the supply's current limit down to about 20 mA, or put"} a resistor in series with ${part.instanceId}. For an LED on ${volts(worst.drop)}, ${ohms(Math.max(100, Math.ceil((worst.drop - 2) / 0.015 / 10) * 10))} gives about 15 mA.`,
             measured: {
               quantity: 'resistance',
               value: worst.resistance,

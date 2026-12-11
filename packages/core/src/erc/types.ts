@@ -64,6 +64,8 @@ export interface ErcElement {
   readonly voltage?: number;
   /** For an inductor, H. */
   readonly inductance?: number;
+  /** For a source that limits its own current (a bench supply): the most it delivers, A. */
+  readonly currentLimit?: number;
 }
 
 export interface ErcPart {

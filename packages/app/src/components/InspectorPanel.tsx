@@ -16,6 +16,7 @@ import {
 } from '@circuit-sim/sim';
 import { useId, useMemo, useState } from 'react';
 import { sceneOf, type Scene } from '../editor/scene.ts';
+import { instrumentDisplay, optionLabel } from '../instruments/displays.ts';
 import { lookupPart } from '../library/catalog.ts';
 import { useEditorStore } from '../state/editor-store.ts';
 import { useSimStore } from '../state/sim-store.ts';
@@ -167,7 +168,15 @@ function PropertyField({
 }
 
 /** One control of a part, operated from the inspector (SPEC 12). */
-function ControlField({ instance, control }: { instance: PartInstanceData; control: PartControl }) {
+function ControlField({
+  instance,
+  control,
+  definition,
+}: {
+  instance: PartInstanceData;
+  control: PartControl;
+  definition: PartDefinition;
+}) {
   const id = useId();
   const [held, setHeld] = useState(false);
   const value: Scalar = instance.controlValues[control.id] ?? control.default;
@@ -194,11 +203,21 @@ function ControlField({ instance, control }: { instance: PartInstanceData; contr
               set(Number(event.target.value));
             }}
           />
-          <span className="field__value">
-            {control.unit === undefined
-              ? Number(value.toFixed(4))
-              : formatQuantity(value, control.unit)}
-          </span>
+          <input
+            type="number"
+            className="field__number"
+            aria-label={`${control.label}: exact value`}
+            min={control.min ?? 0}
+            max={control.max ?? 1}
+            step={control.step ?? 'any'}
+            value={Number(value.toFixed(6))}
+            onChange={(event) => {
+              const typed = Number(event.target.value);
+              if (event.target.value.trim() === '' || !Number.isFinite(typed)) return;
+              set(Math.min(control.max ?? 1, Math.max(control.min ?? 0, typed)));
+            }}
+          />
+          {control.unit !== undefined && <span className="field__unit">{control.unit}</span>}
         </div>
       </div>
     );
@@ -270,7 +289,7 @@ function ControlField({ instance, control }: { instance: PartInstanceData; contr
       >
         {options.map((option) => (
           <option key={String(option)} value={String(option)}>
-            {String(option)}
+            {optionLabel(definition, control, option)}
           </option>
         ))}
       </select>
@@ -347,6 +366,28 @@ function Condition({ instanceId }: { instanceId: string }) {
   );
 }
 
+/** What an instrument's display shows while the circuit runs (SPEC 13). */
+function InstrumentReading({
+  instance,
+  definition,
+}: {
+  instance: PartInstanceData;
+  definition: PartDefinition;
+}) {
+  // As one line of text, so that it is redrawn when it changes and not with every frame.
+  const summary = useSimStore(
+    (state) =>
+      instrumentDisplay(definition, instance, state.snapshot?.parts[instance.instanceId])
+        ?.summary ?? '',
+  );
+  if (summary === '') return null;
+  return (
+    <p className="inspector__reading" role="status" aria-label="Display">
+      {summary}
+    </p>
+  );
+}
+
 /** True for the key of a breadboard hole: a place, not something a pin is connected "to". */
 function isHole(scene: Scene, key: string): boolean {
   const { instanceId } = parsePinKey(key);
@@ -413,11 +454,17 @@ function PartDetails({
         <section className="inspector__section" aria-label="Controls">
           <h3 className="inspector__heading">Controls</h3>
           {(definition.controls ?? []).map((control) => (
-            <ControlField key={control.id} instance={instance} control={control} />
+            <ControlField
+              key={control.id}
+              instance={instance}
+              control={control}
+              definition={definition}
+            />
           ))}
         </section>
       )}
 
+      <InstrumentReading instance={instance} definition={definition} />
       <PowerReading instanceId={instance.instanceId} />
 
       {board ? (

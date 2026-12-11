@@ -4,12 +4,12 @@ import { countProblems, showProblem, useProblems, type Problem } from '../editor
 import { useEditorStore } from '../state/editor-store.ts';
 import { useSimStore } from '../state/sim-store.ts';
 import { BOTTOM_TABS, useUiStore, type BottomTabId } from '../state/ui-store.ts';
+import { ScopePanel } from './ScopePanel.tsx';
 
 /** What each tab truthfully has to say while its feature does not exist yet. */
-const EMPTY_STATE: Record<Exclude<BottomTabId, 'problems'>, string> = {
+const EMPTY_STATE: Record<Exclude<BottomTabId, 'problems' | 'scope'>, string> = {
   serial: 'No board is running, so there is no serial output.',
   code: 'The firmware editor is not part of this build yet.',
-  scope: 'No oscilloscope is connected.',
 };
 
 const SEVERITY_LABEL = { error: 'Error', warning: 'Warning', info: 'Note' } as const;
@@ -212,6 +212,8 @@ export function BottomPanel() {
       >
         {activeTab === 'problems' ? (
           <Problems />
+        ) : activeTab === 'scope' ? (
+          <ScopePanel />
         ) : (
           <p className="panel__note">{EMPTY_STATE[activeTab]}</p>
         )}

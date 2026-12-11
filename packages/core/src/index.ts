@@ -101,8 +101,11 @@ export {
 } from './analog/elements/semiconductors.ts';
 export {
   CurrentSource,
+  RegulatedSource,
   VoltageSource,
   type CurrentSourceParams,
+  type RegulatedSourceParams,
+  type RegulationMode,
   type VoltageSourceParams,
 } from './analog/elements/sources.ts';
 

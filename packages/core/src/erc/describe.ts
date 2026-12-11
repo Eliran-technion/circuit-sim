@@ -1,7 +1,7 @@
 import type { CircuitElement } from '../analog/element.ts';
 import { Capacitor, Inductor, Resistor, Switch } from '../analog/elements/passive.ts';
 import { Bjt, Diode, Mosfet } from '../analog/elements/semiconductors.ts';
-import { CurrentSource, VoltageSource } from '../analog/elements/sources.ts';
+import { CurrentSource, RegulatedSource, VoltageSource } from '../analog/elements/sources.ts';
 import type { ErcElement } from './types.ts';
 
 /**
@@ -27,6 +27,17 @@ export function describeElement(element: CircuitElement): ErcElement {
     return waveform.type === 'dc'
       ? { role: 'source', nodes, voltage: waveform.value }
       : { role: 'source', nodes };
+  }
+  if (element instanceof RegulatedSource) {
+    // Switched off it is a pair of open terminals.
+    return element.isOn
+      ? {
+          role: 'source',
+          nodes,
+          voltage: element.voltageSetting,
+          currentLimit: element.currentLimit,
+        }
+      : { role: 'other', nodes };
   }
   if (element instanceof CurrentSource) return { role: 'source', nodes };
   if (element instanceof Diode) return { role: 'diode', nodes };

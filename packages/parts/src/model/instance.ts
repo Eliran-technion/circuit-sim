@@ -86,8 +86,21 @@ function checkValue(
 
 function sameParams(a: ResolvedParams, b: ResolvedParams): boolean {
   const keys = Object.keys(a);
-  return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) => {
+      const left = a[key];
+      const right = b[key];
+      // A waveform is an object, built afresh every time its expressions are evaluated.
+      return typeof left === 'object' && typeof right === 'object'
+        ? JSON.stringify(left) === JSON.stringify(right)
+        : left === right;
+    })
+  );
 }
+
+/** How the loader names an expression inside a waveform: "waveform.frequency". */
+const WAVEFORM_FIELD = 'waveform.';
 
 /**
  * One placed part: its property and control values, and the engine elements its model
@@ -250,6 +263,17 @@ export class PartInstance {
           `parameter "${name}": ${error instanceof Error ? error.message : String(error)}`,
         );
       }
+    }
+    // The numbers of a waveform that were written as expressions go back into it.
+    const fields = Object.keys(params).filter((name) => name.startsWith(WAVEFORM_FIELD));
+    if (fields.length > 0) {
+      const waveform: Record<string, unknown> = { ...(params.waveform as object) };
+      for (const name of fields) {
+        waveform[name.slice(WAVEFORM_FIELD.length)] = params[name];
+        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- the key is the loader's own
+        delete params[name];
+      }
+      params.waveform = waveform;
     }
     return params;
   }

@@ -50,9 +50,24 @@ describe('part library panel', () => {
     render(<App />);
 
     const library = within(screen.getByRole('complementary', { name: 'Part library' }));
-    expect(library.getAllByRole('button')).toHaveLength(21);
+    expect(library.getAllByRole('button')).toHaveLength(25);
+    const instruments = within(library.getByRole('list', { name: 'Instruments' }));
+    expect(
+      instruments
+        .getAllByRole('button')
+        .map((button) => button.querySelector('.library-item__name')?.textContent),
+    ).toEqual([
+      'Bench power supply',
+      'Digital multimeter',
+      'Oscilloscope, 4 channels',
+      'Signal generator',
+    ]);
     const passive = within(library.getByRole('list', { name: 'Passive' }));
-    expect(passive.getAllByRole('button').map((button) => button.textContent)).toEqual([
+    expect(
+      passive
+        .getAllByRole('button')
+        .map((button) => button.querySelector('.library-item__name')?.textContent),
+    ).toEqual([
       'Ceramic capacitor',
       'Electrolytic capacitor',
       'Inductor',
@@ -71,9 +86,11 @@ describe('part library panel', () => {
     await user.type(screen.getByRole('searchbox', { name: 'Search the part library' }), 'ZENER');
 
     const library = within(screen.getByRole('complementary', { name: 'Part library' }));
-    expect(library.getAllByRole('button').map((button) => button.textContent)).toEqual([
-      'BZX55C5V1 zener diode, 5.1 V',
-    ]);
+    expect(
+      library
+        .getAllByRole('button')
+        .map((button) => button.querySelector('.library-item__name')?.textContent),
+    ).toEqual(['BZX55C5V1 zener diode, 5.1 V']);
   });
 
   it('says so when nothing matches', async () => {

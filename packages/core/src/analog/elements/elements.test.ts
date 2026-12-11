@@ -8,7 +8,7 @@ import { Cccs, Ccvs, Vccs, Vcvs } from './controlled.ts';
 import { OpAmp } from './opamp.ts';
 import { Capacitor, DigitalDriver, Inductor, Resistor, Switch } from './passive.ts';
 import { Bjt, Diode, Mosfet } from './semiconductors.ts';
-import { CurrentSource, VoltageSource } from './sources.ts';
+import { CurrentSource, RegulatedSource, VoltageSource } from './sources.ts';
 
 const VT = THERMAL_VOLTAGE;
 
@@ -301,6 +301,151 @@ describe('VoltageSource', () => {
     solver.advanceTo(2e-3);
     expect(solver.voltage('a')).toBeCloseTo(12, 9);
     expect(supply.valueAt(0)).toBe(12);
+  });
+});
+
+describe('RegulatedSource', () => {
+  /** A supply set to 12 V and 0.5 A across a load. */
+  function loaded(ohms: number, settings: { v?: number; iLimit?: number; on?: boolean } = {}) {
+    const circuit = new Circuit();
+    const supply = new RegulatedSource('PS', ['out', GROUND], {
+      v: settings.v ?? 12,
+      iLimit: settings.iLimit ?? 0.5,
+      ...(settings.on === undefined ? {} : { on: settings.on }),
+    });
+    const load = new Resistor('RL', ['out', GROUND], { r: ohms });
+    circuit.add(supply);
+    circuit.add(load);
+    return { circuit, supply, load, solver: solveDc(circuit) };
+  }
+
+  it('rejects settings that make no sense', () => {
+    expect(() => new RegulatedSource('PS', ['a', 'b'], { v: -1, iLimit: 1 })).toThrow(
+      'PS: voltage must be zero or positive',
+    );
+    expect(() => new RegulatedSource('PS', ['a', 'b'], { v: 5, iLimit: Number.NaN })).toThrow(
+      'PS: current limit must be zero or positive',
+    );
+    expect(() => new RegulatedSource('PS', ['a', 'b'], { v: 5, iLimit: 1, rOut: 0 })).toThrow(
+      'PS: output resistance must be a positive finite number',
+    );
+  });
+
+  it('holds its voltage while the load asks for less than the limit', () => {
+    // 12 V into 100 Ω is 120 mA, well under 0.5 A.
+    const { supply, solver } = loaded(100);
+
+    expect(supply.mode).toBe('cv');
+    expectWithin(solver.voltage('out'), 12, 0.002);
+    expectWithin(supply.current(0), -0.12, 1e-4);
+    // It delivers power: negative dissipation.
+    expectWithin(supply.power(), -1.44, 1e-3);
+  });
+
+  it('holds its current, and lets the voltage fall, when the load asks for more', () => {
+    // 12 V into 10 Ω would be 1.2 A: the limit of 0.5 A leaves 5 V.
+    const { supply, solver } = loaded(10);
+
+    expect(supply.mode).toBe('cc');
+    expect(supply.current(0)).toBe(-0.5);
+    expectWithin(solver.voltage('out'), 5, 1e-9);
+  });
+
+  it('changes over exactly where the load draws the limit', () => {
+    const justUnder = loaded(24.1);
+    const justOver = loaded(23.9);
+
+    expect(justUnder.supply.mode).toBe('cv');
+    expect(justOver.supply.mode).toBe('cc');
+    expectWithin(justUnder.solver.voltage('out'), 12, 0.006);
+    expectWithin(justOver.solver.voltage('out'), 11.95, 1e-9);
+  });
+
+  it('delivers the limit into a short circuit, and no more', () => {
+    const { supply, solver } = loaded(0.001);
+
+    expect(supply.mode).toBe('cc');
+    expect(supply.current(0)).toBe(-0.5);
+    expectWithin(solver.voltage('out'), 0.0005, 1e-9);
+  });
+
+  it('is an open circuit when switched off, or set to nothing', () => {
+    for (const settings of [{ on: false }, { v: 0 }, { iLimit: 0 }]) {
+      const { supply, solver } = loaded(100, settings);
+
+      expect(supply.mode).toBe('off');
+      expect(supply.current(0)).toBe(0);
+      expect(solver.voltage('out')).toBeCloseTo(0, 9);
+    }
+  });
+
+  it('passes nothing when a higher voltage is forced on its output', () => {
+    const circuit = new Circuit();
+    const supply = new RegulatedSource('PS', ['out', GROUND], { v: 5, iLimit: 1 });
+    circuit.add(supply);
+    circuit.add(new VoltageSource('V1', ['hi', GROUND], { v: 9 }));
+    circuit.add(new Resistor('R1', ['hi', 'out'], { r: 100 }));
+    circuit.add(new Resistor('R2', ['out', GROUND], { r: 10_000 }));
+    const solver = solveDc(circuit);
+
+    expect(supply.mode).toBe('off');
+    expect(supply.current(0)).toBe(0);
+    expectWithin(solver.voltage('out'), (9 * 10_000) / 10_100, 1e-6);
+  });
+
+  it('limits the current through an LED without a resistor', () => {
+    // The textbook use of a current limit: 20 mA through a diode, whatever its voltage.
+    const circuit = new Circuit();
+    const supply = new RegulatedSource('PS', ['a', GROUND], { v: 5, iLimit: 0.02 });
+    const diode = new Diode('D1', ['a', GROUND], { is: 1e-18, n: 1.9, rs: 5 });
+    circuit.add(supply);
+    circuit.add(diode);
+    const solver = solveDc(circuit);
+
+    expect(supply.mode).toBe('cc');
+    expectWithin(diode.current(0), 0.02, 1e-9);
+    expect(solver.voltage('a')).toBeGreaterThan(1.7);
+    expect(solver.voltage('a')).toBeLessThan(2.2);
+  });
+
+  it('follows its knobs and its output switch during a run', () => {
+    const { supply, solver } = loaded(100);
+    solver.advanceTo(0.001);
+    expectWithin(solver.voltage('out'), 12, 0.002);
+
+    supply.set({ v: 5 });
+    solver.advanceTo(0.002);
+    expectWithin(solver.voltage('out'), 5, 0.001);
+    expect(supply.voltageSetting).toBe(5);
+
+    supply.set({ iLimit: 0.01 });
+    solver.advanceTo(0.003);
+    expect(supply.mode).toBe('cc');
+    expectWithin(solver.voltage('out'), 1, 1e-9);
+    expect(supply.currentLimit).toBe(0.01);
+
+    supply.set({ on: false });
+    solver.advanceTo(0.004);
+    expect(supply.isOn).toBe(false);
+    expect(solver.voltage('out')).toBeCloseTo(0, 9);
+  });
+
+  it('charges a capacitor at its current limit, then holds its voltage', () => {
+    // 1000 µF from a supply limited to 100 mA: 100 V/s until 5 V is reached at 50 ms.
+    const circuit = new Circuit();
+    const supply = new RegulatedSource('PS', ['out', GROUND], { v: 5, iLimit: 0.1 });
+    circuit.add(supply);
+    circuit.add(new Capacitor('C1', ['out', GROUND], { c: 1e-3 }));
+    circuit.add(new Resistor('RL', ['out', GROUND], { r: 1e6 }));
+    const solver = new MnaSolver(circuit);
+
+    solver.advanceTo(0.025);
+    expect(supply.mode).toBe('cc');
+    expectWithin(solver.voltage('out'), 2.5, 0.01);
+
+    solver.advanceTo(0.1);
+    expect(supply.mode).toBe('cv');
+    expectWithin(solver.voltage('out'), 5, 0.001);
   });
 });
 

@@ -1,0 +1,602 @@
+{
+  "schemaVersion": "1.2",
+  "id": "signal-generator",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Signal generator",
+    "manufacturer": "Generic",
+    "category": "instruments",
+    "tags": ["generator", "function generator", "signal", "sine", "square", "triangle", "pwm"],
+    "description": "Function generator: sine, square, triangle or PWM from 1 Hz to 20 kHz, up to 10 V of amplitude, with offset and duty cycle. 50 Ω output.",
+    "notes": "Amplitude is the peak value: a sine of 1 V swings from -1 V to +1 V around the offset. PWM switches between the offset and the offset plus the amplitude, staying high for the duty cycle. The output has 50 Ω in series, as a real generator, so a low-impedance load pulls the level down. Switched off, the output is disconnected. Above a few kilohertz the simulation needs many steps per second and may run slower than real time."
+  },
+  "controls": [
+    {
+      "id": "shape",
+      "label": "Waveform",
+      "type": "select",
+      "options": ["sine", "square", "triangle", "pwm"],
+      "default": "sine"
+    },
+    {
+      "id": "frequency",
+      "label": "Frequency",
+      "type": "slider",
+      "min": 1,
+      "max": 20000,
+      "step": 1,
+      "default": 1000,
+      "unit": "Hz"
+    },
+    {
+      "id": "amplitude",
+      "label": "Amplitude (peak)",
+      "type": "slider",
+      "min": 0,
+      "max": 10,
+      "step": 0.01,
+      "default": 1,
+      "unit": "V"
+    },
+    {
+      "id": "offset",
+      "label": "Offset",
+      "type": "slider",
+      "min": -10,
+      "max": 10,
+      "step": 0.01,
+      "default": 0,
+      "unit": "V"
+    },
+    {
+      "id": "duty",
+      "label": "Duty cycle (PWM)",
+      "type": "slider",
+      "min": 1,
+      "max": 99,
+      "step": 1,
+      "default": 50,
+      "unit": "%"
+    },
+    {
+      "id": "output",
+      "label": "Output on",
+      "type": "toggle",
+      "default": true,
+      "attachTo": "#outbtn"
+    }
+  ],
+  "pins": [
+    {
+      "id": "OUT",
+      "name": "Output",
+      "number": "1",
+      "type": "analog_out",
+      "position": {
+        "x": 22,
+        "y": 32
+      }
+    },
+    {
+      "id": "GND",
+      "name": "Ground",
+      "number": "2",
+      "type": "ground",
+      "position": {
+        "x": 41.05,
+        "y": 32
+      }
+    }
+  ],
+  "visual": {
+    "widthMm": 64,
+    "heightMm": 40,
+    "svg": "<svg viewBox='0 0 640 400' xmlns='http://www.w3.org/2000/svg'><rect id='body' x='2' y='2' width='636' height='396' rx='16' fill='#e4e6e9' stroke='#8d939a' stroke-width='3'/><rect id='display' x='28' y='28' width='380' height='150' rx='8' fill='#0a1220' stroke='#000' stroke-width='3'/><text id='line1' x='394' y='92' font-family='monospace' font-weight='700' font-size='52' text-anchor='end' fill='#8fd3ff'></text><text id='line2' x='394' y='154' font-family='monospace' font-weight='700' font-size='40' text-anchor='end' fill='#8fd3ff'></text><g id='outbtn'><rect x='432' y='44' width='180' height='62' rx='12' fill='#22262b' stroke='#101214' stroke-width='3'/><circle id='outled' cx='458' cy='75' r='11' fill='#57e389' opacity='0.15'/><text x='538' y='84' font-family='sans-serif' font-weight='700' font-size='24' text-anchor='middle' fill='#e8eaed'>OUTPUT</text></g><path d='M440 150 q14 -34 28 0 t28 0 M512 166 v-32 h22 v32 h22 v-32 M572 166 l14 -32 l14 32' fill='none' stroke='#5f6670' stroke-width='5' stroke-linejoin='round'/><circle cx='220' cy='320' r='34' fill='#c62828' stroke='#101214' stroke-width='3'/><circle cx='220' cy='320' r='19' fill='#c9ccd0' stroke='#6d7378' stroke-width='2'/><circle cx='220' cy='320' r='10' fill='#16181b'/><circle cx='410.5' cy='320' r='34' fill='#16181b' stroke='#101214' stroke-width='3'/><circle cx='410.5' cy='320' r='19' fill='#c9ccd0' stroke='#6d7378' stroke-width='2'/><circle cx='410.5' cy='320' r='10' fill='#16181b'/><text x='220' y='262' font-family='sans-serif' font-weight='700' font-size='24' text-anchor='middle' fill='#2b2f36'>OUT</text><text x='410.5' y='262' font-family='sans-serif' font-weight='700' font-size='24' text-anchor='middle' fill='#2b2f36'>GND</text><text x='500' y='330' font-family='sans-serif' font-weight='700' font-size='24' text-anchor='start' fill='#5f6670'>50 Ω</text></svg>",
+    "placement": {
+      "breadboard": false,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#outled",
+        "attr": "opacity",
+        "expr": "ctl.output ? 1 : 0.15"
+      }
+    ],
+    "model3d": {
+      "drawingZ": 16,
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [32, 20, 8],
+          "size": [64, 40, 16],
+          "color": "#e4e6e9",
+          "material": "plastic"
+        },
+        {
+          "id": "outbtn",
+          "shape": "box",
+          "center": [52.2, 7.5, 16.8],
+          "size": [18, 6.2, 1.6],
+          "color": "#22262b",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [22, 32, 17.5],
+          "radius": 3.4,
+          "height": 3,
+          "color": "#c62828",
+          "material": "plastic"
+        },
+        {
+          "id": "out",
+          "shape": "cylinder",
+          "center": [22, 32, 19.2],
+          "radius": 1.9,
+          "height": 0.6,
+          "color": "#c9ccd0",
+          "material": "metal"
+        },
+        {
+          "shape": "cylinder",
+          "center": [41.05, 32, 17.5],
+          "radius": 3.4,
+          "height": 3,
+          "color": "#16181b",
+          "material": "plastic"
+        },
+        {
+          "id": "gnd",
+          "shape": "cylinder",
+          "center": [41.05, 32, 19.2],
+          "radius": 1.9,
+          "height": 0.6,
+          "color": "#c9ccd0",
+          "material": "metal"
+        }
+      ],
+      "pinHeights": {
+        "OUT": 19.5,
+        "GND": 19.5
+      },
+      "bindings": [
+        {
+          "solid": "outbtn",
+          "property": "dz",
+          "expr": "ctl.output ? -0.6 : 0"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "instrument",
+    "instrument": "signal-generator",
+    "elements": [
+      {
+        "id": "sine",
+        "type": "vsource",
+        "nodes": ["s1", "GND"],
+        "params": {
+          "waveform": {
+            "type": "sine",
+            "amplitude": "ctl.shape == 'sine' ? ctl.amplitude : 0",
+            "frequency": "ctl.frequency"
+          }
+        }
+      },
+      {
+        "id": "square",
+        "type": "vsource",
+        "nodes": ["s2", "s1"],
+        "params": {
+          "waveform": {
+            "type": "square",
+            "amplitude": "ctl.shape == 'square' ? ctl.amplitude : ctl.shape == 'pwm' ? ctl.amplitude / 2 : 0",
+            "frequency": "ctl.frequency",
+            "duty": "ctl.shape == 'pwm' ? ctl.duty / 100 : 0.5"
+          }
+        }
+      },
+      {
+        "id": "triangle",
+        "type": "vsource",
+        "nodes": ["s3", "s2"],
+        "params": {
+          "waveform": {
+            "type": "triangle",
+            "amplitude": "ctl.shape == 'triangle' ? ctl.amplitude : 0",
+            "frequency": "ctl.frequency"
+          }
+        }
+      },
+      {
+        "id": "offset",
+        "type": "vsource",
+        "nodes": ["gen", "s3"],
+        "params": {
+          "v": "ctl.offset + (ctl.shape == 'pwm' ? ctl.amplitude / 2 : 0)"
+        }
+      },
+      {
+        "id": "rout",
+        "type": "switch",
+        "nodes": ["gen", "OUT"],
+        "params": {
+          "ron": 50,
+          "roff": 1000000000000,
+          "closed": "ctl.output"
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "GENERATOR-OVERLOAD",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "avg(abs(I('OUT')), 0.02) > 0.25",
+      "title": "Too much current at the generator output",
+      "explanation": "The output of the signal generator is carrying {value}; by itself it can give at most 200 mA (10 V through its 50 Ω). Something else is driving current into it.",
+      "suggestion": "Connect the generator output to an input, not to the output of a supply or of another generator.",
+      "measure": {
+        "expr": "avg(abs(I('OUT')), 0.02)",
+        "limit": 0.25,
+        "unit": "A"
+      }
+    }
+  ],
+  "selfTests": [
+    {
+      "name": "A 1 kHz sine reaches its peak a quarter of a period in",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.OUT", "R1.1"],
+          ["R1.2", "DUT.GND"]
+        ]
+      },
+      "runFor": 0.00025,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": 0.995,
+          "max": 1.0001
+        },
+        {
+          "issue": "GENERATOR-OVERLOAD",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Warns when a supply is connected to its output",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 24
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.OUT"],
+          ["DUT.GND", "V1.-"]
+        ]
+      },
+      "controls": {
+        "amplitude": 0
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "issue": "GENERATOR-OVERLOAD",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "The sine swings as far below the offset as above it",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.OUT", "R1.1"],
+          ["R1.2", "DUT.GND"]
+        ]
+      },
+      "controls": {
+        "amplitude": 2,
+        "offset": 1
+      },
+      "runFor": 0.00075,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": -1.0001,
+          "max": -0.99
+        }
+      ]
+    },
+    {
+      "name": "A square wave is at plus its amplitude in the first half period",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.OUT", "R1.1"],
+          ["R1.2", "DUT.GND"]
+        ]
+      },
+      "controls": {
+        "shape": "square",
+        "amplitude": 3
+      },
+      "runFor": 0.0002,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": 2.999,
+          "max": 3.0001
+        }
+      ]
+    },
+    {
+      "name": "and at minus its amplitude in the second",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.OUT", "R1.1"],
+          ["R1.2", "DUT.GND"]
+        ]
+      },
+      "controls": {
+        "shape": "square",
+        "amplitude": 3
+      },
+      "runFor": 0.0007,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": -3.0001,
+          "max": -2.999
+        }
+      ]
+    },
+    {
+      "name": "PWM at 25 % is high for a quarter of the period",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.OUT", "R1.1"],
+          ["R1.2", "DUT.GND"]
+        ]
+      },
+      "controls": {
+        "shape": "pwm",
+        "amplitude": 5,
+        "duty": 25
+      },
+      "runFor": 0.0002,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": 4.999,
+          "max": 5.0001
+        }
+      ]
+    },
+    {
+      "name": "and at the offset for the rest of it",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.OUT", "R1.1"],
+          ["R1.2", "DUT.GND"]
+        ]
+      },
+      "controls": {
+        "shape": "pwm",
+        "amplitude": 5,
+        "duty": 25
+      },
+      "runFor": 0.0006,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": -0.0001,
+          "max": 0.0001
+        }
+      ]
+    },
+    {
+      "name": "A triangle is halfway up an eighth of a period in",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.OUT", "R1.1"],
+          ["R1.2", "DUT.GND"]
+        ]
+      },
+      "controls": {
+        "shape": "triangle",
+        "amplitude": 4
+      },
+      "runFor": 0.000125,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": 1.99,
+          "max": 2.01
+        }
+      ]
+    },
+    {
+      "name": "Its 50 Ω output halves the level into a 50 Ω load",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 50
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.OUT", "R1.1"],
+          ["R1.2", "DUT.GND"]
+        ]
+      },
+      "controls": {
+        "shape": "square",
+        "amplitude": 2
+      },
+      "runFor": 0.0002,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": 0.999,
+          "max": 1.001
+        }
+      ]
+    },
+    {
+      "name": "Gives nothing with the output switched off",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.OUT", "R1.1"],
+          ["R1.2", "DUT.GND"]
+        ]
+      },
+      "controls": {
+        "shape": "square",
+        "amplitude": 3,
+        "output": false
+      },
+      "runFor": 0.0002,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": -0.001,
+          "max": 0.001
+        }
+      ]
+    }
+  ]
+}

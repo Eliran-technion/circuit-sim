@@ -175,6 +175,8 @@ function nextPeriodicBreakpoint(
 
 /** The first time strictly after `time` at which the waveform jumps or changes slope. */
 export function nextWaveformBreakpoint(waveform: Waveform, time: number): number {
+  // A flat line has no corners, whatever shape it is a flat version of.
+  if ('amplitude' in waveform && waveform.amplitude === 0) return Infinity;
   switch (waveform.type) {
     case 'dc':
     case 'sine':
@@ -208,5 +210,7 @@ export function nextWaveformBreakpoint(waveform: Waveform, time: number): number
 export function waveformMaxStep(waveform: Waveform): number {
   // Forty points per period keep a sine recognisable in a circuit with no dynamics of
   // its own. Square, triangle and PWL are exact between their breakpoints.
-  return waveform.type === 'sine' ? 1 / (40 * waveform.frequency) : Infinity;
+  return waveform.type === 'sine' && waveform.amplitude !== 0
+    ? 1 / (40 * waveform.frequency)
+    : Infinity;
 }

@@ -697,3 +697,108 @@ capacitor element sits behind an internal node, and `PART-REVERSED`, `CAP-REVERS
 `CAP-OVERVOLTAGE` did not see it. A two-lead part that holds a capacitor (or, for an LED, a
 diode) is now recognised whatever else is in series inside it; the test circuits of `core` model
 the series resistance too.
+
+## Milestone M6
+
+### D75. What an instrument is
+
+SPEC 13 says "all instruments are parts (`model.kind: "instrument"`), wired like anything
+else", and leaves the shape of that model open; D34 called the shape provisional. It is now:
+
+```jsonc
+{ "kind": "instrument", "instrument": "multimeter",
+  "elements": [ … ],                       // what it is electrically: primitives, as a sub-circuit
+  "readouts": { "vdc": "avg(V('V','COM'), 0.2)" },   // what it measures, by name
+  "traces":   { "CH1": "V('CH1','GND')" } }          // what it records against time, by name
+```
+
+- `elements` make the instrument load the circuit as a real one does: the multimeter's
+  10 MΩ and its shunt, the oscilloscope's 1 MΩ, the generator's 50 Ω.
+- `readouts` are expressions the simulation evaluates and reports with every frame;
+  `traces` are expressions it samples at every step it takes. Both are computed where the
+  solver is, so an instrument never shows a number the solver did not produce (SPEC 0.6).
+- `instrument` names the panel the app shows for it: `power-supply`, `signal-generator`,
+  `multimeter`, `oscilloscope`. A custom part that gives the same readouts or traces under
+  one of these names gets the same panel.
+- Knobs and switches are ordinary `controls` (SPEC 8.3).
+
+### D76. Part format 1.2 **(to tell the owner in the final report)**
+
+`schemaVersion` is now `"1.2"`. Files written as 1.0 or 1.1 load unchanged. 1.2 adds:
+
+1. `model.readouts` and `model.traces` of an instrument (D75).
+2. The primitive `supply` (`v`, `ilimit`, optional `rout` and `on`): a regulated source
+   with a current limit (D77). SPEC 6.2 has no primitive that limits its own current.
+3. Expressions for the numbers inside a source's `waveform`, e.g.
+   `{ "type": "sine", "amplitude": "ctl.amplitude", "frequency": "ctl.frequency" }`.
+   SPEC 8.6 already says "any numeric param may be an expression"; until now a waveform was
+   taken as a constant.
+
+A file that uses one of these and says 1.0 or 1.1 is told which `schemaVersion` it needs.
+The 25 files of the built-in library are all written as 1.2.
+
+### D77. The bench supply is one primitive with three straight lines
+
+A constant-voltage, constant-current supply is a piecewise-linear source: 10 mΩ behind the set
+voltage while the load takes less than the limit, a current source at the limit beyond, and
+nothing at all when a higher voltage is forced on it (it does not sink current) or when it is
+switched off. Newton's method takes the three stretches one at a time, since the middle one is
+only millivolts wide and an iterate can leap over it for ever. The change from one to the other
+is an event the solver lands a step on, so that a capacitor charged at the current limit stops
+at the set voltage and not a step beyond it.
+
+The wiring check knows a bench supply as a rail at its set voltage with a current limit. An
+LED straight across it is an error when the limit is above 30 mA and no complaint when it is at
+or below: turning the limit down to 20 mA is the proper way to light an LED from a bench supply.
+
+### D78. The signal generator
+
+Three sources in series (sine, square, triangle), each with its amplitude switched to zero
+unless its shape is chosen, a DC source for the offset, and 50 Ω in series that is also the
+output switch. PWM is the square source between the offset and the offset plus the amplitude.
+A waveform of zero amplitude asks the solver for no breakpoints and no small steps. Amplitude
+means peak. A change of frequency takes effect at once and does not keep the phase.
+
+### D79. The multimeter
+
+Three sockets, COM, VΩ and A. Voltage is measured through 10 MΩ. The 0.1 Ω shunt between A
+and COM is always there, as in a real meter, so that the classic mistake (the A socket across
+a supply) does what it really does: more than 10 A blows the fuse, and the meter is dead until
+Reset. Resistance and continuity are measured with 0.5 V behind 1 kΩ (too little to turn on
+a junction in the circuit), the diode test with 3 V behind 1 kΩ. DC readings average over
+200 ms, AC readings are the true RMS of the alternating part over 200 ms. The display reads
+"OL" above 50 MΩ and for a diode that does not conduct, and "OPEN" in continuity above 50 Ω.
+There is no beeper.
+
+### D80. The oscilloscope
+
+- **Samples.** Each channel is recorded at every step the solver takes (at least forty per
+  period of a sine, more where the circuit needs it) and sent to the page with the frames.
+  The screen draws those samples; with more samples than pixels, each column of pixels is drawn
+  from its lowest to its highest sample.
+- **Trigger.** Edge, level, and auto / normal / single. The trigger moment sits a fifth of the
+  way across the screen. In auto mode the screen shows the latest stretch when no trigger was
+  found in the last two screens or quarter of a second, whichever is longer. From 200 ms per
+  division the trace rolls and no trigger is waited for.
+- **Measurements** are made over what is on the screen: minimum, maximum and peak to peak;
+  frequency from the upward passes of the middle level, with hysteresis; mean, RMS and duty
+  over whole periods when there are any. The peak of a rounded crest is taken from the
+  parabola through its three highest samples; at a corner the highest sample stands.
+- **Settings** (time base, scales, trigger, cursors) are a way of looking. They are kept for the
+  session and not saved in the project, whose shape SPEC 5.1 fixes.
+- While its tab is open, the tools panel takes the full width of the window.
+
+### D81. Displays
+
+An instrument's display is blank while the circuit is not running, like that of an instrument
+without power (D57). While it runs, the 2D view writes the readings into the text elements of
+the part's drawing that carry the ids `mode`, `volts`, `amps` (supply), `line1`, `line2`
+(generator), `function`, `reading` (multimeter). In the 3D view, where the drawing is a
+picture on the part, the same text is shown as a tag over the instrument. The inspector shows
+it too.
+
+### D82. Not in this milestone
+
+- USB 5 V and wall-adapter supplies (SPEC 13) are plain parts and come with the rest of the
+  P0 library in M10; the 9 V battery exists since M3.
+- The logic analyzer is P1 in SPEC 13 and is not planned for the first release.

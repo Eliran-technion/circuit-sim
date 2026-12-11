@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:circuit-sim:part-schema:1.1",
+  "$id": "urn:circuit-sim:part-schema:1.2",
   "title": "Circuit Sim part package (.part.json)",
   "description": "One self-contained electronic part: pins, drawing, electrical model, rules and self-tests. SI base units everywhere (V, A, ohm, F, H, s, W, Hz, degC). Geometry in millimetres.",
   "type": "object",
@@ -8,8 +8,8 @@
   "additionalProperties": false,
   "properties": {
     "schemaVersion": {
-      "description": "Version of this file format. Write \"1.1\".",
-      "enum": ["1.0", "1.1"]
+      "description": "Version of this file format. Write \"1.2\".",
+      "enum": ["1.0", "1.1", "1.2"]
     },
     "id": {
       "description": "Globally unique, kebab-case, stable forever.",
@@ -558,6 +558,18 @@
               "kind": {},
               "instrument": { "type": "string", "minLength": 1 },
               "elements": { "$ref": "#/$defs/elements" },
+              "readouts": {
+                "description": "What the instrument measures, by name: expressions the simulation evaluates and reports with every frame.",
+                "type": "object",
+                "propertyNames": { "$ref": "#/$defs/identifier" },
+                "additionalProperties": { "$ref": "#/$defs/expression" }
+              },
+              "traces": {
+                "description": "What the instrument records against time, by name: expressions sampled at every step of the simulation.",
+                "type": "object",
+                "propertyNames": { "$ref": "#/$defs/identifier" },
+                "additionalProperties": { "$ref": "#/$defs/expression" }
+              },
               "language": { "const": "js" },
               "source": { "type": "string", "minLength": 1 }
             }

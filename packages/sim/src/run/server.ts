@@ -2,7 +2,7 @@ import { loadPart, type LoadedPart, type PartDefinition } from '@circuit-sim/par
 import type { Issue } from '@circuit-sim/core';
 import type { PartLookup, Project } from '../project/types.ts';
 import { checkProject } from './erc-input.ts';
-import { Simulation, type Snapshot, type UnsupportedPart } from './simulation.ts';
+import { Simulation, type Snapshot, type TraceChunk, type UnsupportedPart } from './simulation.ts';
 
 /**
  * - `stopped`: nothing is simulated; the bench shows the circuit unpowered.
@@ -38,6 +38,11 @@ export interface Frame {
    * Reported for every project sent, running or not.
    */
   readonly wiring: readonly Issue[];
+  /**
+   * What the instruments recorded since the last frame, by part reference (SPEC 13):
+   * every step of the simulation, not only the moments frames are made at.
+   */
+  readonly traces: Readonly<Record<string, TraceChunk>>;
   readonly unsupported: readonly UnsupportedPart[];
 }
 
@@ -272,6 +277,7 @@ export class SimulationServer {
       speed: this.status === 'running' ? this.speed : 0,
       snapshot: this.simulation?.snapshot() ?? null,
       wiring: this.wiring,
+      traces: this.simulation?.takeTraces() ?? {},
       unsupported: this.simulation?.unsupported ?? [],
     });
   }

@@ -86,11 +86,13 @@ export {
   loadPart,
   loadPartFromText,
   partSchema,
+  unsupportedReason,
   type LoadResult,
   type LoadedDamage,
   type LoadedElement,
   type LoadedPart,
   type LoadedRule,
+  type Measurement,
 } from './loader.ts';
 
 export { PartInstance, PartRuntimeError, type PartInstanceOptions } from './model/instance.ts';

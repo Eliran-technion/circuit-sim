@@ -1,5 +1,6 @@
 import type { Project } from '@circuit-sim/sim';
 import { useEffect, type RefObject } from 'react';
+import { instrumentDisplay } from '../instruments/displays.ts';
 import { lookupPart } from '../library/catalog.ts';
 import { useEditorStore } from '../state/editor-store.ts';
 import { useSimStore } from '../state/sim-store.ts';
@@ -24,9 +25,31 @@ export function useLiveDrawings(surface: RefObject<SVGSVGElement | null>, projec
         if (part === undefined) continue;
         const { controls = [] } = part.definition;
         const modes = Object.entries(part.damage);
-        if (part.bindings.length === 0 && controls.length === 0 && modes.length === 0) continue;
+        const instrument = part.definition.model.kind === 'instrument';
+        if (
+          part.bindings.length === 0 &&
+          controls.length === 0 &&
+          modes.length === 0 &&
+          !instrument
+        ) {
+          continue;
+        }
         const drawing = root.querySelector(`[data-part="${instance.instanceId}"]`);
         if (drawing === null) continue;
+
+        // An instrument's display shows its readings (SPEC 13), written into the text
+        // elements of its drawing; blank while the circuit is not running.
+        const display = instrumentDisplay(
+          part.definition,
+          instance,
+          snapshot?.parts[instance.instanceId],
+        );
+        for (const line of display?.lines ?? []) {
+          const element = drawing.querySelector(`[id="${instance.instanceId}-${line.id}"]`);
+          if (element !== null && element.textContent !== line.text) {
+            element.textContent = line.text;
+          }
+        }
 
         // A destroyed part looks it (SPEC 11): the class its failure mode names is put
         // on the piece of the drawing it names, and taken off again when the part is whole.

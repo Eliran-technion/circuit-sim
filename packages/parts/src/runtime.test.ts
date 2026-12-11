@@ -251,6 +251,106 @@ describe('PartInstance', () => {
   });
 });
 
+describe('PartInstance: sources set by controls (format 1.2)', () => {
+  function withModel(elements: PartDefinition['model'] & { kind: 'subcircuit' }) {
+    const definition = { ...minimalPart(), schemaVersion: '1.2', model: elements };
+    definition.controls = [
+      ...(definition.controls ?? []),
+      { id: 'frequency', label: 'Frequency', type: 'slider', min: 1, max: 1e5, default: 1000 },
+    ];
+    const circuit = new Circuit();
+    const instance = new PartInstance(mustLoad(definition), {
+      instanceId: 'G1',
+      nodeOf: (pin) => (pin === 'A' ? 'out' : GROUND),
+    });
+    instance.attach(circuit);
+    const load = circuit.add(new Resistor('RL', ['out', GROUND], { r: 1000 }));
+    return { instance, load, solver: new MnaSolver(circuit) };
+  }
+
+  it('retunes a signal source in place when its controls move', () => {
+    const { instance, solver } = withModel({
+      kind: 'subcircuit',
+      elements: [
+        {
+          id: 'gen',
+          type: 'vsource',
+          nodes: ['A', 'B'],
+          params: {
+            waveform: { type: 'square', amplitude: 'ctl.level * 4', frequency: 'ctl.frequency' },
+          },
+        },
+      ],
+    });
+    const [source] = instance.elements;
+    // Half a millisecond into a 1 kHz square of ±2 V: still in its high half.
+    solver.advanceTo(0.4e-3);
+    expect(solver.voltage('out')).toBeCloseTo(2, 6);
+
+    instance.setControl('level', 1);
+    instance.setControl('frequency', 100);
+    solver.advanceTo(2e-3);
+
+    // The same element, now ±4 V at 100 Hz: 2 ms in, it is still high.
+    expect(instance.elements[0]).toBe(source);
+    expect(solver.voltage('out')).toBeCloseTo(4, 6);
+    solver.advanceTo(7e-3);
+    expect(solver.voltage('out')).toBeCloseTo(-4, 6);
+  });
+
+  it('refuses a control value that makes no waveform, and keeps the old one', () => {
+    const { instance, solver } = withModel({
+      kind: 'subcircuit',
+      elements: [
+        {
+          id: 'gen',
+          type: 'vsource',
+          nodes: ['A', 'B'],
+          params: {
+            waveform: { type: 'sine', amplitude: 1, frequency: 'ctl.frequency * ctl.level' },
+          },
+        },
+      ],
+    });
+
+    expect(() => {
+      instance.setControl('level', 0);
+    }).toThrow(PartRuntimeError);
+    expect(instance.ctl.level).toBe(0.5);
+    solver.advanceTo(0.5e-3);
+    // 500 Hz, a quarter of a period in: at its peak.
+    expect(solver.voltage('out')).toBeCloseTo(1, 3);
+  });
+
+  it('turns the knobs and the output switch of a supply', () => {
+    const { instance, solver } = withModel({
+      kind: 'subcircuit',
+      elements: [
+        {
+          id: 'reg',
+          type: 'supply',
+          nodes: ['A', 'B'],
+          params: { v: 'ctl.level * 30', ilimit: 0.005, on: 'ctl.enabled' },
+        },
+      ],
+    });
+    const [supply] = instance.elements;
+    solver.advanceTo(1e-3);
+    // Set to 15 V, limited to 5 mA into 1 kΩ: 5 V.
+    expect(solver.voltage('out')).toBeCloseTo(5, 6);
+    expect(instance.pinCurrent('A')).toBeCloseTo(-0.005, 9);
+
+    instance.setControl('level', 0.1);
+    solver.advanceTo(2e-3);
+    expect(solver.voltage('out')).toBeCloseTo(3, 3);
+
+    instance.setControl('enabled', false);
+    solver.advanceTo(3e-3);
+    expect(solver.voltage('out')).toBeCloseTo(0, 6);
+    expect(instance.elements[0]).toBe(supply);
+  });
+});
+
 describe('element registry', () => {
   it('knows every primitive of SPEC 6.2', () => {
     expect(ELEMENT_TYPE_NAMES).toEqual([
@@ -259,6 +359,7 @@ describe('element registry', () => {
       'inductor',
       'vsource',
       'isource',
+      'supply',
       'diode',
       'bjt',
       'mosfet',
@@ -658,9 +759,7 @@ describe('runSelfTests', () => {
     );
 
     expect(result?.status).toBe('unsupported');
-    expect(result?.message).toBe(
-      'a "behavioral" part cannot be simulated by this build yet; only "subcircuit" parts can',
-    );
+    expect(result?.message).toBe('Parts driven by a script are not simulated in this build yet.');
   });
 
   it('returns nothing for a part without self-tests', () => {
