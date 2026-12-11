@@ -11,8 +11,12 @@ const files = libraryFiles();
 const ids = files.map((file) => file.replace('.part.json', ''));
 
 describe('built-in library', () => {
-  it('holds the first fifteen parts', () => {
+  it('holds the parts of milestones M2 and M3', () => {
     expect(ids).toEqual([
+      'battery-9v',
+      'breadboard-full',
+      'breadboard-half',
+      'breadboard-mini',
       'capacitor-ceramic',
       'capacitor-electrolytic',
       'diode-1n4007',
@@ -34,6 +38,10 @@ describe('built-in library', () => {
   describe.each(ids)('%s', (id) => {
     const definition = readLibraryPart(id);
     const result = loadPart(definition);
+    // A breadboard is only holes and the strips that join them: it has no ratings to
+    // guard and nothing to self-test beyond its connections, which are checked below.
+    const board = definition.model.kind === 'breadboard';
+    const plugsIn = definition.visual.placement?.breadboard === true;
 
     it('loads without errors or warnings', () => {
       expect(result.ok ? [] : result.errors).toEqual([]);
@@ -59,7 +67,7 @@ describe('built-in library', () => {
               .join('; ')}`,
         );
 
-      expect(tests.length).toBeGreaterThanOrEqual(2);
+      expect(tests.length).toBeGreaterThanOrEqual(board ? 0 : 2);
       expect(failures).toEqual([]);
     });
 
@@ -69,8 +77,34 @@ describe('built-in library', () => {
       expect(definition.meta.tags?.length).toBeGreaterThanOrEqual(2);
     });
 
-    it('fits a breadboard and has a 3D model', () => {
-      expect(definition.visual.placement?.breadboard).toBe(true);
+    it.runIf(board)('joins every hole to exactly one strip, on the 2.54 mm grid', () => {
+      const groups = definition.internalConnections ?? [];
+      const joined = groups.flat();
+      expect(new Set(joined).size).toBe(joined.length);
+      expect([...joined].sort()).toEqual(definition.pins.map((pin) => pin.id).sort());
+      // Strips of five in the middle, rails in runs of 25 or 50.
+      expect(new Set(groups.map((group) => group.length)).size).toBeLessThanOrEqual(2);
+      for (const group of groups) expect([5, 25, 50]).toContain(group.length);
+
+      const origin = definition.pins[0]?.position ?? { x: 0, y: 0 };
+      for (const pin of definition.pins) {
+        for (const offset of [pin.position.x - origin.x, pin.position.y - origin.y]) {
+          expect(Math.abs(offset / 2.54 - Math.round(offset / 2.54))).toBeLessThan(1e-6);
+        }
+      }
+      // Parts are drawn on its top surface in 3D.
+      expect(definition.visual.model3d?.drawingZ).toBeGreaterThan(0);
+      expect(definition.visual.placement?.breadboard).toBe(false);
+    });
+
+    it.runIf(!board && !plugsIn)('stands free and says where its wires attach in 3D', () => {
+      expect(definition.visual.placement?.freeStanding).toBe(true);
+      expect(definition.visual.model3d?.solids.length).toBeGreaterThanOrEqual(3);
+      const heights = definition.visual.model3d?.pinHeights ?? {};
+      expect(Object.keys(heights).sort()).toEqual(definition.pins.map((pin) => pin.id).sort());
+    });
+
+    it.runIf(plugsIn)('fits a breadboard and has a 3D model', () => {
       expect(definition.visual.model3d?.solids.length).toBeGreaterThanOrEqual(3);
       // Every lead of the 3D model goes down through the board at a pin position.
       const tubes =
@@ -86,7 +120,7 @@ describe('built-in library', () => {
       }
     });
 
-    it('guards its ratings with at least one rule, tested both ways', () => {
+    it.skipIf(board)('guards its ratings with at least one rule, tested both ways', () => {
       expect(definition.rules?.length).toBeGreaterThanOrEqual(1);
       const expectations = (definition.selfTests ?? []).flatMap((test) => test.expect);
       for (const rule of definition.rules ?? []) {

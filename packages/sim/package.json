@@ -1,0 +1,20 @@
+{
+  "name": "@circuit-sim/sim",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Headless simulation session: the project model, its netlist, and the run loop that ties parts, boards and the solver together.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@circuit-sim/core": "*",
+    "@circuit-sim/mcu": "*",
+    "@circuit-sim/parts": "*"
+  }
+}

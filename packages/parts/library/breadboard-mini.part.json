@@ -1,0 +1,1607 @@
+{
+  "schemaVersion": "1.1",
+  "id": "breadboard-mini",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Breadboard, mini",
+    "manufacturer": "Generic",
+    "category": "breadboards",
+    "tags": ["breadboard", "solderless", "prototyping"],
+    "description": "Mini solderless breadboard: 17 rows of two five-hole strips, no power rails.",
+    "notes": "Each strip of five holes (a to e, and f to j) is one node; the two halves of a row are separate across the centre channel. Contact resistance and stray capacitance are not modelled."
+  },
+  "pins": [
+    {
+      "id": "a1",
+      "name": "Row 1, column a",
+      "type": "passive",
+      "position": {
+        "x": 4.2,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b1",
+      "name": "Row 1, column b",
+      "type": "passive",
+      "position": {
+        "x": 4.2,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c1",
+      "name": "Row 1, column c",
+      "type": "passive",
+      "position": {
+        "x": 4.2,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d1",
+      "name": "Row 1, column d",
+      "type": "passive",
+      "position": {
+        "x": 4.2,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e1",
+      "name": "Row 1, column e",
+      "type": "passive",
+      "position": {
+        "x": 4.2,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f1",
+      "name": "Row 1, column f",
+      "type": "passive",
+      "position": {
+        "x": 4.2,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g1",
+      "name": "Row 1, column g",
+      "type": "passive",
+      "position": {
+        "x": 4.2,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h1",
+      "name": "Row 1, column h",
+      "type": "passive",
+      "position": {
+        "x": 4.2,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i1",
+      "name": "Row 1, column i",
+      "type": "passive",
+      "position": {
+        "x": 4.2,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j1",
+      "name": "Row 1, column j",
+      "type": "passive",
+      "position": {
+        "x": 4.2,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a2",
+      "name": "Row 2, column a",
+      "type": "passive",
+      "position": {
+        "x": 6.74,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b2",
+      "name": "Row 2, column b",
+      "type": "passive",
+      "position": {
+        "x": 6.74,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c2",
+      "name": "Row 2, column c",
+      "type": "passive",
+      "position": {
+        "x": 6.74,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d2",
+      "name": "Row 2, column d",
+      "type": "passive",
+      "position": {
+        "x": 6.74,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e2",
+      "name": "Row 2, column e",
+      "type": "passive",
+      "position": {
+        "x": 6.74,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f2",
+      "name": "Row 2, column f",
+      "type": "passive",
+      "position": {
+        "x": 6.74,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g2",
+      "name": "Row 2, column g",
+      "type": "passive",
+      "position": {
+        "x": 6.74,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h2",
+      "name": "Row 2, column h",
+      "type": "passive",
+      "position": {
+        "x": 6.74,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i2",
+      "name": "Row 2, column i",
+      "type": "passive",
+      "position": {
+        "x": 6.74,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j2",
+      "name": "Row 2, column j",
+      "type": "passive",
+      "position": {
+        "x": 6.74,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a3",
+      "name": "Row 3, column a",
+      "type": "passive",
+      "position": {
+        "x": 9.28,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b3",
+      "name": "Row 3, column b",
+      "type": "passive",
+      "position": {
+        "x": 9.28,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c3",
+      "name": "Row 3, column c",
+      "type": "passive",
+      "position": {
+        "x": 9.28,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d3",
+      "name": "Row 3, column d",
+      "type": "passive",
+      "position": {
+        "x": 9.28,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e3",
+      "name": "Row 3, column e",
+      "type": "passive",
+      "position": {
+        "x": 9.28,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f3",
+      "name": "Row 3, column f",
+      "type": "passive",
+      "position": {
+        "x": 9.28,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g3",
+      "name": "Row 3, column g",
+      "type": "passive",
+      "position": {
+        "x": 9.28,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h3",
+      "name": "Row 3, column h",
+      "type": "passive",
+      "position": {
+        "x": 9.28,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i3",
+      "name": "Row 3, column i",
+      "type": "passive",
+      "position": {
+        "x": 9.28,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j3",
+      "name": "Row 3, column j",
+      "type": "passive",
+      "position": {
+        "x": 9.28,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a4",
+      "name": "Row 4, column a",
+      "type": "passive",
+      "position": {
+        "x": 11.82,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b4",
+      "name": "Row 4, column b",
+      "type": "passive",
+      "position": {
+        "x": 11.82,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c4",
+      "name": "Row 4, column c",
+      "type": "passive",
+      "position": {
+        "x": 11.82,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d4",
+      "name": "Row 4, column d",
+      "type": "passive",
+      "position": {
+        "x": 11.82,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e4",
+      "name": "Row 4, column e",
+      "type": "passive",
+      "position": {
+        "x": 11.82,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f4",
+      "name": "Row 4, column f",
+      "type": "passive",
+      "position": {
+        "x": 11.82,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g4",
+      "name": "Row 4, column g",
+      "type": "passive",
+      "position": {
+        "x": 11.82,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h4",
+      "name": "Row 4, column h",
+      "type": "passive",
+      "position": {
+        "x": 11.82,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i4",
+      "name": "Row 4, column i",
+      "type": "passive",
+      "position": {
+        "x": 11.82,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j4",
+      "name": "Row 4, column j",
+      "type": "passive",
+      "position": {
+        "x": 11.82,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a5",
+      "name": "Row 5, column a",
+      "type": "passive",
+      "position": {
+        "x": 14.36,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b5",
+      "name": "Row 5, column b",
+      "type": "passive",
+      "position": {
+        "x": 14.36,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c5",
+      "name": "Row 5, column c",
+      "type": "passive",
+      "position": {
+        "x": 14.36,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d5",
+      "name": "Row 5, column d",
+      "type": "passive",
+      "position": {
+        "x": 14.36,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e5",
+      "name": "Row 5, column e",
+      "type": "passive",
+      "position": {
+        "x": 14.36,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f5",
+      "name": "Row 5, column f",
+      "type": "passive",
+      "position": {
+        "x": 14.36,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g5",
+      "name": "Row 5, column g",
+      "type": "passive",
+      "position": {
+        "x": 14.36,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h5",
+      "name": "Row 5, column h",
+      "type": "passive",
+      "position": {
+        "x": 14.36,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i5",
+      "name": "Row 5, column i",
+      "type": "passive",
+      "position": {
+        "x": 14.36,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j5",
+      "name": "Row 5, column j",
+      "type": "passive",
+      "position": {
+        "x": 14.36,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a6",
+      "name": "Row 6, column a",
+      "type": "passive",
+      "position": {
+        "x": 16.9,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b6",
+      "name": "Row 6, column b",
+      "type": "passive",
+      "position": {
+        "x": 16.9,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c6",
+      "name": "Row 6, column c",
+      "type": "passive",
+      "position": {
+        "x": 16.9,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d6",
+      "name": "Row 6, column d",
+      "type": "passive",
+      "position": {
+        "x": 16.9,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e6",
+      "name": "Row 6, column e",
+      "type": "passive",
+      "position": {
+        "x": 16.9,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f6",
+      "name": "Row 6, column f",
+      "type": "passive",
+      "position": {
+        "x": 16.9,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g6",
+      "name": "Row 6, column g",
+      "type": "passive",
+      "position": {
+        "x": 16.9,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h6",
+      "name": "Row 6, column h",
+      "type": "passive",
+      "position": {
+        "x": 16.9,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i6",
+      "name": "Row 6, column i",
+      "type": "passive",
+      "position": {
+        "x": 16.9,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j6",
+      "name": "Row 6, column j",
+      "type": "passive",
+      "position": {
+        "x": 16.9,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a7",
+      "name": "Row 7, column a",
+      "type": "passive",
+      "position": {
+        "x": 19.44,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b7",
+      "name": "Row 7, column b",
+      "type": "passive",
+      "position": {
+        "x": 19.44,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c7",
+      "name": "Row 7, column c",
+      "type": "passive",
+      "position": {
+        "x": 19.44,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d7",
+      "name": "Row 7, column d",
+      "type": "passive",
+      "position": {
+        "x": 19.44,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e7",
+      "name": "Row 7, column e",
+      "type": "passive",
+      "position": {
+        "x": 19.44,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f7",
+      "name": "Row 7, column f",
+      "type": "passive",
+      "position": {
+        "x": 19.44,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g7",
+      "name": "Row 7, column g",
+      "type": "passive",
+      "position": {
+        "x": 19.44,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h7",
+      "name": "Row 7, column h",
+      "type": "passive",
+      "position": {
+        "x": 19.44,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i7",
+      "name": "Row 7, column i",
+      "type": "passive",
+      "position": {
+        "x": 19.44,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j7",
+      "name": "Row 7, column j",
+      "type": "passive",
+      "position": {
+        "x": 19.44,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a8",
+      "name": "Row 8, column a",
+      "type": "passive",
+      "position": {
+        "x": 21.98,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b8",
+      "name": "Row 8, column b",
+      "type": "passive",
+      "position": {
+        "x": 21.98,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c8",
+      "name": "Row 8, column c",
+      "type": "passive",
+      "position": {
+        "x": 21.98,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d8",
+      "name": "Row 8, column d",
+      "type": "passive",
+      "position": {
+        "x": 21.98,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e8",
+      "name": "Row 8, column e",
+      "type": "passive",
+      "position": {
+        "x": 21.98,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f8",
+      "name": "Row 8, column f",
+      "type": "passive",
+      "position": {
+        "x": 21.98,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g8",
+      "name": "Row 8, column g",
+      "type": "passive",
+      "position": {
+        "x": 21.98,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h8",
+      "name": "Row 8, column h",
+      "type": "passive",
+      "position": {
+        "x": 21.98,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i8",
+      "name": "Row 8, column i",
+      "type": "passive",
+      "position": {
+        "x": 21.98,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j8",
+      "name": "Row 8, column j",
+      "type": "passive",
+      "position": {
+        "x": 21.98,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a9",
+      "name": "Row 9, column a",
+      "type": "passive",
+      "position": {
+        "x": 24.52,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b9",
+      "name": "Row 9, column b",
+      "type": "passive",
+      "position": {
+        "x": 24.52,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c9",
+      "name": "Row 9, column c",
+      "type": "passive",
+      "position": {
+        "x": 24.52,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d9",
+      "name": "Row 9, column d",
+      "type": "passive",
+      "position": {
+        "x": 24.52,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e9",
+      "name": "Row 9, column e",
+      "type": "passive",
+      "position": {
+        "x": 24.52,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f9",
+      "name": "Row 9, column f",
+      "type": "passive",
+      "position": {
+        "x": 24.52,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g9",
+      "name": "Row 9, column g",
+      "type": "passive",
+      "position": {
+        "x": 24.52,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h9",
+      "name": "Row 9, column h",
+      "type": "passive",
+      "position": {
+        "x": 24.52,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i9",
+      "name": "Row 9, column i",
+      "type": "passive",
+      "position": {
+        "x": 24.52,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j9",
+      "name": "Row 9, column j",
+      "type": "passive",
+      "position": {
+        "x": 24.52,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a10",
+      "name": "Row 10, column a",
+      "type": "passive",
+      "position": {
+        "x": 27.06,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b10",
+      "name": "Row 10, column b",
+      "type": "passive",
+      "position": {
+        "x": 27.06,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c10",
+      "name": "Row 10, column c",
+      "type": "passive",
+      "position": {
+        "x": 27.06,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d10",
+      "name": "Row 10, column d",
+      "type": "passive",
+      "position": {
+        "x": 27.06,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e10",
+      "name": "Row 10, column e",
+      "type": "passive",
+      "position": {
+        "x": 27.06,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f10",
+      "name": "Row 10, column f",
+      "type": "passive",
+      "position": {
+        "x": 27.06,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g10",
+      "name": "Row 10, column g",
+      "type": "passive",
+      "position": {
+        "x": 27.06,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h10",
+      "name": "Row 10, column h",
+      "type": "passive",
+      "position": {
+        "x": 27.06,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i10",
+      "name": "Row 10, column i",
+      "type": "passive",
+      "position": {
+        "x": 27.06,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j10",
+      "name": "Row 10, column j",
+      "type": "passive",
+      "position": {
+        "x": 27.06,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a11",
+      "name": "Row 11, column a",
+      "type": "passive",
+      "position": {
+        "x": 29.6,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b11",
+      "name": "Row 11, column b",
+      "type": "passive",
+      "position": {
+        "x": 29.6,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c11",
+      "name": "Row 11, column c",
+      "type": "passive",
+      "position": {
+        "x": 29.6,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d11",
+      "name": "Row 11, column d",
+      "type": "passive",
+      "position": {
+        "x": 29.6,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e11",
+      "name": "Row 11, column e",
+      "type": "passive",
+      "position": {
+        "x": 29.6,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f11",
+      "name": "Row 11, column f",
+      "type": "passive",
+      "position": {
+        "x": 29.6,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g11",
+      "name": "Row 11, column g",
+      "type": "passive",
+      "position": {
+        "x": 29.6,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h11",
+      "name": "Row 11, column h",
+      "type": "passive",
+      "position": {
+        "x": 29.6,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i11",
+      "name": "Row 11, column i",
+      "type": "passive",
+      "position": {
+        "x": 29.6,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j11",
+      "name": "Row 11, column j",
+      "type": "passive",
+      "position": {
+        "x": 29.6,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a12",
+      "name": "Row 12, column a",
+      "type": "passive",
+      "position": {
+        "x": 32.14,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b12",
+      "name": "Row 12, column b",
+      "type": "passive",
+      "position": {
+        "x": 32.14,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c12",
+      "name": "Row 12, column c",
+      "type": "passive",
+      "position": {
+        "x": 32.14,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d12",
+      "name": "Row 12, column d",
+      "type": "passive",
+      "position": {
+        "x": 32.14,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e12",
+      "name": "Row 12, column e",
+      "type": "passive",
+      "position": {
+        "x": 32.14,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f12",
+      "name": "Row 12, column f",
+      "type": "passive",
+      "position": {
+        "x": 32.14,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g12",
+      "name": "Row 12, column g",
+      "type": "passive",
+      "position": {
+        "x": 32.14,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h12",
+      "name": "Row 12, column h",
+      "type": "passive",
+      "position": {
+        "x": 32.14,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i12",
+      "name": "Row 12, column i",
+      "type": "passive",
+      "position": {
+        "x": 32.14,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j12",
+      "name": "Row 12, column j",
+      "type": "passive",
+      "position": {
+        "x": 32.14,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a13",
+      "name": "Row 13, column a",
+      "type": "passive",
+      "position": {
+        "x": 34.68,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b13",
+      "name": "Row 13, column b",
+      "type": "passive",
+      "position": {
+        "x": 34.68,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c13",
+      "name": "Row 13, column c",
+      "type": "passive",
+      "position": {
+        "x": 34.68,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d13",
+      "name": "Row 13, column d",
+      "type": "passive",
+      "position": {
+        "x": 34.68,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e13",
+      "name": "Row 13, column e",
+      "type": "passive",
+      "position": {
+        "x": 34.68,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f13",
+      "name": "Row 13, column f",
+      "type": "passive",
+      "position": {
+        "x": 34.68,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g13",
+      "name": "Row 13, column g",
+      "type": "passive",
+      "position": {
+        "x": 34.68,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h13",
+      "name": "Row 13, column h",
+      "type": "passive",
+      "position": {
+        "x": 34.68,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i13",
+      "name": "Row 13, column i",
+      "type": "passive",
+      "position": {
+        "x": 34.68,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j13",
+      "name": "Row 13, column j",
+      "type": "passive",
+      "position": {
+        "x": 34.68,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a14",
+      "name": "Row 14, column a",
+      "type": "passive",
+      "position": {
+        "x": 37.22,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b14",
+      "name": "Row 14, column b",
+      "type": "passive",
+      "position": {
+        "x": 37.22,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c14",
+      "name": "Row 14, column c",
+      "type": "passive",
+      "position": {
+        "x": 37.22,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d14",
+      "name": "Row 14, column d",
+      "type": "passive",
+      "position": {
+        "x": 37.22,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e14",
+      "name": "Row 14, column e",
+      "type": "passive",
+      "position": {
+        "x": 37.22,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f14",
+      "name": "Row 14, column f",
+      "type": "passive",
+      "position": {
+        "x": 37.22,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g14",
+      "name": "Row 14, column g",
+      "type": "passive",
+      "position": {
+        "x": 37.22,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h14",
+      "name": "Row 14, column h",
+      "type": "passive",
+      "position": {
+        "x": 37.22,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i14",
+      "name": "Row 14, column i",
+      "type": "passive",
+      "position": {
+        "x": 37.22,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j14",
+      "name": "Row 14, column j",
+      "type": "passive",
+      "position": {
+        "x": 37.22,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a15",
+      "name": "Row 15, column a",
+      "type": "passive",
+      "position": {
+        "x": 39.76,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b15",
+      "name": "Row 15, column b",
+      "type": "passive",
+      "position": {
+        "x": 39.76,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c15",
+      "name": "Row 15, column c",
+      "type": "passive",
+      "position": {
+        "x": 39.76,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d15",
+      "name": "Row 15, column d",
+      "type": "passive",
+      "position": {
+        "x": 39.76,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e15",
+      "name": "Row 15, column e",
+      "type": "passive",
+      "position": {
+        "x": 39.76,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f15",
+      "name": "Row 15, column f",
+      "type": "passive",
+      "position": {
+        "x": 39.76,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g15",
+      "name": "Row 15, column g",
+      "type": "passive",
+      "position": {
+        "x": 39.76,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h15",
+      "name": "Row 15, column h",
+      "type": "passive",
+      "position": {
+        "x": 39.76,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i15",
+      "name": "Row 15, column i",
+      "type": "passive",
+      "position": {
+        "x": 39.76,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j15",
+      "name": "Row 15, column j",
+      "type": "passive",
+      "position": {
+        "x": 39.76,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a16",
+      "name": "Row 16, column a",
+      "type": "passive",
+      "position": {
+        "x": 42.3,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b16",
+      "name": "Row 16, column b",
+      "type": "passive",
+      "position": {
+        "x": 42.3,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c16",
+      "name": "Row 16, column c",
+      "type": "passive",
+      "position": {
+        "x": 42.3,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d16",
+      "name": "Row 16, column d",
+      "type": "passive",
+      "position": {
+        "x": 42.3,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e16",
+      "name": "Row 16, column e",
+      "type": "passive",
+      "position": {
+        "x": 42.3,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f16",
+      "name": "Row 16, column f",
+      "type": "passive",
+      "position": {
+        "x": 42.3,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g16",
+      "name": "Row 16, column g",
+      "type": "passive",
+      "position": {
+        "x": 42.3,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h16",
+      "name": "Row 16, column h",
+      "type": "passive",
+      "position": {
+        "x": 42.3,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i16",
+      "name": "Row 16, column i",
+      "type": "passive",
+      "position": {
+        "x": 42.3,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j16",
+      "name": "Row 16, column j",
+      "type": "passive",
+      "position": {
+        "x": 42.3,
+        "y": 33.84
+      }
+    },
+    {
+      "id": "a17",
+      "name": "Row 17, column a",
+      "type": "passive",
+      "position": {
+        "x": 44.84,
+        "y": 5.9
+      }
+    },
+    {
+      "id": "b17",
+      "name": "Row 17, column b",
+      "type": "passive",
+      "position": {
+        "x": 44.84,
+        "y": 8.44
+      }
+    },
+    {
+      "id": "c17",
+      "name": "Row 17, column c",
+      "type": "passive",
+      "position": {
+        "x": 44.84,
+        "y": 10.98
+      }
+    },
+    {
+      "id": "d17",
+      "name": "Row 17, column d",
+      "type": "passive",
+      "position": {
+        "x": 44.84,
+        "y": 13.52
+      }
+    },
+    {
+      "id": "e17",
+      "name": "Row 17, column e",
+      "type": "passive",
+      "position": {
+        "x": 44.84,
+        "y": 16.06
+      }
+    },
+    {
+      "id": "f17",
+      "name": "Row 17, column f",
+      "type": "passive",
+      "position": {
+        "x": 44.84,
+        "y": 23.68
+      }
+    },
+    {
+      "id": "g17",
+      "name": "Row 17, column g",
+      "type": "passive",
+      "position": {
+        "x": 44.84,
+        "y": 26.22
+      }
+    },
+    {
+      "id": "h17",
+      "name": "Row 17, column h",
+      "type": "passive",
+      "position": {
+        "x": 44.84,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "i17",
+      "name": "Row 17, column i",
+      "type": "passive",
+      "position": {
+        "x": 44.84,
+        "y": 31.3
+      }
+    },
+    {
+      "id": "j17",
+      "name": "Row 17, column j",
+      "type": "passive",
+      "position": {
+        "x": 44.84,
+        "y": 33.84
+      }
+    }
+  ],
+  "internalConnections": [
+    ["a1", "b1", "c1", "d1", "e1"],
+    ["f1", "g1", "h1", "i1", "j1"],
+    ["a2", "b2", "c2", "d2", "e2"],
+    ["f2", "g2", "h2", "i2", "j2"],
+    ["a3", "b3", "c3", "d3", "e3"],
+    ["f3", "g3", "h3", "i3", "j3"],
+    ["a4", "b4", "c4", "d4", "e4"],
+    ["f4", "g4", "h4", "i4", "j4"],
+    ["a5", "b5", "c5", "d5", "e5"],
+    ["f5", "g5", "h5", "i5", "j5"],
+    ["a6", "b6", "c6", "d6", "e6"],
+    ["f6", "g6", "h6", "i6", "j6"],
+    ["a7", "b7", "c7", "d7", "e7"],
+    ["f7", "g7", "h7", "i7", "j7"],
+    ["a8", "b8", "c8", "d8", "e8"],
+    ["f8", "g8", "h8", "i8", "j8"],
+    ["a9", "b9", "c9", "d9", "e9"],
+    ["f9", "g9", "h9", "i9", "j9"],
+    ["a10", "b10", "c10", "d10", "e10"],
+    ["f10", "g10", "h10", "i10", "j10"],
+    ["a11", "b11", "c11", "d11", "e11"],
+    ["f11", "g11", "h11", "i11", "j11"],
+    ["a12", "b12", "c12", "d12", "e12"],
+    ["f12", "g12", "h12", "i12", "j12"],
+    ["a13", "b13", "c13", "d13", "e13"],
+    ["f13", "g13", "h13", "i13", "j13"],
+    ["a14", "b14", "c14", "d14", "e14"],
+    ["f14", "g14", "h14", "i14", "j14"],
+    ["a15", "b15", "c15", "d15", "e15"],
+    ["f15", "g15", "h15", "i15", "j15"],
+    ["a16", "b16", "c16", "d16", "e16"],
+    ["f16", "g16", "h16", "i16", "j16"],
+    ["a17", "b17", "c17", "d17", "e17"],
+    ["f17", "g17", "h17", "i17", "j17"]
+  ],
+  "visual": {
+    "widthMm": 49.04,
+    "heightMm": 39.74,
+    "svg": "<svg viewBox='0 0 490.4 397.4' xmlns='http://www.w3.org/2000/svg'><rect id='body' x='0' y='0' width='490.4' height='397.4' rx='12' fill='#f3f0e6' stroke='#b9b4a3' stroke-width='2'/><rect id='channel' x='0' y='179.3' width='490.4' height='38.8' fill='#dcd7c6'/><path id='holes' d='M37.0 54.0h10v10h-10zM37.0 79.4h10v10h-10zM37.0 104.8h10v10h-10zM37.0 130.2h10v10h-10zM37.0 155.6h10v10h-10zM37.0 231.8h10v10h-10zM37.0 257.2h10v10h-10zM37.0 282.6h10v10h-10zM37.0 308.0h10v10h-10zM37.0 333.4h10v10h-10zM62.4 54.0h10v10h-10zM62.4 79.4h10v10h-10zM62.4 104.8h10v10h-10zM62.4 130.2h10v10h-10zM62.4 155.6h10v10h-10zM62.4 231.8h10v10h-10zM62.4 257.2h10v10h-10zM62.4 282.6h10v10h-10zM62.4 308.0h10v10h-10zM62.4 333.4h10v10h-10zM87.8 54.0h10v10h-10zM87.8 79.4h10v10h-10zM87.8 104.8h10v10h-10zM87.8 130.2h10v10h-10zM87.8 155.6h10v10h-10zM87.8 231.8h10v10h-10zM87.8 257.2h10v10h-10zM87.8 282.6h10v10h-10zM87.8 308.0h10v10h-10zM87.8 333.4h10v10h-10zM113.2 54.0h10v10h-10zM113.2 79.4h10v10h-10zM113.2 104.8h10v10h-10zM113.2 130.2h10v10h-10zM113.2 155.6h10v10h-10zM113.2 231.8h10v10h-10zM113.2 257.2h10v10h-10zM113.2 282.6h10v10h-10zM113.2 308.0h10v10h-10zM113.2 333.4h10v10h-10zM138.6 54.0h10v10h-10zM138.6 79.4h10v10h-10zM138.6 104.8h10v10h-10zM138.6 130.2h10v10h-10zM138.6 155.6h10v10h-10zM138.6 231.8h10v10h-10zM138.6 257.2h10v10h-10zM138.6 282.6h10v10h-10zM138.6 308.0h10v10h-10zM138.6 333.4h10v10h-10zM164.0 54.0h10v10h-10zM164.0 79.4h10v10h-10zM164.0 104.8h10v10h-10zM164.0 130.2h10v10h-10zM164.0 155.6h10v10h-10zM164.0 231.8h10v10h-10zM164.0 257.2h10v10h-10zM164.0 282.6h10v10h-10zM164.0 308.0h10v10h-10zM164.0 333.4h10v10h-10zM189.4 54.0h10v10h-10zM189.4 79.4h10v10h-10zM189.4 104.8h10v10h-10zM189.4 130.2h10v10h-10zM189.4 155.6h10v10h-10zM189.4 231.8h10v10h-10zM189.4 257.2h10v10h-10zM189.4 282.6h10v10h-10zM189.4 308.0h10v10h-10zM189.4 333.4h10v10h-10zM214.8 54.0h10v10h-10zM214.8 79.4h10v10h-10zM214.8 104.8h10v10h-10zM214.8 130.2h10v10h-10zM214.8 155.6h10v10h-10zM214.8 231.8h10v10h-10zM214.8 257.2h10v10h-10zM214.8 282.6h10v10h-10zM214.8 308.0h10v10h-10zM214.8 333.4h10v10h-10zM240.2 54.0h10v10h-10zM240.2 79.4h10v10h-10zM240.2 104.8h10v10h-10zM240.2 130.2h10v10h-10zM240.2 155.6h10v10h-10zM240.2 231.8h10v10h-10zM240.2 257.2h10v10h-10zM240.2 282.6h10v10h-10zM240.2 308.0h10v10h-10zM240.2 333.4h10v10h-10zM265.6 54.0h10v10h-10zM265.6 79.4h10v10h-10zM265.6 104.8h10v10h-10zM265.6 130.2h10v10h-10zM265.6 155.6h10v10h-10zM265.6 231.8h10v10h-10zM265.6 257.2h10v10h-10zM265.6 282.6h10v10h-10zM265.6 308.0h10v10h-10zM265.6 333.4h10v10h-10zM291.0 54.0h10v10h-10zM291.0 79.4h10v10h-10zM291.0 104.8h10v10h-10zM291.0 130.2h10v10h-10zM291.0 155.6h10v10h-10zM291.0 231.8h10v10h-10zM291.0 257.2h10v10h-10zM291.0 282.6h10v10h-10zM291.0 308.0h10v10h-10zM291.0 333.4h10v10h-10zM316.4 54.0h10v10h-10zM316.4 79.4h10v10h-10zM316.4 104.8h10v10h-10zM316.4 130.2h10v10h-10zM316.4 155.6h10v10h-10zM316.4 231.8h10v10h-10zM316.4 257.2h10v10h-10zM316.4 282.6h10v10h-10zM316.4 308.0h10v10h-10zM316.4 333.4h10v10h-10zM341.8 54.0h10v10h-10zM341.8 79.4h10v10h-10zM341.8 104.8h10v10h-10zM341.8 130.2h10v10h-10zM341.8 155.6h10v10h-10zM341.8 231.8h10v10h-10zM341.8 257.2h10v10h-10zM341.8 282.6h10v10h-10zM341.8 308.0h10v10h-10zM341.8 333.4h10v10h-10zM367.2 54.0h10v10h-10zM367.2 79.4h10v10h-10zM367.2 104.8h10v10h-10zM367.2 130.2h10v10h-10zM367.2 155.6h10v10h-10zM367.2 231.8h10v10h-10zM367.2 257.2h10v10h-10zM367.2 282.6h10v10h-10zM367.2 308.0h10v10h-10zM367.2 333.4h10v10h-10zM392.6 54.0h10v10h-10zM392.6 79.4h10v10h-10zM392.6 104.8h10v10h-10zM392.6 130.2h10v10h-10zM392.6 155.6h10v10h-10zM392.6 231.8h10v10h-10zM392.6 257.2h10v10h-10zM392.6 282.6h10v10h-10zM392.6 308.0h10v10h-10zM392.6 333.4h10v10h-10zM418.0 54.0h10v10h-10zM418.0 79.4h10v10h-10zM418.0 104.8h10v10h-10zM418.0 130.2h10v10h-10zM418.0 155.6h10v10h-10zM418.0 231.8h10v10h-10zM418.0 257.2h10v10h-10zM418.0 282.6h10v10h-10zM418.0 308.0h10v10h-10zM418.0 333.4h10v10h-10zM443.4 54.0h10v10h-10zM443.4 79.4h10v10h-10zM443.4 104.8h10v10h-10zM443.4 130.2h10v10h-10zM443.4 155.6h10v10h-10zM443.4 231.8h10v10h-10zM443.4 257.2h10v10h-10zM443.4 282.6h10v10h-10zM443.4 308.0h10v10h-10zM443.4 333.4h10v10h-10z' fill='#3a3a36'/><text x='42.0' y='202.8' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#8a8676'>1</text><text x='143.6' y='202.8' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#8a8676'>5</text><text x='270.6' y='202.8' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#8a8676'>10</text><text x='397.6' y='202.8' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#8a8676'>15</text><text x='17.0' y='63.5' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#8a8676'>a</text><text x='17.0' y='88.9' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#8a8676'>b</text><text x='17.0' y='114.3' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#8a8676'>c</text><text x='17.0' y='139.7' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#8a8676'>d</text><text x='17.0' y='165.1' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#8a8676'>e</text><text x='17.0' y='241.3' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#8a8676'>f</text><text x='17.0' y='266.7' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#8a8676'>g</text><text x='17.0' y='292.1' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#8a8676'>h</text><text x='17.0' y='317.5' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#8a8676'>i</text><text x='17.0' y='342.9' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#8a8676'>j</text></svg>",
+    "placement": {
+      "breadboard": false,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "model3d": {
+      "drawingZ": 8.5,
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [24.52, 19.87, 4.25],
+          "size": [49.04, 39.74, 8.5],
+          "color": "#f3f0e6",
+          "material": "plastic"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "breadboard"
+  }
+}

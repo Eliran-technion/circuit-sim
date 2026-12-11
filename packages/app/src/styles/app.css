@@ -22,13 +22,15 @@ body {
 
 h1,
 h2,
+h3,
 p,
 ul {
   margin: 0;
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
   color: inherit;
 }
@@ -114,12 +116,29 @@ input {
 }
 
 .top-bar__project {
+  flex: 0 1 12rem;
+  min-width: 4rem;
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-muted);
+  text-overflow: ellipsis;
+}
+
+.top-bar__project:hover,
+.top-bar__project:focus {
+  border-color: var(--line);
+  background: var(--panel-raised);
+  color: var(--ink);
+}
+
+.top-bar__group {
+  display: flex;
+  gap: var(--space-1);
   padding-left: var(--space-2);
   border-left: 1px solid var(--line);
-  color: var(--ink-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .top-bar__transport {
@@ -130,6 +149,39 @@ input {
 .top-bar__settings {
   display: flex;
   justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.segmented {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel-raised);
+  overflow: hidden;
+}
+
+.segmented__option {
+  min-width: 2.5rem;
+  min-height: calc(2rem - 2px);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segmented__option:hover {
+  color: var(--ink);
+}
+
+.segmented__option[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.segmented__option:focus-visible {
+  outline-offset: -2px;
 }
 
 /* ---------- Buttons ---------- */
@@ -234,14 +286,208 @@ input {
   opacity: 1;
 }
 
-.category-list {
+.panel__note--problem {
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel-raised);
+  color: var(--ink);
+}
+
+/* ---------- Part library ---------- */
+
+.library__category {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.library__category-name {
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.library__items {
+  display: grid;
+  gap: 2px;
   padding: 0;
   list-style: none;
 }
 
-.category-list__item {
-  padding: var(--space-1) var(--space-2);
+.library-item {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 2.5rem;
+  padding: var(--space-1);
+  border: 1px solid transparent;
   border-radius: var(--radius-control);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.library-item:hover {
+  border-color: var(--line);
+  background: var(--panel-raised);
+}
+
+.library-item[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--panel-raised);
+}
+
+.library-item__thumbnail {
+  width: 2.5rem;
+  height: 2rem;
+  /* Part drawings are made for the light mat; give them that ground in both themes. */
+  padding: 2px;
+  border-radius: 3px;
+  background: #cfdbe1;
+}
+
+.library-item__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-item__badge {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+
+/* ---------- Inspector ---------- */
+
+.inspector__title {
+  display: grid;
+  font-size: var(--text-title);
+  font-weight: 600;
+}
+
+.inspector__subtitle {
+  color: var(--ink-muted);
+  font-size: var(--text-body);
+  font-weight: 400;
+}
+
+.inspector__section {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.inspector__heading {
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.field {
+  display: grid;
+  gap: 2px;
+}
+
+.field--inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.field__label {
+  font-weight: 500;
+}
+
+.field__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.field__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel-raised);
+  font-variant-numeric: tabular-nums;
+}
+
+.field__input[aria-invalid='true'] {
+  border-color: #c62828;
+}
+
+.field__unit {
+  min-width: 1.5rem;
+  color: var(--ink-muted);
+}
+
+.field__hint {
+  min-height: 1.1rem;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+
+.pin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.pin-table th,
+.pin-table td {
+  padding: var(--space-1) var(--space-1);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.pin-table thead th {
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.pin-table tbody th {
+  font-weight: 600;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.swatch {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  outline: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.swatch[aria-checked='true'] {
+  outline: 2px solid var(--ink);
+}
+
+.swatch:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 /* ---------- Canvas ---------- */
@@ -253,13 +499,124 @@ input {
   min-height: 0;
   overflow: hidden;
   background-color: var(--mat);
-  /* The 2.54 mm pin grid, drawn at true scale (see Canvas.tsx). */
-  background-image: radial-gradient(circle, var(--mat-dot) 1px, transparent 1.5px);
-  background-size: var(--grid-pitch) var(--grid-pitch);
   color: var(--mat-ink);
 }
 
+.canvas__surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* The canvas handles every gesture itself: no scrolling or zooming of the page. */
+  touch-action: none;
+  user-select: none;
+}
+
+.canvas__gl {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.canvas__grid-dot {
+  fill: var(--mat-dot);
+}
+
+.canvas__selection {
+  fill: none;
+  stroke: var(--focus);
+  pointer-events: none;
+}
+
+.canvas__marquee {
+  fill: color-mix(in srgb, var(--focus) 12%, transparent);
+  stroke: var(--focus);
+  pointer-events: none;
+}
+
+.canvas__net-pin {
+  fill: color-mix(in srgb, var(--accent) 25%, transparent);
+  stroke: var(--accent);
+  pointer-events: none;
+}
+
+.canvas__missing {
+  fill: var(--panel);
+  stroke: var(--ink-muted);
+}
+
+.canvas__missing-label {
+  fill: var(--ink-muted);
+  font-weight: 600;
+}
+
+.wire {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wire--pending {
+  stroke: var(--accent);
+}
+
+.wire__halo {
+  fill: none;
+  stroke: var(--focus);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+
+.wire__bend {
+  fill: var(--panel-raised);
+  stroke: var(--focus);
+}
+
+.canvas__loading,
+.canvas__help {
+  position: relative;
+  color: var(--mat-ink-muted);
+}
+
+.canvas__help {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--mat) 80%, transparent);
+  font-size: var(--text-small);
+  pointer-events: none;
+}
+
+.pin-tooltip {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  max-width: 16rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel-raised);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+  font-size: var(--text-small);
+  pointer-events: none;
+  transform: translate(12px, 14px);
+}
+
+.pin-tooltip__name {
+  font-weight: 600;
+}
+
+.pin-tooltip__detail {
+  color: var(--ink-muted);
+}
+
 .canvas__empty {
+  position: relative;
+  pointer-events: none;
   max-width: 26rem;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-control);
@@ -414,4 +771,83 @@ input {
   .top-bar__transport {
     justify-content: center;
   }
+}
+
+/* ---------- Notice ---------- */
+
+.notice {
+  position: fixed;
+  left: 50%;
+  bottom: 3rem;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: max-content;
+  max-width: min(40rem, calc(100vw - 2rem));
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-left: 4px solid #c62828;
+  border-radius: var(--radius-control);
+  background: var(--panel-raised);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 22%);
+  transform: translateX(-50%);
+}
+
+.notice__text {
+  padding-top: 0.3rem;
+  overflow-wrap: anywhere;
+}
+
+.notice__dismiss {
+  flex: none;
+  border-color: transparent;
+}
+
+/* ---------- Dialog ---------- */
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(10 14 18 / 45%);
+}
+
+.dialog {
+  display: grid;
+  gap: var(--space-3);
+  width: min(30rem, 100%);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-raised);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 30%);
+}
+
+.dialog__title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.dialog__body {
+  color: var(--ink-muted);
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.dialog__actions .button {
+  padding: 0 var(--space-3);
+}
+
+/* The part in hand is only a picture of where it would land: clicks go through it. */
+[data-part='ghost'] {
+  pointer-events: none;
 }

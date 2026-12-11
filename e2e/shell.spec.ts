@@ -49,15 +49,22 @@ test.describe('application shell', () => {
     expect(loaded).toBe(true);
   });
 
-  test('lists the 15 part categories and filters them', async ({ page }) => {
+  test('lists the built-in parts by category and filters them', async ({ page }) => {
     await page.goto('./');
 
-    const categories = page.getByRole('list', { name: 'Categories' }).getByRole('listitem');
-    await expect(categories).toHaveCount(15);
+    const library = page.getByRole('complementary', { name: 'Part library' });
+    await expect(library.getByRole('button')).toHaveCount(19);
+    await expect(
+      library.getByRole('list', { name: 'Breadboards' }).locator('.library-item__name'),
+    ).toHaveText(['Breadboard, full size', 'Breadboard, half size', 'Breadboard, mini']);
 
-    // A substring match that ignores case: "ics" is also inside "Optoelectronics".
-    await page.getByRole('searchbox', { name: 'Search the part library' }).fill('ICS');
-    await expect(categories).toHaveText(['Optoelectronics', 'Logic ICs', 'Analog ICs']);
+    // A substring match that ignores case, on names and tags.
+    await page.getByRole('searchbox', { name: 'Search the part library' }).fill('DIODE');
+    await expect(library.locator('.library-item__name')).toHaveText([
+      '1N4007 rectifier diode',
+      '1N4148 signal diode',
+      'BZX55C5V1 zener diode, 5.1 V',
+    ]);
   });
 
   test('switches bottom tabs with mouse and keyboard', async ({ page }) => {

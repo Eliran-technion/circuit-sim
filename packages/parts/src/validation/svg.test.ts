@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseSelector, parseSvg, selectElements, selectorProblem } from './svg.ts';
+import {
+  parseSelector,
+  parseSvg,
+  selectElements,
+  selectorProblem,
+  serializeSvgContent,
+} from './svg.ts';
 
 const wrap = (body: string, attributes = "viewBox='0 0 50 86'"): string =>
   `<svg ${attributes} xmlns='http://www.w3.org/2000/svg'>${body}</svg>`;
@@ -63,6 +69,37 @@ describe('parseSvg: what it reads', () => {
     expect(
       problems(wrap("<image href='data:image/png;base64,iVBORw0KGgo=' width='5' height='5'/>")),
     ).toEqual([]);
+  });
+});
+
+describe('serializeSvgContent', () => {
+  it('writes the drawing back out with every id and reference scoped to one instance', () => {
+    const document = parse(
+      wrap(
+        "<defs><linearGradient id='g'><stop offset='0' stop-color='#fff'/></linearGradient></defs>" +
+          "<rect id='body' width='10' height='10' fill='url(#g)'/>" +
+          "<use href='#body' x='20'/><circle r='2' style='fill:url(  \"#g\" )'/>",
+      ),
+    );
+
+    expect(serializeSvgContent(document, 'R1-')).toBe(
+      '<defs><linearGradient id="R1-g"><stop offset="0" stop-color="#fff"/></linearGradient></defs>' +
+        '<rect id="R1-body" width="10" height="10" fill="url(#R1-g)"/>' +
+        '<use href="#R1-body" x="20"/><circle r="2" style="fill:url(&quot;#R1-g&quot;)"/>',
+    );
+  });
+
+  it('keeps text, escaped, and leaves the namespace declarations to the page', () => {
+    const document = parse(wrap("<text x='1' y='2'>a &lt; b &amp; c</text>"));
+
+    expect(document.root.children[0]?.text).toBe('a < b & c');
+    expect(serializeSvgContent(document, 'x-')).toBe('<text x="1" y="2">a &lt; b &amp; c</text>');
+  });
+
+  it('gives two instances of one drawing different ids', () => {
+    const document = parse(wrap("<rect id='body' width='1' height='1'/>"));
+
+    expect(serializeSvgContent(document, 'LED1-')).not.toBe(serializeSvgContent(document, 'LED2-'));
   });
 });
 

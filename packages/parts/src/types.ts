@@ -164,6 +164,10 @@ export interface SolidBinding {
 /** The part as solids for the 3D bench view (schema 1.1). */
 export interface PartModel3d {
   solids: Solid[];
+  /** Height (z, mm) at which the 2D drawing is shown lying flat, e.g. on top of a breadboard. */
+  drawingZ?: number;
+  /** Height (z, mm) at which a wire attaches to a pin in 3D, by pin id. Default 0. */
+  pinHeights?: Record<string, number>;
   bindings?: SolidBinding[];
 }
 

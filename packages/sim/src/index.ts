@@ -1,0 +1,76 @@
+/**
+ * @circuit-sim/sim — the headless simulation session.
+ *
+ * Sits between the user interface and the engines (app -> sim -> mcu -> parts -> core):
+ * the project model and its editing, the netlist of a project, and from milestone M4 the
+ * run loop. Like the layers below it, it must run in Node and in a Worker.
+ */
+export const packageName = '@circuit-sim/sim';
+
+export {
+  PROJECT_FILE_VERSION,
+  createProject,
+  samePin,
+  type DamageState,
+  type FirmwareData,
+  type PartInstanceData,
+  type PartLookup,
+  type Point,
+  type Project,
+  type ProjectSettings,
+  type Rotation,
+  type WireData,
+} from './project/types.ts';
+
+export {
+  HoleIndex,
+  INSERTION_TOLERANCE_MM,
+  SNAP_RADIUS_MM,
+  boundsOverlap,
+  buildHoleIndex,
+  containsPoint,
+  distance,
+  findInsertions,
+  isBreadboard,
+  localToBench,
+  nextRotation,
+  partBounds,
+  pinPosition,
+  rotateVector,
+  snapPartPosition,
+  snapToGrid,
+  type Bounds,
+  type Hole,
+  type Insertion,
+} from './project/layout.ts';
+
+export { buildProjectNetlist, type ProjectNetlist } from './project/netlist.ts';
+
+export {
+  GROUND_WIRE_COLOR,
+  ProjectEditError,
+  SUPPLY_WIRE_COLOR,
+  WIRE_COLORS,
+  addPart,
+  addWire,
+  defaultWireColor,
+  duplicateParts,
+  moveParts,
+  nextId,
+  referencePrefix,
+  removeParts,
+  removeWires,
+  renameProject,
+  rotateParts,
+  setPartControl,
+  setPartProperty,
+  updateWire,
+} from './project/edits.ts';
+
+export {
+  embedPartDefinitions,
+  parseProject,
+  projectFileName,
+  serializeProject,
+  type ParseProjectResult,
+} from './project/file.ts';

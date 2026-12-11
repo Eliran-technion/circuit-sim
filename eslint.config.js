@@ -8,14 +8,16 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 /**
- * Dependency direction (spec section 5): app -> mcu -> parts -> core.
+ * Dependency direction (spec section 5, plus the sim layer of decision D43):
+ * app -> sim -> mcu -> parts -> core.
  * A package may import only from the layers below it. `forbidden` lists the
  * workspace packages each layer must never import.
  */
 const layers = [
-  { dir: 'packages/core', forbidden: ['parts', 'mcu', 'app'] },
-  { dir: 'packages/parts', forbidden: ['mcu', 'app'] },
-  { dir: 'packages/mcu', forbidden: ['app'] },
+  { dir: 'packages/core', forbidden: ['parts', 'mcu', 'sim', 'app'] },
+  { dir: 'packages/parts', forbidden: ['mcu', 'sim', 'app'] },
+  { dir: 'packages/mcu', forbidden: ['sim', 'app'] },
+  { dir: 'packages/sim', forbidden: ['app'] },
 ];
 
 const layerRules = layers.map(({ dir, forbidden }) => ({
@@ -27,7 +29,7 @@ const layerRules = layers.map(({ dir, forbidden }) => ({
       {
         patterns: forbidden.map((pkg) => ({
           group: [`@circuit-sim/${pkg}`, `@circuit-sim/${pkg}/*`],
-          message: `Dependency direction is app -> mcu -> parts -> core. ${dir} must not import @circuit-sim/${pkg}.`,
+          message: `Dependency direction is app -> sim -> mcu -> parts -> core. ${dir} must not import @circuit-sim/${pkg}.`,
         })),
       },
     ],

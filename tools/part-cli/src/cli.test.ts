@@ -114,9 +114,9 @@ describe('part-cli validate', () => {
     const lines = result.stdout.trim().split('\n');
 
     expect(result.exitCode).toBe(0);
-    expect(lines.filter((line) => line.startsWith('ok    '))).toHaveLength(15);
+    expect(lines.filter((line) => line.startsWith('ok    '))).toHaveLength(19);
     expect(lines.filter((line) => line.startsWith('FAIL'))).toEqual([]);
-    expect(lines.at(-1)).toBe('15 parts are valid.');
+    expect(lines.at(-1)).toBe('19 parts are valid.');
   });
 
   it('reports a bad file with precise errors and exit code 1', async () => {

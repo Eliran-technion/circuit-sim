@@ -734,6 +734,14 @@ function checkVisual(checker: Checker): {
       }
       solidIds.set(solid.id, index);
     });
+    for (const pinId of Object.keys(model3d.pinHeights ?? {})) {
+      if (!checker.pinIds.has(pinId)) {
+        checker.error(
+          `visual.model3d.pinHeights.${pinId}`,
+          `there is no pin with the id "${pinId}"${didYouMean(pinId, checker.pinIds)}`,
+        );
+      }
+    }
     (model3d.bindings ?? []).forEach((binding, index) => {
       const path = `visual.model3d.bindings[${index}]`;
       if (!solidIds.has(binding.solid)) {

@@ -6,12 +6,13 @@ removes or upgrades a dependency.
 
 ## Shipped to the user (bundled into the built site)
 
-| Package                              | Version | License | Purpose                                 |
-| ------------------------------------ | ------- | ------- | --------------------------------------- |
-| `react`                              | 19.3.1  | MIT     | UI library                              |
-| `react-dom`                          | 19.3.1  | MIT     | UI library, DOM renderer                |
-| `zustand`                            | 5.1.0   | MIT     | UI state store                          |
-| `@fontsource-variable/ibm-plex-sans` | 5.3.0   | OFL-1.1 | Self-hosted UI typeface (IBM Plex Sans) |
+| Package                              | Version | License | Purpose                                  |
+| ------------------------------------ | ------- | ------- | ---------------------------------------- |
+| `react`                              | 19.3.1  | MIT     | UI library                               |
+| `react-dom`                          | 19.3.1  | MIT     | UI library, DOM renderer                 |
+| `zustand`                            | 5.1.0   | MIT     | UI state store                           |
+| `@fontsource-variable/ibm-plex-sans` | 5.3.0   | OFL-1.1 | Self-hosted UI typeface (IBM Plex Sans)  |
+| `three`                              | 0.187.0 | MIT     | 3D bench view (loaded when first opened) |
 
 ## Development only (never shipped)
 
@@ -38,6 +39,7 @@ removes or upgrades a dependency.
 | `@types/node`                 | 26.6.11 | MIT        | Node typings (tests and tools)              |
 | `@types/react`                | 19.3.3  | MIT        | React typings                               |
 | `@types/react-dom`            | 19.3.0  | MIT        | React DOM typings                           |
+| `@types/three`                | 0.187.0 | MIT        | three.js typings                            |
 
 ## Transitive dependencies
 

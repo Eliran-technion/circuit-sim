@@ -530,6 +530,15 @@ describe('loadPart: the drawing', () => {
       ],
     ],
     [
+      'a 3D pin height for a pin that does not exist',
+      (p) =>
+        (p.visual.model3d = {
+          solids: [{ shape: 'sphere', center: [0, 0, 0], radius: 1, color: '#000000' }],
+          pinHeights: { Q: 4 },
+        }),
+      ['visual.model3d.pinHeights.Q: there is no pin with the id "Q"'],
+    ],
+    [
       'a 3D binding to a solid that does not exist',
       (p) =>
         (p.visual.model3d = {

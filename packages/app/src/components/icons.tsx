@@ -88,3 +88,56 @@ export function SearchIcon() {
     </Icon>
   );
 }
+
+export function NewIcon() {
+  return (
+    <Icon>
+      <path d="M11.5 3H5.5v14h9V6z" />
+      <path d="M11.5 3v3h3M10 9.5v4M8 11.5h4" />
+    </Icon>
+  );
+}
+
+export function OpenIcon() {
+  return (
+    <Icon>
+      <path d="M3 15.5v-10h4.5l1.5 2h6.5v2" />
+      <path d="M3 15.5l2-6h12.5l-2 6z" />
+    </Icon>
+  );
+}
+
+export function SaveIcon() {
+  return (
+    <Icon>
+      <path d="M10 3.5v8.5M6.5 8.5L10 12l3.5-3.5" />
+      <path d="M4 13.5v3h12v-3" />
+    </Icon>
+  );
+}
+
+export function UndoIcon() {
+  return (
+    <Icon>
+      <path d="M7.5 5L4 8.5 7.5 12" />
+      <path d="M4 8.5h7.5a4 4 0 0 1 0 8H9" />
+    </Icon>
+  );
+}
+
+export function RedoIcon() {
+  return (
+    <Icon>
+      <path d="M12.5 5L16 8.5 12.5 12" />
+      <path d="M16 8.5H8.5a4 4 0 0 0 0 8H11" />
+    </Icon>
+  );
+}
+
+export function CloseIcon() {
+  return (
+    <Icon>
+      <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" />
+    </Icon>
+  );
+}

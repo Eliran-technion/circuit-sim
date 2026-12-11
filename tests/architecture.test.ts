@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Guards the one-way dependency rule of spec section 5: app -> mcu -> parts -> core.
+ * Guards the one-way dependency rule of spec section 5, with the sim layer added by
+ * decision D43: app -> sim -> mcu -> parts -> core.
  * ESLint blocks forbidden imports in source; this test blocks them in package.json,
  * where a wrong entry would otherwise go unnoticed because npm hoists every workspace.
  */
@@ -46,9 +47,20 @@ const ALLOWED: Record<string, string[]> = {
   '@circuit-sim/core': [],
   '@circuit-sim/parts': ['@circuit-sim/core'],
   '@circuit-sim/mcu': ['@circuit-sim/core', '@circuit-sim/parts'],
-  '@circuit-sim/app': ['@circuit-sim/core', '@circuit-sim/mcu', '@circuit-sim/parts'],
+  '@circuit-sim/sim': ['@circuit-sim/core', '@circuit-sim/mcu', '@circuit-sim/parts'],
+  '@circuit-sim/app': [
+    '@circuit-sim/core',
+    '@circuit-sim/mcu',
+    '@circuit-sim/parts',
+    '@circuit-sim/sim',
+  ],
   // Tools must stay headless: they may use the simulation layers but never the UI.
-  '@circuit-sim/part-cli': ['@circuit-sim/core', '@circuit-sim/mcu', '@circuit-sim/parts'],
+  '@circuit-sim/part-cli': [
+    '@circuit-sim/core',
+    '@circuit-sim/mcu',
+    '@circuit-sim/parts',
+    '@circuit-sim/sim',
+  ],
   '@circuit-sim/build-service': [],
 };
 
@@ -67,7 +79,7 @@ describe('workspace layout', () => {
   });
 });
 
-describe('dependency direction: app -> mcu -> parts -> core', () => {
+describe('dependency direction: app -> sim -> mcu -> parts -> core', () => {
   it.each(allWorkspaces)('$name depends only on the layers below it', (pkg) => {
     const allowed = ALLOWED[pkg.name];
     expect(allowed, `no dependency policy for ${pkg.name}`).toBeDefined();

@@ -16,5 +16,8 @@ export default defineConfig({
   build: {
     target: 'es2023',
     sourcemap: true,
+    // three.js is about 600 kB minified. It sits in a chunk of its own that is fetched
+    // only when the 3D view is opened, so the size is expected, not a mistake to warn of.
+    chunkSizeWarningLimit: 800,
   },
 });

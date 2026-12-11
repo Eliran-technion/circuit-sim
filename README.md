@@ -8,10 +8,11 @@ The full product and technical specification is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Status
 
-Milestone **M2** — the analog simulation engine (`packages/core`) and the part format
-(`packages/parts`) exist: a part is one `.part.json` file, checked and self-tested by
-`npm run part`, and the built-in library holds its first 15 parts. The application is still the
-empty shell of M0 and cannot run a circuit yet. Progress notes for each milestone are in
+Milestone **M3** — the editor works, in a 2D and a 3D view of the same bench: put parts from the
+library on a breadboard, wire them, change their properties, undo, save to a file and open it
+again. The analog engine (`packages/core`) and the part format (`packages/parts`) are in place
+underneath, but **nothing is simulated in the application yet**: the Run button arrives with
+milestone M4. Progress notes for each milestone are in
 [docs/progress/](docs/progress/).
 
 ## Start

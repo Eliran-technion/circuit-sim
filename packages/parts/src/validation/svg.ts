@@ -12,6 +12,8 @@ export interface SvgElement {
   readonly tag: string;
   readonly attributes: Readonly<Record<string, string>>;
   readonly children: readonly SvgElement[];
+  /** Text directly inside the element, e.g. the label of a `<text>`. */
+  readonly text?: string;
 }
 
 export interface SvgDocument {
@@ -86,6 +88,7 @@ interface MutableElement {
   tag: string;
   attributes: Record<string, string>;
   children: MutableElement[];
+  text?: string;
 }
 
 /** What is wrong with one attribute, or undefined when it is acceptable. */
@@ -143,8 +146,12 @@ export function parseSvg(source: string): SvgResult {
   while (index < source.length) {
     const open = source.indexOf('<', index);
     const text = source.slice(index, open < 0 ? source.length : open);
-    if (stack.length === 0 && text.trim() !== '') {
+    const owner = stack[stack.length - 1];
+    if (owner === undefined && text.trim() !== '') {
       return fatal('text outside the <svg> element');
+    }
+    if (owner !== undefined && text.trim() !== '') {
+      owner.text = (owner.text ?? '') + decodeEntities(text);
     }
     if (open < 0) break;
     index = open;
@@ -321,4 +328,47 @@ export function selectorProblem(document: SvgDocument, selector: string): string
     }`;
   }
   return undefined;
+}
+
+function escapeAttribute(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+/**
+ * Writes the contents of a checked drawing back out as markup, for placing inside an
+ * `<svg>` element of the page. Every id, and every reference to one, gets `idPrefix` in
+ * front of it, so two instances of the same part never share an id (SPEC 8.5: "element
+ * ids are scoped per instance at render time").
+ *
+ * The markup is rebuilt from the parsed tree, never copied from the part file, so only
+ * what passed the allow-list can reach the page.
+ */
+export function serializeSvgContent(document: SvgDocument, idPrefix: string): string {
+  const scopeReferences = (value: string): string =>
+    value.replace(
+      /url\(\s*(['"]?)#([^'")\s]+)\1\s*\)/g,
+      (_, quote: string, id: string) => `url(${quote}#${idPrefix}${id}${quote})`,
+    );
+  const write = (element: SvgElement): string => {
+    let markup = `<${element.tag}`;
+    for (const [name, raw] of Object.entries(element.attributes)) {
+      if (name === 'xmlns' || name.startsWith('xmlns:')) continue;
+      let value: string;
+      if (name === 'id') {
+        value = `${idPrefix}${raw}`;
+      } else if ((name === 'href' || name === 'xlink:href') && raw.startsWith('#')) {
+        value = `#${idPrefix}${raw.slice(1)}`;
+      } else {
+        value = scopeReferences(raw);
+      }
+      markup += ` ${name}="${escapeAttribute(value)}"`;
+    }
+    const inner = element.children.map(write).join('') + escapeAttribute(element.text ?? '');
+    return inner === '' ? `${markup}/>` : `${markup}>${inner}</${element.tag}>`;
+  };
+  return document.root.children.map(write).join('');
 }

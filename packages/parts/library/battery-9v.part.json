@@ -1,0 +1,292 @@
+{
+  "schemaVersion": "1.1",
+  "id": "battery-9v",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Battery 9 V",
+    "manufacturer": "Generic",
+    "category": "power",
+    "tags": ["battery", "9v", "pp3", "supply"],
+    "description": "9 V alkaline block battery (PP3 / 6LR61) with its snap terminals. Connect it with wires.",
+    "notes": "An ideal source behind a fixed internal resistance of 1.7 Ω, typical of a fresh alkaline 9 V block. The battery does not discharge: its voltage stays at the set value for as long as the simulation runs. More than 0.5 A (50 ms average) is flagged, since a 9 V block is not built to deliver it."
+  },
+  "properties": [
+    {
+      "id": "voltage",
+      "label": "Voltage",
+      "type": "number",
+      "default": 9,
+      "min": 0,
+      "max": 12,
+      "unit": "V"
+    },
+    {
+      "id": "internalResistance",
+      "label": "Internal resistance",
+      "type": "number",
+      "default": 1.7,
+      "min": 0.01,
+      "max": 100,
+      "unit": "Ω"
+    }
+  ],
+  "pins": [
+    {
+      "id": "+",
+      "name": "Positive",
+      "number": "1",
+      "type": "power_out",
+      "position": {
+        "x": 6.9,
+        "y": 2.2
+      },
+      "polarity": "positive"
+    },
+    {
+      "id": "-",
+      "name": "Negative",
+      "number": "2",
+      "type": "ground",
+      "position": {
+        "x": 19.6,
+        "y": 2.2
+      },
+      "polarity": "negative"
+    }
+  ],
+  "visual": {
+    "widthMm": 26.5,
+    "heightMm": 48.5,
+    "svg": "<svg viewBox='0 0 265 485' xmlns='http://www.w3.org/2000/svg'><rect id='body' x='2' y='40' width='261' height='443' rx='14' fill='#2b2f36' stroke='#111317' stroke-width='2'/><rect x='2' y='40' width='261' height='120' rx='14' fill='#c8a23a'/><rect x='2' y='120' width='261' height='40' fill='#c8a23a'/><rect x='20' y='4' width='225' height='44' rx='6' fill='#b0b4b8' stroke='#6d7378' stroke-width='2'/><circle id='plus' cx='69' cy='22' r='15' fill='#d7dadd' stroke='#6d7378' stroke-width='2'/><path id='minus' d='M196 5 l14 8 v18 l-14 8 l-14 -8 v-18 z' fill='#d7dadd' stroke='#6d7378' stroke-width='2'/><text x='69' y='110' font-family='sans-serif' font-size='44' font-weight='700' text-anchor='middle' fill='#2b2f36'>+</text><text x='196' y='108' font-family='sans-serif' font-size='44' font-weight='700' text-anchor='middle' fill='#2b2f36'>-</text><text x='132' y='300' font-family='sans-serif' font-size='72' font-weight='700' text-anchor='middle' fill='#e8eaed'>9V</text></svg>",
+    "placement": {
+      "breadboard": false,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [13.25, 26.25, 8.75],
+          "size": [26.5, 44.5, 17.5],
+          "color": "#2b2f36",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [13.25, 10, 8.75],
+          "size": [26.7, 12, 17.7],
+          "color": "#c8a23a",
+          "material": "metal"
+        },
+        {
+          "shape": "box",
+          "center": [13.25, 3.2, 8.75],
+          "size": [22.5, 2, 13],
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "id": "plus",
+          "shape": "cylinder",
+          "center": [6.9, 1.2, 8.75],
+          "radius": 2.8,
+          "height": 2.4,
+          "axis": "y",
+          "color": "#d7dadd",
+          "material": "metal"
+        },
+        {
+          "id": "minus",
+          "shape": "cylinder",
+          "center": [19.6, 1.2, 8.75],
+          "radius": 4,
+          "height": 2.4,
+          "axis": "y",
+          "color": "#d7dadd",
+          "material": "metal"
+        }
+      ],
+      "pinHeights": {
+        "+": 8.75,
+        "-": 8.75
+      }
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "cell",
+        "type": "vsource",
+        "nodes": ["cell", "-"],
+        "params": {
+          "v": "prop.voltage"
+        }
+      },
+      {
+        "id": "ri",
+        "type": "resistor",
+        "nodes": ["cell", "+"],
+        "params": {
+          "r": "prop.internalResistance"
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "BATTERY-OVERLOAD",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "avg(abs(I('+')), 0.05) > 0.5",
+      "title": "Battery delivering more current than it can",
+      "explanation": "The 9 V battery is delivering {value}; more than {limit} makes its voltage collapse and heats it up. A real one would be flat within minutes.",
+      "suggestion": "Check for a short circuit across the battery, or use a supply that can deliver the current.",
+      "measure": {
+        "expr": "avg(abs(I('+')), 0.05)",
+        "limit": 0.5,
+        "unit": "A"
+      }
+    }
+  ],
+  "selfTests": [
+    {
+      "name": "About 9 V into a light load",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.+", "R1.1"],
+          ["R1.2", "DUT.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.+', 'DUT.-')",
+          "min": 8.99,
+          "max": 9
+        },
+        {
+          "issue": "BATTERY-OVERLOAD",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Sags under a 100 Ω load because of its internal resistance",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 100
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.+", "R1.1"],
+          ["R1.2", "DUT.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.+', 'DUT.-')",
+          "min": 8.84,
+          "max": 8.86
+        },
+        {
+          "expr": "I('R1.1')",
+          "min": 0.0884,
+          "max": 0.0886
+        }
+      ]
+    },
+    {
+      "name": "Follows the voltage property",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true,
+            "props": {
+              "voltage": 7.2
+            }
+          }
+        ],
+        "nets": [
+          ["DUT.+", "R1.1"],
+          ["R1.2", "DUT.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.+', 'DUT.-')",
+          "min": 7.19,
+          "max": 7.2
+        }
+      ]
+    },
+    {
+      "name": "Flags a short circuit",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 0.1
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["DUT.+", "R1.1"],
+          ["R1.2", "DUT.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "expr": "I('R1.1')",
+          "min": 4.9,
+          "max": 5.1
+        },
+        {
+          "issue": "BATTERY-OVERLOAD",
+          "present": true
+        }
+      ]
+    }
+  ]
+}
