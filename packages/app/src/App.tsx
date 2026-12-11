@@ -4,10 +4,12 @@ import { Canvas } from './components/Canvas.tsx';
 import { InspectorPanel } from './components/InspectorPanel.tsx';
 import { LibraryPanel } from './components/LibraryPanel.tsx';
 import { Notice } from './components/Notice.tsx';
+import { RunGate } from './components/RunGate.tsx';
 import { StatusBar } from './components/StatusBar.tsx';
 import { TopBar } from './components/TopBar.tsx';
 import { handleShortcut } from './editor/shortcuts.ts';
 import { startAutosave } from './persistence/autosave.ts';
+import { startSimulation } from './state/sim-store.ts';
 import { useUiStore } from './state/ui-store.ts';
 
 // The 3D view brings a rendering library with it; it is fetched when first asked for.
@@ -26,6 +28,8 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     const stopAutosave = startAutosave();
+    // From here on every edit is checked for wiring mistakes, running or not.
+    startSimulation();
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       stopAutosave();
@@ -53,6 +57,7 @@ export function App() {
       <InspectorPanel />
       <StatusBar />
       <Notice />
+      <RunGate />
     </div>
   );
 }

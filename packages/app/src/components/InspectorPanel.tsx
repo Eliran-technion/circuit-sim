@@ -322,6 +322,31 @@ function PowerReading({ instanceId }: { instanceId: string }) {
   );
 }
 
+/**
+ * How the part is faring in the running circuit (SPEC 11): overloaded right now, or
+ * destroyed, and by what. Says nothing while the part is fine.
+ */
+function Condition({ instanceId }: { instanceId: string }) {
+  // Told as text, so that it is redrawn when it changes and not with every frame.
+  const condition = useSimStore((state) => {
+    const damage = state.snapshot?.parts[instanceId]?.damage;
+    if (damage === undefined) return null;
+    const cause = state.issues.find(
+      (issue) => issue.targets.parts.includes(instanceId) && issue.ruleId === damage.ruleId,
+    );
+    return damage.state === 'destroyed'
+      ? `destroyed|Destroyed during this run. It no longer works; Reset makes it whole again.`
+      : `stressed|Overloaded right now${cause === undefined ? '' : `: ${cause.title.toLowerCase()}`}.`;
+  });
+  if (condition === null) return null;
+  const [state, text] = condition.split('|');
+  return (
+    <p className="panel__note inspector__condition" role="status" data-state={state}>
+      {text}
+    </p>
+  );
+}
+
 /** True for the key of a breadboard hole: a place, not something a pin is connected "to". */
 function isHole(scene: Scene, key: string): boolean {
   const { instanceId } = parsePinKey(key);
@@ -368,6 +393,7 @@ function PartDetails({
       {definition.meta.description !== undefined && (
         <p className="panel__note">{definition.meta.description}</p>
       )}
+      <Condition instanceId={instance.instanceId} />
 
       {(definition.properties ?? []).length > 0 && (
         <section className="inspector__section" aria-label="Properties">

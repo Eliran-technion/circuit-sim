@@ -48,7 +48,7 @@ function SimulationState() {
   );
   const speed = useSimStore((state) => Math.round(state.speed * 100));
   const exact = useSimStore((state) => (state.status === 'running' ? null : state.snapshot?.time));
-  const problems = useSimStore((state) => state.snapshot?.issues.length ?? 0);
+  const problems = useSimStore((state) => state.issues.length + state.wiring.length);
   const shown = exact ?? time;
   const clock = shown === null ? '' : ` t = ${formatTime(shown, status !== 'running')}.`;
 

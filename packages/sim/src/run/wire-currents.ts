@@ -1,6 +1,7 @@
-import { parsePinKey, pinKey, type PinRef } from '@circuit-sim/core';
+import { parsePinKey, type PinRef } from '@circuit-sim/core';
 import type { ProjectNetlist } from '../project/netlist.ts';
 import type { PartLookup, Project } from '../project/types.ts';
+import { findJunctions } from './junctions.ts';
 
 /**
  * The current in each wire.
@@ -28,21 +29,6 @@ interface NetGraph {
   readonly edges: readonly Edge[];
   /** Inverse of the graph's Laplacian with junction 0 taken as the reference, row by row. */
   readonly inverse: Float64Array;
-}
-
-function find(parent: Map<string, string>, key: string): string {
-  let root = key;
-  for (let next = parent.get(root); next !== undefined && next !== root; next = parent.get(root)) {
-    root = next;
-  }
-  // Path compression.
-  let node = key;
-  while (node !== root) {
-    const next = parent.get(node) ?? root;
-    parent.set(node, root);
-    node = next;
-  }
-  return root;
 }
 
 /** Inverts a small dense symmetric positive-definite matrix in place (Gauss-Jordan). */
@@ -93,34 +79,8 @@ export class WireCurrents {
   private readonly idle: string[] = [];
 
   constructor(project: Project, nets: ProjectNetlist, lookup: PartLookup) {
-    // Junctions: union of everything that joins pins without a wire.
-    const parent = new Map<string, string>();
-    const join = (a: string, b: string): void => {
-      const rootA = find(parent, a);
-      const rootB = find(parent, b);
-      if (rootA !== rootB) parent.set(rootA, rootB);
-    };
-    const boards = new Set<string>();
-    for (const instance of project.parts) {
-      const definition = lookup(instance.partId)?.definition;
-      if (definition === undefined) continue;
-      if (definition.model.kind === 'breadboard') boards.add(instance.instanceId);
-      for (const pin of definition.pins) {
-        const key = pinKey({ instanceId: instance.instanceId, pinId: pin.id });
-        parent.set(key, key);
-      }
-      for (const group of definition.internalConnections ?? []) {
-        const [first, ...rest] = group;
-        if (first === undefined) continue;
-        for (const pinId of rest) {
-          join(
-            pinKey({ instanceId: instance.instanceId, pinId: first }),
-            pinKey({ instanceId: instance.instanceId, pinId }),
-          );
-        }
-      }
-    }
-    for (const { pin, hole } of nets.insertions) join(pinKey(pin), pinKey(hole));
+    const junctions = findJunctions(project, nets, lookup);
+    const { boards } = junctions;
 
     // One graph per net that has wires.
     const wiresOfNet = new Map<string, (typeof project.wires)[number][]>();
@@ -140,7 +100,7 @@ export class WireCurrents {
       const index = new Map<string, number>();
       const pins: PinRef[][] = [];
       for (const key of nets.pinsOnNetOf(first.from)) {
-        const root = find(parent, key);
+        const root = junctions.of(parsePinKey(key));
         let vertex = index.get(root);
         if (vertex === undefined) {
           vertex = pins.length;
@@ -152,8 +112,8 @@ export class WireCurrents {
       }
       const edges: Edge[] = [];
       for (const wire of wires) {
-        const a = index.get(find(parent, pinKey(wire.from)));
-        const b = index.get(find(parent, pinKey(wire.to)));
+        const a = index.get(junctions.of(wire.from));
+        const b = index.get(junctions.of(wire.to));
         if (a === undefined || b === undefined || a === b) {
           this.idle.push(wire.id);
         } else {

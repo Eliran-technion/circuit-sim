@@ -286,7 +286,8 @@ export class Switch extends CircuitElement {
     this.discontinuity();
   }
 
-  private get resistance(): number {
+  /** Resistance between the contacts as they now stand, Ω. */
+  get resistance(): number {
     return this.isClosed ? this.ron : this.roff;
   }
 

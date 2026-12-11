@@ -10,9 +10,11 @@ import { useLiveDrawings } from '../editor/use-live-drawings.ts';
 import { lookupPart } from '../library/catalog.ts';
 import { useEditorStore } from '../state/editor-store.ts';
 import { useSimStore } from '../state/sim-store.ts';
+import { useUiStore } from '../state/ui-store.ts';
 import { BenchTools } from './BenchTools.tsx';
 import { PartGraphic } from './PartGraphic.tsx';
 import { PinTooltip } from './PinTooltip.tsx';
+import { ProblemMarks } from './ProblemMarks.tsx';
 import { probeAnchor } from '../editor/readings.ts';
 import { ProbeLabels, WireTooltip } from './Readings.tsx';
 
@@ -223,6 +225,25 @@ export function Canvas() {
       y: height / 2 - ((minY + maxY) / 2) * scale,
     });
   }, []);
+
+  // Asked to show a piece of the bench (a problem was clicked): bring it into the
+  // middle, close enough to see, without zooming in on what is already large.
+  const lookAt = useUiStore((state) => state.lookAt);
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (lookAt === null || svg === null) return;
+    const { width, height } = svg.getBoundingClientRect();
+    if (width === 0 || height === 0) return;
+    const { box } = lookAt;
+    const fit = Math.min(width / (box.maxX - box.minX), height / (box.maxY - box.minY));
+    // Close enough to see (6 px/mm or the present zoom, whichever is closer), as long as it fits.
+    const scale = Math.max(MIN_SCALE, Math.min(fit, 14, Math.max(viewRef.current.scale, 6)));
+    setView({
+      scale,
+      x: width / 2 - ((box.minX + box.maxX) / 2) * scale,
+      y: height / 2 - ((box.minY + box.maxY) / 2) * scale,
+    });
+  }, [lookAt]);
 
   // A different project (opened, restored, new) is brought into view once.
   const projectId = project.id;
@@ -636,6 +657,11 @@ export function Canvas() {
         <WireTooltip wireId={hoveredWire} scene={scene} {...toView(hoveredWireAnchor)} />
       )}
       <ProbeLabels scene={scene} place={(_, anchor) => toView(anchor)} />
+      <ProblemMarks
+        scene={scene}
+        placePart={(_, corner) => toView(corner)}
+        placePin={(_, position) => toView(position)}
+      />
       <BenchTools />
 
       <div

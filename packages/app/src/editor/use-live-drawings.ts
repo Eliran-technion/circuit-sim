@@ -23,9 +23,24 @@ export function useLiveDrawings(surface: RefObject<SVGSVGElement | null>, projec
         const part = lookupPart(instance.partId);
         if (part === undefined) continue;
         const { controls = [] } = part.definition;
-        if (part.bindings.length === 0 && controls.length === 0) continue;
+        const modes = Object.entries(part.damage);
+        if (part.bindings.length === 0 && controls.length === 0 && modes.length === 0) continue;
         const drawing = root.querySelector(`[data-part="${instance.instanceId}"]`);
         if (drawing === null) continue;
+
+        // A destroyed part looks it (SPEC 11): the class its failure mode names is put
+        // on the piece of the drawing it names, and taken off again when the part is whole.
+        const damage = snapshot?.parts[instance.instanceId]?.damage;
+        const failed = damage?.state === 'destroyed' ? damage.mode : undefined;
+        for (const [name, { mode }] of modes) {
+          if (mode.visual === undefined) continue;
+          const selector = scopedSelector(mode.visual.selector, instance.instanceId);
+          if (selector === undefined) continue;
+          for (const element of drawing.querySelectorAll(selector)) {
+            element.classList.toggle(mode.visual.class, name === failed);
+          }
+        }
+        drawing.classList.toggle('part--stressed', damage?.state === 'stressed');
 
         const values =
           snapshot?.parts[instance.instanceId]?.bindings ?? restingBindings(part, instance);

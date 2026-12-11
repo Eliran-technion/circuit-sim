@@ -1,5 +1,7 @@
 import { loadPart, type LoadedPart, type PartDefinition } from '@circuit-sim/parts';
+import type { Issue } from '@circuit-sim/core';
 import type { PartLookup, Project } from '../project/types.ts';
+import { checkProject } from './erc-input.ts';
 import { Simulation, type Snapshot, type UnsupportedPart } from './simulation.ts';
 
 /**
@@ -31,6 +33,11 @@ export interface Frame {
   readonly speed: number;
   /** Null while stopped: there is nothing to read. */
   readonly snapshot: Snapshot | null;
+  /**
+   * What the wiring of the project alone gives away (SPEC 10.2), most serious first.
+   * Reported for every project sent, running or not.
+   */
+  readonly wiring: readonly Issue[];
   readonly unsupported: readonly UnsupportedPart[];
 }
 
@@ -73,6 +80,7 @@ export class SimulationServer {
   private readonly lookup: PartLookup = (partId) => this.parts.get(partId);
 
   private project: Project | null = null;
+  private wiring: readonly Issue[] = [];
   private simulation: Simulation | null = null;
   /** The project whose values the running circuit has. */
   private applied: Project | null = null;
@@ -101,11 +109,10 @@ export class SimulationServer {
         return;
       case 'project':
         this.project = message.project;
-        if (this.status !== 'stopped') {
-          this.follow(message.project);
-          // While time stands still nothing else would show the change.
-          if (this.status !== 'running') this.postFrame();
-        }
+        this.wiring = checkProject(message.project, this.lookup);
+        if (this.status !== 'stopped') this.follow(message.project);
+        // While time stands still nothing else would show the change.
+        if (this.status !== 'running') this.postFrame();
         return;
       case 'run':
         if (this.status === 'running') return;
@@ -165,6 +172,7 @@ export class SimulationServer {
       if (this.status === 'failed') this.status = 'paused';
       return;
     }
+    current.realisticDamage = project.settings.realisticDamage;
     // The same circuit: only values can differ, and those are applied as it runs.
     const before = new Map((this.applied ?? project).parts.map((part) => [part.instanceId, part]));
     for (const part of project.parts) {
@@ -263,6 +271,7 @@ export class SimulationServer {
       status: this.status,
       speed: this.status === 'running' ? this.speed : 0,
       snapshot: this.simulation?.snapshot() ?? null,
+      wiring: this.wiring,
       unsupported: this.simulation?.unsupported ?? [],
     });
   }

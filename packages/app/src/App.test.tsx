@@ -353,7 +353,7 @@ describe('running the circuit', () => {
     act(() => {
       useEditorStore.getState().loadProject(ledLoop(47));
     });
-    screen.getByText(/^Nothing has run yet\./);
+    screen.getByText(/^No problems found in the wiring\./);
 
     await user.click(screen.getByRole('button', { name: 'Run' }));
 
@@ -363,7 +363,7 @@ describe('running the circuit', () => {
     });
     const led = problems.getByText(/^Error: .*\(LED1\)$/);
     // The explanation carries the measured value.
-    expect(led.parentElement?.textContent).toMatch(/\d+(\.\d+)? mA/);
+    expect(led.closest('li')?.textContent).toMatch(/\d+(\.\d+)? mA/);
     within(screen.getByRole('contentinfo')).getByText(/problems?: see Problems\./);
   });
 
@@ -664,7 +664,7 @@ describe('bottom tool tabs', () => {
     expect(tabs).toEqual(['Problems', 'Serial Monitor', 'Code', 'Scope']);
     expect(selectedTabName()).toBe('Problems');
     expect(screen.getByRole('tabpanel', { name: 'Problems' }).textContent).toContain(
-      'Nothing has run yet',
+      'No problems found in the wiring.',
     );
   });
 

@@ -1,4 +1,10 @@
-import type { Circuit, CircuitElement, NodeName, Solver } from '@circuit-sim/core';
+import {
+  Resistor,
+  type Circuit,
+  type CircuitElement,
+  type NodeName,
+  type Solver,
+} from '@circuit-sim/core';
 import type { ExpressionScope } from '../expression/compile.ts';
 import type { LoadedElement, LoadedPart } from '../loader.ts';
 import type { PartControl, PartProperty, Scalar } from '../types.ts';
@@ -32,6 +38,9 @@ interface BuiltElement {
   element: CircuitElement;
   params: ResolvedParams;
 }
+
+/** Resistance of a part that has failed as a short circuit, Ω. */
+const SHORTED_OHMS = 1e-3;
 
 function describe(value: Scalar): string {
   return JSON.stringify(value);
@@ -96,9 +105,15 @@ export class PartInstance {
   state: Record<string, unknown> = {};
 
   private readonly nodeOfPin: (pinId: string) => NodeName;
-  private readonly built: BuiltElement[] = [];
-  private readonly pinTerminals = new Map<string, { built: BuiltElement; terminal: number }[]>();
+  private built: BuiltElement[] = [];
+  private readonly pinTerminals = new Map<
+    string,
+    { built: { element: CircuitElement }; terminal: number }[]
+  >();
+  /** Elements that stand in for the model after a failure as a short circuit. */
+  private shorts: CircuitElement[] = [];
   private circuit: Circuit | null = null;
+  private failedAs: string | undefined;
 
   constructor(part: LoadedPart, options: PartInstanceOptions) {
     this.part = part;
@@ -121,25 +136,75 @@ export class PartInstance {
       this.ctl[id] = value;
     }
 
-    for (const spec of part.elements) {
+    this.build(part.elements);
+  }
+
+  /** Builds the engine elements of a model and notes which of them touch which pin. */
+  private build(elements: readonly LoadedElement[]): void {
+    this.built = [];
+    this.pinTerminals.clear();
+    for (const spec of elements) {
       const params = this.resolve(spec);
       const built: BuiltElement = { spec, element: this.create(spec, params), params };
       this.built.push(built);
       spec.nodes.forEach((node, terminal) => {
-        if (!part.pinIds.has(node)) return;
-        const list = this.pinTerminals.get(node);
-        if (list === undefined) {
-          this.pinTerminals.set(node, [{ built, terminal }]);
-        } else {
-          list.push({ built, terminal });
-        }
+        if (this.part.pinIds.has(node)) this.touch(node, built, terminal);
       });
     }
   }
 
+  private touch(pinId: string, built: { element: CircuitElement }, terminal: number): void {
+    const list = this.pinTerminals.get(pinId);
+    if (list === undefined) {
+      this.pinTerminals.set(pinId, [{ built, terminal }]);
+    } else {
+      list.push({ built, terminal });
+    }
+  }
+
+  /** Name of the failure mode the part is in, or undefined while it is whole. */
+  get failure(): string | undefined {
+    return this.failedAs;
+  }
+
+  /**
+   * The part fails (SPEC 11): from now on it behaves as its `damage` block says, as an
+   * open circuit, a short circuit, or another model altogether. There is no way back;
+   * a part is whole again when the simulation is reset.
+   */
+  failAs(mode: string): void {
+    const damage = this.part.damage[mode];
+    if (damage === undefined) {
+      throw new PartRuntimeError(`${this.instanceId} has no failure mode "${mode}"`);
+    }
+    if (this.failedAs !== undefined) return;
+    const circuit = this.circuit;
+    for (const element of this.elements) circuit?.remove(element.id);
+    this.shorts = [];
+    this.build(damage.elements);
+    if (damage.mode.becomes === 'short') {
+      // Every pin joined to the first through next to nothing.
+      const [first, ...others] = this.part.definition.pins;
+      if (first !== undefined) {
+        others.forEach((pin, index) => {
+          const element = new Resistor(
+            `${this.instanceId}/short${index}`,
+            [this.node(first.id), this.node(pin.id)],
+            { r: SHORTED_OHMS },
+          );
+          this.shorts.push(element);
+          this.touch(first.id, { element }, 0);
+          this.touch(pin.id, { element }, 1);
+        });
+      }
+    }
+    for (const element of this.elements) circuit?.add(element);
+    this.failedAs = mode;
+  }
+
   /** The engine elements this part currently consists of. */
   get elements(): readonly CircuitElement[] {
-    return this.built.map((built) => built.element);
+    return [...this.built.map((built) => built.element), ...this.shorts];
   }
 
   /** Circuit node of a pin or of one of the part's internal nodes. */
@@ -210,14 +275,14 @@ export class PartInstance {
   attach(circuit: Circuit): void {
     if (this.circuit !== null)
       throw new PartRuntimeError(`${this.instanceId} is already in a circuit`);
-    for (const built of this.built) circuit.add(built.element);
+    for (const element of this.elements) circuit.add(element);
     this.circuit = circuit;
   }
 
   /** Removes the part's elements from the circuit it was attached to. */
   detach(): void {
     if (this.circuit === null) return;
-    for (const built of this.built) this.circuit.remove(built.element.id);
+    for (const element of this.elements) this.circuit.remove(element.id);
     this.circuit = null;
   }
 
@@ -293,7 +358,7 @@ export class PartInstance {
   /** Power dissipated in the part. */
   power(): number {
     let sum = 0;
-    for (const built of this.built) sum += built.element.power();
+    for (const element of this.elements) sum += element.power();
     return sum;
   }
 

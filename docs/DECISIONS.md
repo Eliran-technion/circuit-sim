@@ -587,3 +587,113 @@ are not part of the project file, whose shape SPEC 5.1 fixes.
 
 The push button and the slide switch were 1 GΩ when open. Through the gain of a transistor that
 leaked microamperes into a load, enough to see a motor creep. 1 TΩ is nearer a real open contact.
+
+## Milestone M5
+
+### D65. The rule engine works on a description of the circuit, in `core`
+
+SPEC 10 puts the rule engine in `core`, which knows nothing of part files or projects. The rules
+therefore work on a plain description (`ErcCircuit`): every part with its pins (type, net,
+ratings, logic levels, functions, polarity), its tags, and the primitives its model is made of at
+this moment, each with a role (resistor with its ohms, source with its volts, diode, inductor,
+capacitor, switch as it now stands, transistor). `sim` writes that description from a project
+(`describeCircuit`); `core` describes its own elements (`describeElement`). The list of pin types
+and the formatting of quantities moved from `parts` to `core` so that the rules can use them;
+`parts` exports them as before, and the part format is unchanged.
+
+### D66. What the wiring check knows about voltages without simulating
+
+"Known supply voltage" (SPEC 10.2) is found without solving anything: a supply is a part with a
+`power_out` pin and a steady source inside; its voltage is read by walking the part's own sources
+and resistances from its ground pin. From any net, the check then walks outward through whatever
+conducts direct current (resistances up to 10 MΩ, closed switches, inductors) and stops at the
+first rails it meets. That is enough to say "this pin leads to 9 V and that one to 0 V" for the
+rules about polarity, missing series resistance, pull-ups and floating inputs. A switch counts as
+it stands when the check runs: an open button hides what it would connect, and pressing it is an
+edit that is checked again.
+
+### D67. Thresholds and tags the static rules use
+
+- `LED-NO-SERIES-RESISTANCE`: a diode-like part with less than 10 Ω in series between a supply
+  and its return, counting the supply's own internal resistance.
+- `INDUCTIVE-NO-FLYBACK` and `LOAD-ON-GPIO`: a part is an inductive or heavy load when its model
+  holds at least 1 mH, or it carries one of the tags `motor`, `relay`, `solenoid`, `servo`,
+  `pump`, `heater`, `inductive`. A flyback path is a diode across the load, pointing against
+  the supply.
+- A part is an LED for the rules when it is tagged `led`.
+
+Tags are part of the part file already (SPEC 8.1, `meta.tags`); the format is unchanged. The tags
+the rules read will be listed in `docs/COMPONENT_FORMAT.md` (M7).
+
+### D68. `PART-REVERSED` is not raised for plain diodes
+
+A rectifier, signal or zener diode is very often meant to sit "backwards": a flyback diode across
+a motor, a clamp, a zener regulator. The rule is raised for the supply pins of an integrated
+circuit, for a polarised capacitor and for an LED (a warning: it simply stays dark), and not for
+other diodes. A reversed diode that matters shows up when the circuit runs.
+
+### D69. Generic runtime rules judge a sustained reading
+
+SPEC 10.4 asks for sustain windows so that switching spikes do not spam. The generic rules read
+every voltage, current and power through a first-order average with a time constant of 20 ms; an
+input counts as undefined (`LOGIC-UNDEFINED-LEVEL`) once it has sat in the forbidden band for
+50 ms. A pin is measured against the ground pin of its own part. A generic rule stands back when
+the part declares a rule of its own for the same thing (same rule id, or a rule that measures
+watts for `PART-OVERPOWER`), so the user is told once.
+
+### D70. Damage (SPEC 11)
+
+- A part is **stressed** while a rule about it holds, and **destroyed** once a rule that names a
+  failure mode (`effect.damage`) has held for its `afterSeconds`. The spec's wording ("over
+  operating range but under absolute max" / "absolute max exceeded") assumes two limits per
+  rating; the part files have one rule per rating with a time, so the time is what separates the
+  two states.
+- `becomes: "open"` removes the part's model; `"short"` joins every pin to the first through
+  1 mΩ; `{ "elements": [...] }` replaces the model. The change is made in the running circuit.
+- The state is part of the run, reported in every snapshot, and not written to the project file
+  (the file's `damageState` stays `ok`): a saved project is always whole, and **Reset** restores
+  every part, as the spec says.
+- With _Realistic damage_ off, nothing is destroyed; the rules still report.
+- A destroyed part is recorded under Problems by one entry, rule id `PART-DESTROYED`, which
+  carries the cause (the rule's title, its explanation with the measured value, its suggestion)
+  and says what the part has become. This id is an addition to the lists of SPEC 10.
+  **To tell the owner in the final report.**
+
+### D71. One Problems list, from two places
+
+The wiring check runs in the simulation's Worker for every project it is sent, running or not,
+and comes back with each frame (`Frame.wiring`); the app now connects to the Worker when it
+starts, not on the first Run. Runtime problems come with the snapshot, which also says which of
+them hold right now (`Snapshot.active`). The panel lists each problem once, errors first, as
+"In the wiring", "Happening now" or "Earlier in this run". Problems that are over stay on the list
+until Reset but are not marked on the bench.
+
+The question before a run (SPEC 10.5) is decided by checking the bench at the moment Run is
+pressed, on the page's own thread, so that it can never be about an older state of the wiring.
+It is asked when starting from stopped, not on Resume.
+
+### D72. Marks on the bench are laid over the view
+
+"Badges on the canvas" (SPEC 10.2) are drawn as an overlay above the view, placed through the
+view's own bench-to-screen function, rather than into the 2D drawing. The 2D and the 3D view
+therefore show the same marks with the same behaviour (hover for the titles, click to open the
+problem), which D31 asks for. A problem about parts is marked on each of them; one about no part
+(a dangling wire) is marked by a ring at its pin.
+
+### D73. What a failure mode's `visual` does
+
+`damage.<mode>.visual` names an element of the drawing and a class (SPEC 11). The app puts the
+class on that element while the part is destroyed. The class `burned`, which every part of the
+library uses, is styled by the app: the element and what is inside it turn black. Other class
+names are applied but have no built-in look. In 3D the selector is not used: everything of the
+part that is not metal turns to soot and stops glowing, and the leads stay. A part that has just
+failed smokes for six seconds of simulation time, in both views.
+
+### D74. Found while testing with the real library: a capacitor behind its series resistance
+
+The first version of the rules recognised a capacitor by an element directly between its two
+pins. The library's electrolytic capacitor has its series resistance in the model, so the
+capacitor element sits behind an internal node, and `PART-REVERSED`, `CAP-REVERSE` and
+`CAP-OVERVOLTAGE` did not see it. A two-lead part that holds a capacitor (or, for an LED, a
+diode) is now recognised whatever else is in series inside it; the test circuits of `core` model
+the series resistance too.

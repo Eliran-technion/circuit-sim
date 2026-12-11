@@ -38,24 +38,8 @@ export const PART_CATEGORIES = [
 
 export type PartCategory = (typeof PART_CATEGORIES)[number];
 
-/** The pin `type` enum that drives the generic ERC matrix (section 8.4). */
-export const PIN_TYPES = [
-  'power_in',
-  'power_out',
-  'ground',
-  'input',
-  'output',
-  'bidirectional',
-  'tri_state',
-  'open_drain',
-  'open_source',
-  'analog_in',
-  'analog_out',
-  'passive',
-  'no_connect',
-] as const;
-
-export type PinType = (typeof PIN_TYPES)[number];
+/** The pin `type` enum that drives the generic ERC matrix (section 8.4). Defined in core. */
+export { PIN_TYPES, type PinType } from '@circuit-sim/core';
 
 /** The `model.kind` enum (section 8.6). */
 export const MODEL_KINDS = [

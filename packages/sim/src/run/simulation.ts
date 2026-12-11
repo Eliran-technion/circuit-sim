@@ -1,7 +1,9 @@
 import {
   Circuit,
   MnaSolver,
+  RuntimeRules,
   createIssue,
+  formatQuantity,
   parsePinKey,
   pinKey,
   type Issue,
@@ -19,7 +21,8 @@ import {
   type WindowState,
 } from '@circuit-sim/parts';
 import { buildProjectNetlist, type ProjectNetlist } from '../project/netlist.ts';
-import type { PartInstanceData, PartLookup, Project } from '../project/types.ts';
+import type { DamageState, PartInstanceData, PartLookup, Project } from '../project/types.ts';
+import { describeCircuit } from './erc-input.ts';
 import { WireCurrents } from './wire-currents.ts';
 
 /** What one part is doing at one moment. */
@@ -32,6 +35,20 @@ export interface PartReading {
   readonly bindings: readonly Scalar[];
   /** Values of the part's `visual.model3d.bindings`, in the order of the part file. */
   readonly solids: readonly Scalar[];
+  /** How the part has fared (SPEC 11). Absent while it is fine. */
+  readonly damage?: PartDamage;
+}
+
+/** What overstress has done to a part during this run (SPEC 11). */
+export interface PartDamage {
+  /** `stressed`: a rating is being exceeded right now. `destroyed`: the part has failed. */
+  readonly state: Exclude<DamageState, 'ok'>;
+  /** For a destroyed part: the failure mode of its `damage` block, e.g. "burn". */
+  readonly mode?: string;
+  /** Id of the rule that is, or was, broken. */
+  readonly ruleId: string;
+  /** For a destroyed part: the simulation time at which it failed, s. */
+  readonly at?: number;
 }
 
 /**
@@ -49,6 +66,8 @@ export interface Snapshot {
   readonly parts: Readonly<Record<string, PartReading>>;
   /** Every problem met since the simulation started or was reset. */
   readonly issues: readonly Issue[];
+  /** Ids of those among `issues` whose cause is present right now. */
+  readonly active: readonly string[];
 }
 
 /** A part that is on the bench but takes no part in the simulation yet. */
@@ -56,6 +75,9 @@ export interface UnsupportedPart {
   readonly instanceId: string;
   readonly reason: string;
 }
+
+/** Rule id of the entry that records a part's destruction and its cause (SPEC 11). */
+export const PART_DESTROYED = 'PART-DESTROYED';
 
 /** Rule id of the issue raised when a part's model cannot be built from its values. */
 export const PART_MODEL_ERROR = 'PART-MODEL-ERROR';
@@ -67,9 +89,13 @@ interface Watched {
 }
 
 interface LivePart {
-  readonly data: PartInstanceData;
+  data: PartInstanceData;
   readonly part: LoadedPart;
   readonly instance: PartInstance;
+  /** Set once the part has failed; it stays failed until the simulation is reset. */
+  destroyed: PartDamage | undefined;
+  /** The entry for the Problems panel that says what destroyed the part. */
+  obituary: Issue | undefined;
   monitor: RuleMonitor;
   bindings: Watched[];
   solids: Watched[];
@@ -90,9 +116,11 @@ const NOT_SIMULATED: Readonly<Record<string, string>> = {
  * nothing about clocks, Workers or the screen.
  */
 export class Simulation {
-  readonly project: Project;
+  /** The project being run, with the property values as they now stand. */
+  project: Project;
   readonly unsupported: readonly UnsupportedPart[];
 
+  private readonly lookup: PartLookup;
   private readonly nets: ProjectNetlist;
   private readonly circuit = new Circuit();
   private readonly solver: MnaSolver;
@@ -101,10 +129,16 @@ export class Simulation {
   /** Net id of every pin of every simulated part, worked out once. */
   private readonly electricalPins = new Map<string, readonly string[]>();
   private readonly buildIssues: Issue[] = [];
+  /** The generic rules, driven by the ratings of pins and parts (SPEC 10.4). */
+  private ratings: RuntimeRules;
   private failed = false;
+  /** SPEC 11, "Realistic damage": when off, overstressed parts complain but survive. */
+  realisticDamage: boolean;
 
   constructor(project: Project, lookup: PartLookup, options: SolverOptions = {}) {
     this.project = project;
+    this.realisticDamage = project.settings.realisticDamage;
+    this.lookup = lookup;
     this.nets = buildProjectNetlist(project, lookup);
     const unsupported: UnsupportedPart[] = [];
     const grounds: string[] = [];
@@ -140,6 +174,8 @@ export class Simulation {
           data,
           part,
           instance,
+          destroyed: undefined,
+          obituary: undefined,
           ...this.watch(part, instance),
         });
       } catch (error) {
@@ -172,7 +208,18 @@ export class Simulation {
     // A net with a ground pin is the 0 V of its part of the circuit.
     this.solver = new MnaSolver(this.circuit, { ...options, referenceNodes: grounds });
     this.wireCurrents = new WireCurrents(project, this.nets, lookup);
+    this.ratings = this.watchRatings();
     this.checkStatic();
+  }
+
+  private watchRatings(): RuntimeRules {
+    return new RuntimeRules(
+      describeCircuit(
+        this.project,
+        this.lookup,
+        new Map([...this.live].map(([instanceId, part]) => [instanceId, part.instance])),
+      ),
+    );
   }
 
   /** Simulation time, s. */
@@ -246,10 +293,73 @@ export class Simulation {
     }
   }
 
-  /** After every accepted step: rules, and the bindings that average over time. */
+  /**
+   * What overstress does (SPEC 11): a part whose rule names a failure mode fails once the
+   * rule has been broken for as long as the rule allows, and from then on behaves as its
+   * `damage` block says. With "realistic damage" off, parts only complain.
+   */
+  private applyDamage(part: LivePart): void {
+    if (part.destroyed !== undefined || !this.realisticDamage) return;
+    const active = new Set(part.monitor.active.map((issue) => issue.ruleId));
+    const time = this.solver.time;
+    for (const { rule } of part.part.rules) {
+      const effect = rule.effect;
+      if (effect === undefined || !active.has(rule.id)) continue;
+      if (part.monitor.activeFor(rule.id, time) < (effect.afterSeconds ?? 0)) continue;
+      const cause = part.monitor.raised.get(rule.id);
+      part.instance.failAs(effect.damage);
+      part.destroyed = { state: 'destroyed', mode: effect.damage, ruleId: rule.id, at: time };
+      part.obituary = this.obituary(part, effect.damage, time, cause);
+      return;
+    }
+  }
+
+  /** The Problems entry for a part that has just failed: what did it, and what it is now. */
+  private obituary(part: LivePart, mode: string, time: number, cause: Issue | undefined): Issue {
+    const { instanceId } = part.data;
+    const name = part.part.definition.meta.name;
+    const becomes = part.part.damage[mode]?.mode.becomes;
+    const now =
+      becomes === 'open'
+        ? 'is now an open circuit: no current passes through it'
+        : becomes === 'short'
+          ? 'is now a short circuit: its pins are joined as if by a piece of wire'
+          : 'no longer behaves as it did';
+    return createIssue({
+      ruleId: PART_DESTROYED,
+      severity: 'error',
+      phase: 'runtime',
+      title: `${instanceId} destroyed`,
+      explanation:
+        `${instanceId} (${name}) was destroyed ${formatQuantity(time, 's')} into the run` +
+        (cause === undefined ? '.' : `. Cause: ${cause.title}. ${cause.explanation}`) +
+        ` ${instanceId} ${now}.`,
+      suggestion:
+        (cause === undefined ? '' : `${cause.suggestion} `) +
+        `Then press Reset: that gives you a whole ${name} again.`,
+      parts: [instanceId],
+      pins: cause?.targets.pins ?? [],
+      ...(cause?.measured === undefined ? {} : { measured: cause.measured }),
+    });
+  }
+
+  /** After every accepted step: rules, damage, and the bindings that average over time. */
   private afterStep(): void {
+    const time = this.solver.time;
+    this.ratings.sample(time, {
+      voltage: (pin) => {
+        const net = this.nets.netOf(pin);
+        return net !== undefined && this.solver.hasNode(net) ? this.solver.voltage(net) : 0;
+      },
+      current: this.into,
+      power: (instanceId) => this.live.get(instanceId)?.instance.power() ?? 0,
+    });
     for (const part of this.live.values()) {
-      part.monitor.step(this.solver.time);
+      // A part that has failed is no longer judged: it has no ratings left to break.
+      if (part.destroyed === undefined) {
+        part.monitor.step(time);
+        this.applyDamage(part);
+      }
       if (!part.windowed) continue;
       const scope = part.instance.scope(this.solver);
       for (const entry of part.bindings) if (entry.windows.length > 0) this.evaluate(entry, scope);
@@ -277,9 +387,34 @@ export class Simulation {
   reset(): void {
     this.solver.reset();
     this.failed = false;
+    this.rebuildFailedParts();
     for (const part of this.live.values())
       Object.assign(part, this.watch(part.part, part.instance));
+    this.ratings = this.watchRatings();
     this.checkStatic();
+  }
+
+  /** Makes whole again every part that failed: a reset undoes all damage (SPEC 11). */
+  private rebuildFailedParts(): void {
+    for (const [instanceId, part] of this.live) {
+      if (part.destroyed === undefined) continue;
+      part.instance.detach();
+      const instance = new PartInstance(part.part, {
+        instanceId,
+        props: part.data.props,
+        controls: { ...part.instance.ctl },
+        nodeOf: (pinId) => this.nets.netOf({ instanceId, pinId }) ?? pinKey({ instanceId, pinId }),
+      });
+      instance.attach(this.circuit);
+      this.live.set(instanceId, {
+        data: part.data,
+        part: part.part,
+        instance,
+        destroyed: undefined,
+        obituary: undefined,
+        ...this.watch(part.part, instance),
+      });
+    }
   }
 
   /** The user operated a control of a part: turned a knob, pressed a button. */
@@ -289,7 +424,16 @@ export class Simulation {
 
   /** The user changed a property of a part in the inspector. */
   setProperty(instanceId: string, propertyId: string, value: Scalar): void {
-    this.live.get(instanceId)?.instance.setProperty(propertyId, value);
+    const part = this.live.get(instanceId);
+    if (part === undefined) return;
+    part.instance.setProperty(propertyId, value);
+    // A rating may be a property: the generic rules are read afresh from the new values.
+    part.data = { ...part.data, props: { ...part.data.props, [propertyId]: value } };
+    this.project = {
+      ...this.project,
+      parts: this.project.parts.map((data) => (data.instanceId === instanceId ? part.data : data)),
+    };
+    this.ratings = this.watchRatings();
   }
 
   /** The current flowing into a part at one of its pins, or 0 for a pin that carries none. */
@@ -303,7 +447,13 @@ export class Simulation {
     }
 
     const parts: Record<string, PartReading> = {};
-    const issues: Issue[] = [...this.buildIssues, ...this.solver.issues];
+    const generic = this.ratings.raised;
+    const issues: Issue[] = [...this.buildIssues, ...this.solver.issues, ...generic];
+    const active: string[] = [
+      ...this.buildIssues.map((issue) => issue.id),
+      ...this.solver.issues.map((issue) => issue.id),
+      ...this.ratings.active,
+    ];
     for (const [instanceId, part] of this.live) {
       const scope = part.instance.scope(this.solver);
       for (const entry of [...part.bindings, ...part.solids]) {
@@ -314,13 +464,33 @@ export class Simulation {
       for (const pin of part.part.definition.pins) {
         currents[pin.id] = part.instance.pinCurrent(pin.id);
       }
+      const stressing =
+        part.monitor.active[0] ??
+        generic.find(
+          (issue) => this.ratings.active.has(issue.id) && issue.targets.parts.includes(instanceId),
+        );
+      const damage: PartDamage | undefined =
+        part.destroyed ??
+        (stressing === undefined ? undefined : { state: 'stressed', ruleId: stressing.ruleId });
       parts[instanceId] = {
         currents,
         power: part.instance.power(),
         bindings: part.bindings.map((entry) => entry.value),
         solids: part.solids.map((entry) => entry.value),
+        ...(damage === undefined ? {} : { damage }),
       };
-      issues.push(...part.monitor.raised.values());
+      if (part.destroyed === undefined || part.obituary === undefined) {
+        issues.push(...part.monitor.raised.values());
+        active.push(...part.monitor.active.map((issue) => issue.id));
+      } else {
+        // What destroyed the part is told once, by the entry that records its end.
+        const cause = part.destroyed.ruleId;
+        issues.push(part.obituary);
+        active.push(part.obituary.id);
+        for (const issue of part.monitor.raised.values()) {
+          if (issue.ruleId !== cause) issues.push(issue);
+        }
+      }
     }
 
     return {
@@ -329,6 +499,7 @@ export class Simulation {
       wires: this.wireCurrents.compute(this.into),
       parts,
       issues,
+      active,
     };
   }
 

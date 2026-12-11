@@ -1010,6 +1010,52 @@ select {
   border-left-color: #ef6c00;
 }
 
+.issue[data-severity='info'] {
+  border-left-color: #1565c0;
+}
+
+/* Something that happened earlier in the run and is over steps back. */
+.issue[data-state='earlier'] {
+  opacity: 0.72;
+}
+
+.issue[aria-current='true'] {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.issue__show {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.issue__show:hover .issue__title {
+  text-decoration: underline;
+}
+
+.issue__state {
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.issue[data-state='now'] .issue__state {
+  color: #c62828;
+  font-weight: 600;
+}
+
+.issue__measured {
+  font-variant-numeric: tabular-nums;
+}
+
 .issue__title {
   font-weight: 600;
 }
@@ -1034,4 +1080,240 @@ select {
 .pin-table__reading {
   text-align: right;
   white-space: nowrap;
+}
+
+/* ---------- Problems: the panel, the marks on the bench, the run question ---------- */
+
+.problems {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.problems__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.problems__summary {
+  color: var(--ink-muted);
+}
+
+.problems__setting {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tabs__count {
+  display: inline-block;
+  min-width: 1.35em;
+  margin-left: var(--space-1);
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background: #1565c0;
+  color: #fff;
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.tabs__count[data-severity='error'] {
+  background: #c62828;
+}
+
+.tabs__count[data-severity='warning'] {
+  background: #b25000;
+}
+
+/* A mark sits on the bench where something is wrong. It belongs to neither view's
+   drawing: it is laid over both. */
+.mark {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #1565c0;
+  color: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.mark[data-severity='error'] {
+  background: #c62828;
+}
+
+.mark[data-severity='warning'] {
+  background: #e65100;
+}
+
+/* At a pin the mark is a ring, so that the pin stays visible inside it. */
+.mark--pin {
+  border-color: #1565c0;
+  background: transparent;
+  box-shadow:
+    0 0 0 1px #fff,
+    inset 0 0 0 1px #fff;
+}
+
+.mark--pin[data-severity='error'] {
+  border-color: #c62828;
+  background: transparent;
+}
+
+.mark--pin[data-severity='warning'] {
+  border-color: #e65100;
+  background: transparent;
+}
+
+.mark--pin .mark__sign {
+  display: none;
+}
+
+.mark[data-live='true'] {
+  animation: mark-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes mark-pulse {
+  50% {
+    box-shadow:
+      0 1px 4px rgb(0 0 0 / 45%),
+      0 0 0 7px rgb(198 40 40 / 28%);
+  }
+}
+
+.mark__tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  display: none;
+  gap: 2px;
+  width: max-content;
+  max-width: 16rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel-raised);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.mark:hover,
+.mark:focus-visible {
+  z-index: 3;
+}
+
+.mark:hover .mark__tip,
+.mark:focus-visible .mark__tip {
+  display: grid;
+}
+
+/* A part that has just been destroyed gives off smoke for a few seconds (SPEC 11). */
+.smoke {
+  position: absolute;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.smoke__puff {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(120 120 120 / 75%), rgb(120 120 120 / 0%) 70%);
+  opacity: 0;
+  animation: smoke-rise 1.8s ease-out 3;
+}
+
+.smoke__puff:nth-child(2) {
+  animation-delay: 0.6s;
+}
+
+.smoke__puff:nth-child(3) {
+  animation-delay: 1.2s;
+}
+
+@keyframes smoke-rise {
+  0% {
+    opacity: 0.9;
+    transform: translate(0, 0) scale(0.6);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(10px, -64px) scale(3.2);
+  }
+}
+
+/* What a failure mode's `visual.class` means in a part's drawing: burnt black. */
+.canvas__surface .burned,
+.canvas__surface .burned * {
+  fill: #1f1a17 !important;
+  stroke: #0e0b0a !important;
+}
+
+/* A part that is being overloaded right now. */
+.canvas__surface .part--stressed {
+  animation: part-stress 0.9s ease-in-out infinite;
+}
+
+@keyframes part-stress {
+  50% {
+    filter: drop-shadow(0 0 0.9px #ff3d00) drop-shadow(0 0 0.5px #ff3d00);
+  }
+}
+
+.gate__list {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: 1.1rem;
+  margin-bottom: var(--space-2);
+}
+
+.gate__note {
+  margin-top: var(--space-2);
+}
+
+.inspector__condition[data-state='stressed'] {
+  color: #c62828;
+  font-weight: 600;
+}
+
+.inspector__condition[data-state='destroyed'] {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark[data-live='true'],
+  .canvas__surface .part--stressed {
+    animation: none;
+  }
+
+  .smoke {
+    display: none;
+  }
 }

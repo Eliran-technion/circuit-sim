@@ -105,3 +105,29 @@ export {
   type CurrentSourceParams,
   type VoltageSourceParams,
 } from './analog/elements/sources.ts';
+
+export { formatQuantity, quantityName } from './format.ts';
+
+export { PIN_TYPES, type PinType } from './erc/pin-types.ts';
+export { pinPairVerdict, pinTypeName, type PinPairVerdict } from './erc/pin-matrix.ts';
+export type {
+  ErcCircuit,
+  ErcElement,
+  ErcElementRole,
+  ErcPart,
+  ErcPin,
+  ErcPinLimits,
+  ErcPinLogic,
+  ErcWire,
+  ErcWireEnd,
+} from './erc/types.ts';
+export { describeElement } from './erc/describe.ts';
+export { STATIC_RULE_IDS, checkWiring, type StaticRuleId } from './erc/static.ts';
+export {
+  RUNTIME_RULE_IDS,
+  RuntimeRules,
+  SUSTAIN_SECONDS,
+  UNDEFINED_LEVEL_SECONDS,
+  type RuntimeReadings,
+  type RuntimeRuleId,
+} from './erc/runtime.ts';

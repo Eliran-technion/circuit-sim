@@ -347,3 +347,9 @@ export function renameProject(project: Project, name: string): Project {
   const trimmed = name.trim();
   return trimmed === '' || trimmed === project.name ? project : { ...project, name: trimmed };
 }
+
+/** SPEC 11, "Realistic damage": whether overstressed parts fail, or only complain. */
+export function setRealisticDamage(project: Project, realisticDamage: boolean): Project {
+  if (project.settings.realisticDamage === realisticDamage) return project;
+  return { ...project, settings: { ...project.settings, realisticDamage } };
+}

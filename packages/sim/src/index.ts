@@ -61,6 +61,7 @@ export {
   removeParts,
   removeWires,
   renameProject,
+  setRealisticDamage,
   rotateParts,
   setPartControl,
   setPartProperty,
@@ -70,12 +71,15 @@ export {
 export {
   PART_MODEL_ERROR,
   Simulation,
+  PART_DESTROYED,
+  type PartDamage,
   type PartReading,
   type Snapshot,
   type UnsupportedPart,
 } from './run/simulation.ts';
 
 export { WireCurrents } from './run/wire-currents.ts';
+export { checkProject, describeCircuit } from './run/erc-input.ts';
 
 export {
   FRAME_INTERVAL_MS,

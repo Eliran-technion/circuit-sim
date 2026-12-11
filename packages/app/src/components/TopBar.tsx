@@ -172,7 +172,7 @@ export function TopBar() {
               : 'Power the circuit and let it run'
           }
           onClick={() => {
-            useSimStore.getState().run();
+            useSimStore.getState().requestRun();
           }}
         >
           <RunIcon />

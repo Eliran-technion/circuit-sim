@@ -415,12 +415,13 @@ function serverWith(project: Project): { host: TestHost; server: SimulationServe
 }
 
 describe('the run loop', () => {
-  it('does nothing until it is told to run', () => {
+  it('does not run until it is told to: it only reports on the wiring', () => {
     const { host } = serverWith(ledCircuit());
 
     host.pass(100);
 
-    expect(host.frames).toEqual([]);
+    expect(host.frames).toHaveLength(1);
+    expect(host.last).toMatchObject({ status: 'stopped', snapshot: null, wiring: [] });
   });
 
   it('keeps simulation time in step with the wall clock and reports about 30 frames a second', () => {

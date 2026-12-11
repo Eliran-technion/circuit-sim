@@ -1,56 +1,134 @@
-import { useId, useRef, type KeyboardEvent } from 'react';
+import { formatQuantity } from '@circuit-sim/parts';
+import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
+import { countProblems, showProblem, useProblems, type Problem } from '../editor/problems.ts';
+import { useEditorStore } from '../state/editor-store.ts';
 import { useSimStore } from '../state/sim-store.ts';
 import { BOTTOM_TABS, useUiStore, type BottomTabId } from '../state/ui-store.ts';
 
 /** What each tab truthfully has to say while its feature does not exist yet. */
-const EMPTY_STATE: Record<BottomTabId, string> = {
-  problems:
-    'Nothing has run yet. Problems found while the circuit runs are listed here; wiring checks before a run are not part of this build yet.',
+const EMPTY_STATE: Record<Exclude<BottomTabId, 'problems'>, string> = {
   serial: 'No board is running, so there is no serial output.',
   code: 'The firmware editor is not part of this build yet.',
   scope: 'No oscilloscope is connected.',
 };
 
+const SEVERITY_LABEL = { error: 'Error', warning: 'Warning', info: 'Note' } as const;
+
+const STATE_LABEL: Record<Problem['state'], string> = {
+  wiring: 'In the wiring',
+  now: 'Happening now',
+  earlier: 'Earlier in this run',
+};
+
+function ProblemRow({ problem, pointed }: { problem: Problem; pointed: boolean }) {
+  const { issue, state } = problem;
+  const row = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (!pointed) return;
+    row.current?.scrollIntoView({ block: 'nearest' });
+  }, [pointed]);
+  return (
+    <li
+      ref={row}
+      className="issue"
+      data-severity={issue.severity}
+      data-state={state}
+      data-rule={issue.ruleId}
+      aria-current={pointed ? 'true' : undefined}
+    >
+      <button
+        type="button"
+        className="issue__show"
+        title="Show where this is on the bench"
+        onClick={() => {
+          useUiStore.getState().pointAtIssue(issue.id);
+          showProblem(issue);
+        }}
+      >
+        <span className="issue__title">
+          {SEVERITY_LABEL[issue.severity]}: {issue.title}
+          {issue.targets.parts.length > 0 && ` (${issue.targets.parts.join(', ')})`}
+        </span>
+        <span className="issue__state">{STATE_LABEL[state]}</span>
+      </button>
+      <span>{issue.explanation}</span>
+      {issue.measured !== undefined && (
+        <span className="issue__measured">
+          Measured {formatQuantity(issue.measured.value, issue.measured.unit)}; the limit is{' '}
+          {formatQuantity(issue.measured.limit, issue.measured.unit)}.
+        </span>
+      )}
+      <span className="issue__suggestion">{issue.suggestion}</span>
+    </li>
+  );
+}
+
 /**
- * What went wrong while the circuit ran: the rules the parts declare for themselves and
- * the solver's own findings, each with its measured value. The static checks and the
- * full panel of SPEC 10 arrive with milestone M5.
+ * Everything that is wrong with the circuit, in one list (SPEC 10): what its wiring
+ * gives away, checked with every edit, and what goes wrong while it runs. Each entry
+ * says what, where, why and what to do, and clicking it shows the place on the bench.
  */
 function Problems() {
-  const issues = useSimStore((state) => state.snapshot?.issues);
+  const problems = useProblems();
   const unsupported = useSimStore((state) => state.unsupported);
-  if (issues === undefined) return <p className="panel__note">{EMPTY_STATE.problems}</p>;
-  if (issues.length === 0 && unsupported.length === 0) {
-    return (
-      <p className="panel__note" role="status">
-        No problems since the circuit was started.
-      </p>
-    );
-  }
+  const running = useSimStore((state) => state.status !== 'stopped');
+  const pointed = useUiStore((state) => state.pointedIssue);
+  const realisticDamage = useEditorStore((state) => state.project.settings.realisticDamage);
+  const summary = countProblems(problems);
+
   return (
-    <ul className="issues" aria-label="Problems">
-      {issues.map((issue) => (
-        <li key={issue.id} className="issue" data-severity={issue.severity}>
-          <span className="issue__title">
-            {issue.severity === 'error'
-              ? 'Error'
-              : issue.severity === 'warning'
-                ? 'Warning'
-                : 'Note'}
-            : {issue.title}
-            {issue.targets.parts.length > 0 && ` (${issue.targets.parts.join(', ')})`}
-          </span>
-          <span>{issue.explanation}</span>
-          <span className="issue__suggestion">{issue.suggestion}</span>
-        </li>
-      ))}
-      {unsupported.map((part) => (
-        <li key={part.instanceId} className="issue" data-severity="info">
-          <span className="issue__title">Note: {part.instanceId} is not simulated</span>
-          <span>{part.reason}</span>
-        </li>
-      ))}
-    </ul>
+    <div className="problems">
+      <div className="problems__bar">
+        <p className="problems__summary" role="status">
+          {summary ??
+            (running
+              ? 'No problems: the wiring is sound, and nothing has gone wrong since the circuit was started.'
+              : 'No problems found in the wiring. What goes wrong while the circuit runs is listed here too.')}
+        </p>
+        <label
+          className="problems__setting"
+          title="When on, a part that is overloaded for too long is destroyed, as a real one would be. When off, it only reports the overload."
+        >
+          <input
+            type="checkbox"
+            checked={realisticDamage}
+            onChange={(event) => {
+              useEditorStore.getState().setRealisticDamage(event.currentTarget.checked);
+            }}
+          />
+          Realistic damage
+        </label>
+      </div>
+      {(problems.length > 0 || unsupported.length > 0) && (
+        <ul className="issues" aria-label="Problems">
+          {problems.map((problem) => (
+            <ProblemRow
+              key={problem.issue.id}
+              problem={problem}
+              pointed={problem.issue.id === pointed}
+            />
+          ))}
+          {unsupported.map((part) => (
+            <li key={part.instanceId} className="issue" data-severity="info">
+              <span className="issue__title">Note: {part.instanceId} is not simulated</span>
+              <span>{part.reason}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** The number of problems, beside the name of their tab. */
+function ProblemCount() {
+  const problems = useProblems();
+  if (problems.length === 0) return null;
+  const worst = problems[0]?.issue.severity ?? 'info';
+  return (
+    <span className="tabs__count" data-severity={worst}>
+      {problems.length}
+    </span>
   );
 }
 
@@ -119,6 +197,7 @@ export function BottomPanel() {
               }}
             >
               {tab.label}
+              {tab.id === 'problems' && <ProblemCount />}
             </button>
           );
         })}

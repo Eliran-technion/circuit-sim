@@ -35,10 +35,12 @@ interface BenchWindow {
       time: number | null;
       speed: number;
       issues: string[];
+      wiring: string[];
       probes: number;
     };
     voltage(instanceId: string, pinId: string): number | null;
     current(instanceId: string, pinId: string): number | null;
+    condition(instanceId: string): string | null;
   };
 }
 
@@ -75,6 +77,14 @@ export async function voltageAt(page: Page, instanceId: string, pinId: string): 
       (window as unknown as BenchWindow).circuitSim?.voltage(instance ?? '', pin ?? '') ??
       Number.NaN,
     [instanceId, pinId],
+  );
+}
+
+/** How a part is faring in the running circuit: "ok", "stressed", "destroyed"; null when stopped. */
+export async function conditionOf(page: Page, instanceId: string): Promise<string | null> {
+  return page.evaluate(
+    (instance) => (window as unknown as BenchWindow).circuitSim?.condition(instance) ?? null,
+    instanceId,
   );
 }
 

@@ -12,6 +12,7 @@ import { useUiStore } from '../state/ui-store.ts';
 import { BenchRenderer } from '../three/bench-renderer.ts';
 import { BenchTools } from './BenchTools.tsx';
 import { PinTooltip } from './PinTooltip.tsx';
+import { ProblemMarks } from './ProblemMarks.tsx';
 import { ProbeLabels, WireTooltip } from './Readings.tsx';
 
 interface Tooltip {
@@ -93,6 +94,12 @@ function Overlays({
             ),
           )
         }
+      />
+      <ProblemMarks
+        scene={scene}
+        // Seen at an angle, a mark belongs over the middle of the part, at its top.
+        placePart={(instanceId, _, centre) => toView(centre, bench.partTop(instanceId))}
+        placePin={(ref, position) => toView(position, bench.anchorHeight({ ref }))}
       />
     </>
   );
@@ -187,6 +194,8 @@ export default function Bench3D() {
     const stopSimulation = useSimStore.subscribe(sync);
     const stopTheme = useUiStore.subscribe((state, previous) => {
       if (state.theme !== previous.theme) bench.applyTheme();
+      // Asked to show a piece of the bench: a problem was clicked.
+      if (state.lookAt !== null && state.lookAt !== previous.lookAt) bench.show(state.lookAt.box);
     });
     const withdrawDebug = exposeDebugApi({
       benchToClient: (point, pin) =>

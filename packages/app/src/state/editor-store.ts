@@ -17,6 +17,7 @@ import {
   removeParts,
   removeWires,
   renameProject,
+  setRealisticDamage,
   setPartControl,
   rotateVector,
   samePin,
@@ -154,6 +155,10 @@ export interface EditorState {
   setControl(instanceId: string, controlId: string, value: Scalar): void;
   setWireColor(wireId: string, color: string): void;
   rename(name: string): void;
+  /** SPEC 11, "Realistic damage": whether overstressed parts fail, or only complain. */
+  setRealisticDamage(on: boolean): void;
+  /** Selects exactly these parts and wires, ending whatever was going on. */
+  select(parts: Iterable<string>, wires?: Iterable<string>): void;
   /** Replaces the whole project: a new one, one opened from a file, one restored at start-up. */
   loadProject(project: Project): void;
   dismissNotice(): void;
@@ -755,6 +760,21 @@ export const useEditorStore = create<EditorState>()((set, get) => {
 
     rename: (name) => {
       commit(renameProject(get().project, name));
+    },
+
+    setRealisticDamage: (on) => {
+      commit(setRealisticDamage(get().project, on));
+    },
+
+    select: (parts, wires = []) => {
+      const { project } = get();
+      const partIds = new Set(project.parts.map((part) => part.instanceId));
+      const wireIds = new Set(project.wires.map((wire) => wire.id));
+      get().cancel();
+      set({
+        selectedParts: new Set([...parts].filter((id) => partIds.has(id))),
+        selectedWires: new Set([...wires].filter((id) => wireIds.has(id))),
+      });
     },
 
     loadProject: (project) => {

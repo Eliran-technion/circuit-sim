@@ -9,6 +9,7 @@ import {
   meshOf,
   movableSolids,
   seatHeight,
+  showBurnt,
   topHeight,
 } from './part-model.ts';
 import { wireLift, wirePath } from './wire-path.ts';
@@ -239,6 +240,71 @@ describe('3D bindings', () => {
 
     expect(materialOf(first.solid('dome')).emissiveIntensity).toBeCloseTo(1.8, 9);
     expect(materialOf(second.solid('dome')).emissive.getHex()).toBe(0);
+  });
+});
+
+describe('a destroyed part (SPEC 11)', () => {
+  const factory = new PartFactory(1, () => undefined);
+  const colours = (object: THREE.Object3D): string[] =>
+    meshesOf(object).map((mesh) =>
+      (mesh.material as THREE.MeshStandardMaterial).color.getHexString(),
+    );
+  const brightness = (mesh: THREE.Mesh): number => {
+    const { r, g, b } = (mesh.material as THREE.MeshStandardMaterial).color;
+    return (r + g + b) / 3;
+  };
+
+  it('turns to soot, all but its metal leads, and no longer glows', () => {
+    const part = mustLookup('led-5mm-red');
+    const led = factory.instantiate(part);
+    applySolidBindings(movableSolids(led), part, [1, 1]);
+    const metal = meshesOf(led).filter(
+      (mesh) => (mesh.material as THREE.MeshStandardMaterial).metalness > 0.5,
+    );
+    const leads = metal.map((mesh) => mesh.material);
+    expect(metal.length).toBeGreaterThanOrEqual(2);
+
+    showBurnt(led, true);
+
+    for (const mesh of meshesOf(led)) {
+      const material = mesh.material as THREE.MeshStandardMaterial;
+      if (metal.includes(mesh)) continue;
+      expect(brightness(mesh)).toBeLessThan(0.12);
+      expect(material.emissiveIntensity).toBe(0);
+      expect(material.opacity).toBeGreaterThan(0.95);
+    }
+    expect(metal.map((mesh) => mesh.material)).toEqual(leads);
+    // The simulation says "no light" from now on, and that changes nothing.
+    applySolidBindings(movableSolids(led), part, [0, 0]);
+    expect(meshesOf(led).some((mesh) => brightness(mesh) > 0.5 && !metal.includes(mesh))).toBe(
+      false,
+    );
+  });
+
+  it('is whole again when the simulation is reset, exactly as it was', () => {
+    const led = factory.instantiate(mustLookup('led-5mm-red'));
+    const before = colours(led);
+    const materials = meshesOf(led).map((mesh) => mesh.material);
+
+    showBurnt(led, true);
+    showBurnt(led, true);
+    expect(colours(led)).not.toEqual(before);
+    showBurnt(led, false);
+
+    expect(colours(led)).toEqual(before);
+    expect(meshesOf(led).map((mesh) => mesh.material)).toEqual(materials);
+  });
+
+  it('leaves other instances of the same part as they are', () => {
+    const part = mustLookup('resistor');
+    const burnt = factory.instantiate(part);
+    const other = factory.instantiate(part);
+    const before = colours(other);
+
+    showBurnt(burnt, true);
+
+    expect(colours(other)).toEqual(before);
+    expect(colours(burnt)).not.toEqual(before);
   });
 });
 

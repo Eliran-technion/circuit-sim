@@ -1,3 +1,4 @@
+import type { Bounds } from '@circuit-sim/sim';
 import { create } from 'zustand';
 import {
   applyTheme,
@@ -30,6 +31,13 @@ interface UiState {
   bottomTab: BottomTabId;
   view: BenchView;
   saveState: SaveState;
+  /**
+   * A piece of the bench the active view is asked to bring into sight. Each request is
+   * a new object, so asking for the same piece twice works twice.
+   */
+  lookAt: { readonly box: Bounds } | null;
+  /** The problem the Problems panel is asked to point out, by issue id. */
+  pointedIssue: string | null;
   /** The user's explicit choice: applied and remembered. */
   toggleTheme: () => void;
   /** The operating system changed theme: followed only while the user has not chosen. */
@@ -37,6 +45,9 @@ interface UiState {
   selectBottomTab: (id: BottomTabId) => void;
   setView: (view: BenchView) => void;
   setSaveState: (state: SaveState) => void;
+  showOnBench: (box: Bounds) => void;
+  /** Opens the Problems panel at one problem; null stops pointing. */
+  pointAtIssue: (issueId: string | null) => void;
 }
 
 /** Layout and appearance state of the shell. Never holds electrical values. */
@@ -45,6 +56,18 @@ export const useUiStore = create<UiState>()((set, get) => ({
   bottomTab: 'problems',
   view: '2d',
   saveState: 'pending',
+  lookAt: null,
+  pointedIssue: null,
+
+  showOnBench: (box) => {
+    set({ lookAt: { box } });
+  },
+
+  pointAtIssue: (issueId) => {
+    set(
+      issueId === null ? { pointedIssue: null } : { pointedIssue: issueId, bottomTab: 'problems' },
+    );
+  },
 
   toggleTheme: () => {
     const theme: Theme = get().theme === 'dark' ? 'light' : 'dark';

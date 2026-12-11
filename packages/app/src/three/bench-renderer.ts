@@ -8,6 +8,7 @@ import {
   localToBench,
   partBounds,
   pinPosition,
+  type Bounds,
   type PartLookup,
   type Point,
   type Snapshot,
@@ -20,7 +21,14 @@ import { flowSpeed, voltageColor, voltageRange } from '../editor/overlay.ts';
 import type { HitTarget, Scene as BenchScene } from '../editor/scene.ts';
 import type { Mode } from '../state/editor-store.ts';
 import type { Overlay } from '../state/sim-store.ts';
-import { PartFactory, applySolidBindings, movableSolids, seatHeight } from './part-model.ts';
+import {
+  PartFactory,
+  applySolidBindings,
+  movableSolids,
+  seatHeight,
+  showBurnt,
+  topHeight,
+} from './part-model.ts';
 import { wirePath, type WirePoint } from './wire-path.ts';
 
 /** Everything the 3D view shows, as the editor knows it. */
@@ -70,6 +78,8 @@ interface PartEntry {
   readonly key: string;
   /** The solids a binding can reach, by id. */
   readonly solids: ReadonlyMap<string, THREE.Object3D>;
+  /** True while the part is shown burnt (SPEC 11). */
+  charred: boolean;
 }
 
 interface WireEntry {
@@ -384,7 +394,7 @@ export class BenchRenderer {
             ? new THREE.Mesh(this.missingGeometry, this.missingMaterial)
             : this.factory.instantiate(part);
         object.userData.instanceId = instance.instanceId;
-        entry = { object, key, solids: movableSolids(object) };
+        entry = { object, key, solids: movableSolids(object), charred: false };
         this.parts.set(instance.instanceId, entry);
         this.partsGroup.add(object);
       }
@@ -395,6 +405,8 @@ export class BenchRenderer {
       );
       // The bench turns parts clockwise as seen from above; about the up axis that is negative.
       entry.object.rotation.y = -THREE.MathUtils.degToRad(instance.rotation);
+      const reading = snapshot?.parts[instance.instanceId];
+      this.char(entry, reading?.damage?.state === 'destroyed');
       if (part !== undefined && part.solidBindings.length > 0) {
         applySolidBindings(
           entry.solids,
@@ -405,9 +417,18 @@ export class BenchRenderer {
     }
     for (const [instanceId, entry] of this.parts) {
       if (present.has(instanceId)) continue;
+      this.char(entry, false);
       this.partsGroup.remove(entry.object);
       this.parts.delete(instanceId);
     }
+  }
+
+  /** Shows a part burnt, or whole again (SPEC 11). */
+  private char(entry: PartEntry, burnt: boolean): void {
+    if (entry.charred === burnt) return;
+    entry.charred = burnt;
+    showBurnt(entry.object, burnt);
+    this.dirty = true;
   }
 
   private syncWires({ scene, selectedWires, snapshot, overlay }: BenchState): void {
@@ -553,6 +574,14 @@ export class BenchRenderer {
     this.flowMarks.instanceMatrix.needsUpdate = true;
     // The marks move, or have just stopped: either way the picture has changed.
     if (state.running || count > 0) this.dirty = true;
+  }
+
+  /** Height of the top of a part, where a mark on it belongs. */
+  partTop(instanceId: string): number {
+    const scene = this.state?.scene;
+    const definition = scene === undefined ? undefined : this.definitionById(scene, instanceId);
+    if (scene === undefined || definition === undefined) return 0;
+    return this.baseHeight(scene, instanceId) + topHeight(definition);
   }
 
   /** Height at which a probe's label belongs: on its pin, or at the top of its wire. */
@@ -707,6 +736,26 @@ export class BenchRenderer {
     this.viewChanged();
   }
 
+  /**
+   * Turns the camera to a piece of the bench and comes close enough to see it, keeping
+   * the direction it is looking from. It never backs away: what is asked for is to see.
+   */
+  show(box: Bounds): void {
+    const centre = new THREE.Vector3((box.minX + box.maxX) / 2, 0, (box.minY + box.maxY) / 2);
+    const radius = Math.max(32, Math.hypot(box.maxX - box.minX, box.maxY - box.minY) / 2);
+    const halfFov = THREE.MathUtils.degToRad(this.camera.fov / 2);
+    const fit = Math.min(1, this.camera.aspect);
+    const needed = (radius * 1.15) / Math.sin(Math.atan(Math.tan(halfFov) * fit));
+    const offset = this.camera.position.clone().sub(this.controls.target);
+    const distance = Math.max(this.controls.minDistance, Math.min(offset.length(), needed));
+    this.controls.target.copy(centre);
+    this.camera.position.copy(centre).addScaledVector(offset.normalize(), distance);
+    this.camera.lookAt(centre);
+    this.controls.update();
+    this.dirty = true;
+    this.viewChanged();
+  }
+
   /** Size of one screen pixel on the bench at the point the camera looks at, mm. */
   pixelSize(): number {
     const distance = this.camera.position.distanceTo(this.controls.target);
@@ -842,6 +891,11 @@ export class BenchRenderer {
     this.resizeObserver.disconnect();
     this.controls.dispose();
     for (const [wireId, entry] of this.wires) this.removeWire(wireId, entry);
+    // Burnt parts hold materials of their own.
+    for (const entry of this.parts.values()) {
+      entry.charred = true;
+      this.char(entry, false);
+    }
     for (const geometry of this.overlayGeometry) geometry.dispose();
     this.factory.dispose();
     this.ground.geometry.dispose();

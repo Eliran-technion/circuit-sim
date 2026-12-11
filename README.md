@@ -8,11 +8,12 @@ The full product and technical specification is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Status
 
-Milestone **M4** — circuits run. Build a circuit on the bench in the 2D or the 3D view, press Run,
-and it is simulated in real time: LEDs glow with their current, a potentiometer dims them as you
-turn it, a button switches a motor through a transistor. Voltage and current can be read on every
-pin and wire, shown as colour or motion on the wires, or pinned down with a probe. Still to come:
-checks before a run and damage (M5), instruments (M6), custom parts (M7), digital and scripted
+Milestone **M5** — the circuit is checked, and mistakes have consequences. Build a circuit on
+the bench in the 2D or the 3D view and its wiring is checked as you draw it: an LED without a
+resistor, a part in backwards, a wire that leads nowhere are marked on the bench and explained
+under Problems, with numbers and a way to fix them. Press Run and the circuit is simulated in
+real time; a part that is overloaded for too long is destroyed, as a real one would be, and the
+panel says what did it. Still to come: instruments (M6), custom parts (M7), digital and scripted
 parts (M8) and microcontrollers (M9). Progress notes for each milestone are in
 [docs/progress/](docs/progress/).
 

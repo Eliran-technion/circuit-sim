@@ -1,6 +1,13 @@
-import type { PinRef } from '@circuit-sim/core';
-import type { Project, SimulationStatus, Snapshot, UnsupportedPart } from '@circuit-sim/sim';
+import type { Issue, PinRef } from '@circuit-sim/core';
+import {
+  checkProject,
+  type Project,
+  type SimulationStatus,
+  type Snapshot,
+  type UnsupportedPart,
+} from '@circuit-sim/sim';
 import { create } from 'zustand';
+import { lookupPart } from '../library/catalog.ts';
 import { SimClient } from '../sim/sim-client.ts';
 import { useEditorStore } from './editor-store.ts';
 
@@ -19,6 +26,24 @@ export interface SimState {
   /** The latest readings; null while stopped. Never computed on this side (SPEC 5). */
   readonly snapshot: Snapshot | null;
   readonly unsupported: readonly UnsupportedPart[];
+  /**
+   * What the wiring alone gives away (SPEC 10.2), most serious first. Kept up to date
+   * with every edit, running or not.
+   */
+  readonly wiring: readonly Issue[];
+  /**
+   * What has gone wrong since the circuit was started (SPEC 10.3, 10.4, 11). The same
+   * list as the snapshot's, but replaced only when what it says changes, so that what
+   * shows it is not redrawn with every frame.
+   */
+  readonly issues: readonly Issue[];
+  /** Ids of those among `issues` whose cause is present right now. */
+  readonly active: readonly string[];
+  /**
+   * The wiring errors Run was pressed in spite of, while the user is being asked what
+   * to do about them (SPEC 10.5); null when no question is open.
+   */
+  readonly gate: readonly Issue[] | null;
   readonly overlay: Overlay;
   /** True while the next click on a pin or a wire places a probe instead of editing. */
   readonly probing: boolean;
@@ -26,16 +51,47 @@ export interface SimState {
   /** Why the simulation stopped by itself, if it did. */
   readonly crash: string | null;
 
+  /**
+   * What the Run button does: starts the circuit, unless its wiring has errors; then it
+   * asks first (SPEC 10.5).
+   */
+  requestRun(): void;
+  /** The answer to that question: run anyway, or go back and fix the wiring first. */
+  answerGate(runAnyway: boolean): void;
   run(): void;
   pause(): void;
   step(): void;
   /** Stops and forgets every reading. */
   reset(): void;
+  /** Has the wiring of the project checked now. Edits are checked by themselves. */
+  checkNow(): void;
   setOverlay(overlay: Overlay): void;
   setProbing(probing: boolean): void;
   /** Adds a probe, or removes the one that is already there. */
   toggleProbe(target: { ref: PinRef } | { wireId: string }): void;
   removeProbe(id: string): void;
+}
+
+const NO_ISSUES: readonly Issue[] = [];
+const NO_IDS: readonly string[] = [];
+
+/** True when two lists of issues say the same thing. */
+function sameIssues(a: readonly Issue[], b: readonly Issue[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every((issue, index) => {
+      const other = b[index];
+      return (
+        other?.id === issue.id &&
+        other.severity === issue.severity &&
+        other.explanation === issue.explanation
+      );
+    })
+  );
+}
+
+function sameIds(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((id, index) => id === b[index]);
 }
 
 let client: SimClient | null = null;
@@ -58,15 +114,27 @@ export const useSimStore = create<SimState>()((set, get) => {
     if (client !== null) return client;
     client = new SimClient(
       (frame) => {
+        const before = get();
+        const issues = frame.snapshot?.issues ?? NO_ISSUES;
+        const active = frame.snapshot?.active ?? NO_IDS;
         set({
           status: frame.status,
           speed: frame.speed,
           snapshot: frame.snapshot,
           unsupported: frame.unsupported,
+          wiring: sameIssues(before.wiring, frame.wiring) ? before.wiring : frame.wiring,
+          issues: sameIssues(before.issues, issues) ? before.issues : issues,
+          active: sameIds(before.active, active) ? before.active : active,
         });
       },
       (reason) => {
-        set({ status: 'stopped', snapshot: null, crash: reason });
+        set({
+          status: 'stopped',
+          snapshot: null,
+          issues: NO_ISSUES,
+          active: NO_IDS,
+          crash: reason,
+        });
       },
     );
     sent = null;
@@ -76,9 +144,10 @@ export const useSimStore = create<SimState>()((set, get) => {
         // Another project was opened: what was running belongs to the old one.
         projectId = state.project.id;
         if (get().status !== 'stopped') get().reset();
-        return;
+        set({ gate: null });
       }
-      if (get().status !== 'stopped') sync();
+      // Every edit is sent, running or not: the wiring is checked as it is drawn.
+      sync();
     });
     return client;
   };
@@ -88,14 +157,37 @@ export const useSimStore = create<SimState>()((set, get) => {
     speed: 0,
     snapshot: null,
     unsupported: [],
+    wiring: NO_ISSUES,
+    issues: NO_ISSUES,
+    active: NO_IDS,
+    gate: null,
     overlay: 'plain',
     probing: false,
     probes: [],
     crash: null,
 
+    requestRun: () => {
+      if (get().status === 'stopped') {
+        // Checked here and now, so that the answer is about the bench as it stands.
+        const errors = checkProject(useEditorStore.getState().project, lookupPart).filter(
+          (issue) => issue.severity === 'error',
+        );
+        if (errors.length > 0) {
+          set({ gate: errors });
+          return;
+        }
+      }
+      get().run();
+    },
+
+    answerGate: (runAnyway) => {
+      set({ gate: null });
+      if (runAnyway) get().run();
+    },
+
     run: () => {
       const simulation = connect();
-      set({ crash: null });
+      set({ crash: null, gate: null });
       sync();
       simulation.command('run');
     },
@@ -114,7 +206,12 @@ export const useSimStore = create<SimState>()((set, get) => {
     reset: () => {
       client?.command('reset');
       // Shown at once; the simulation's own confirmation follows.
-      set({ status: 'stopped', snapshot: null, speed: 0 });
+      set({ status: 'stopped', snapshot: null, speed: 0, issues: NO_ISSUES, active: NO_IDS });
+    },
+
+    checkNow: () => {
+      connect();
+      sync();
     },
 
     setOverlay: (overlay) => {
@@ -156,6 +253,15 @@ export const useSimStore = create<SimState>()((set, get) => {
     },
   };
 });
+
+/**
+ * Opens the connection to the simulation and sends it the project, so that the wiring
+ * is checked from the first moment and not only once the circuit runs.
+ */
+export function startSimulation(): void {
+  // Running does the connecting; stopped, there is nothing to run, only to check.
+  useSimStore.getState().checkNow();
+}
 
 /** Ends the connection to the simulation. For tests, and for leaving the page. */
 export function disconnectSimulation(): void {

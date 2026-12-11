@@ -16,9 +16,9 @@ interface Watched {
  * Evaluates the rules a part declares for itself (SPEC 10.3) and turns the ones that
  * fire into issues with real numbers in them.
  *
- * This is the part-rule half of the rule engine. The generic static and runtime rules,
- * and what damage does to a part, belong to milestone M5; until then a rule's `effect`
- * is recorded on the issue's timing but not applied.
+ * This is the part-rule half of the rule engine. The generic static and runtime rules
+ * are in `core` (`erc/`); what a rule's `effect` does to the part once the rule has held
+ * for long enough is applied by the simulation (`PartInstance.failAs`, SPEC 11).
  */
 export class RuleMonitor {
   private readonly instance: PartInstance;

@@ -37,8 +37,12 @@ export interface DebugApi extends ViewApi {
     time: number | null;
     speed: number;
     issues: string[];
+    /** Rule ids of what the wiring check has found. */
+    wiring: string[];
     probes: number;
   };
+  /** How a part is faring in the running circuit: "ok", "stressed" or "destroyed"; null when not running. */
+  condition(instanceId: string): string | null;
   /** Voltage of the net a pin is on, or null when there is no reading. */
   voltage(instanceId: string, pinId: string): number | null;
   /** Current flowing into a part at a pin, or null when there is no reading. */
@@ -75,9 +79,14 @@ export function exposeDebugApi(view: ViewApi): () => void {
         status: state.status,
         time: state.snapshot?.time ?? null,
         speed: state.speed,
-        issues: (state.snapshot?.issues ?? []).map((issue) => issue.ruleId),
+        issues: state.issues.map((issue) => issue.ruleId),
+        wiring: state.wiring.map((issue) => issue.ruleId),
         probes: state.probes.length,
       };
+    },
+    condition: (instanceId) => {
+      const part = useSimStore.getState().snapshot?.parts[instanceId];
+      return part === undefined ? null : (part.damage?.state ?? 'ok');
     },
     voltage: (instanceId, pinId) => {
       const net = sceneOf(project(), lookupPart).nets.netOf({ instanceId, pinId });

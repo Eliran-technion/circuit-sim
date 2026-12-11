@@ -397,6 +397,39 @@ export class PartFactory {
   }
 }
 
+/** What is left of a surface that has burnt: soot. */
+const SOOT = new THREE.Color(0x15110e);
+
+/**
+ * Shows a part burnt, or whole again (SPEC 11): everything of it that is not metal
+ * turns to soot and stops glowing; the leads stay as they were. Each burnt mesh gets a
+ * material of its own for the time, so that bindings go on working on it and other
+ * instances of the part are left alone.
+ */
+export function showBurnt(object: THREE.Object3D, burnt: boolean): void {
+  object.traverse((child) => {
+    const mesh = meshOf(child);
+    if (mesh === undefined || mesh.userData.decal === true) return;
+    const whole: unknown = mesh.userData.whole;
+    if (whole instanceof THREE.Material) {
+      materialOf(mesh).dispose();
+      mesh.material = whole;
+      delete mesh.userData.whole;
+    }
+    const material = mesh.material;
+    if (!burnt || !(material instanceof THREE.MeshStandardMaterial)) return;
+    if (material.metalness > 0.5) return;
+    const soot = material.clone();
+    soot.color.lerp(SOOT, 0.94);
+    soot.emissive.setScalar(0);
+    soot.emissiveIntensity = 0;
+    soot.roughness = 0.95;
+    soot.opacity = Math.max(material.opacity, 0.96);
+    mesh.userData.whole = material;
+    mesh.material = soot;
+  });
+}
+
 /** The solids of a part's object that a binding can reach, by id. */
 export function movableSolids(object: THREE.Object3D): Map<string, THREE.Object3D> {
   const solids = new Map<string, THREE.Object3D>();

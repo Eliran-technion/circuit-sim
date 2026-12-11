@@ -27,6 +27,7 @@ provide(globalThis, 'ResizeObserver', ResizeObserverStub);
 provide(Element.prototype, 'setPointerCapture', () => undefined);
 provide(Element.prototype, 'releasePointerCapture', () => undefined);
 provide(Element.prototype, 'hasPointerCapture', () => false);
+provide(Element.prototype, 'scrollIntoView', () => undefined);
 provide(document, 'elementFromPoint', () => null);
 provide(document, 'elementsFromPoint', () => []);
 
