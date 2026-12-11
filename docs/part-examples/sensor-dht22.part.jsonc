@@ -1,0 +1,176 @@
+// REFERENCE PART 4 of 6: a sensor with controls and a protocol, as a behavior script.
+// Shows: controls that stand for the physical quantity measured, an open-drain data pin
+// with logic levels, a no-connect pin, and a script that answers the host.
+// Script-driven parts are simulated from app milestone M8 on; before that they load and
+// can be wired and checked, and are reported as "not simulated".
+{
+  "schemaVersion": "1.2",
+  "id": "example-dht22",
+  "version": "1.0.0",
+  "meta": {
+    "name": "DHT22 temperature and humidity sensor (example)",
+    "manufacturer": "Aosong",
+    "mpn": "AM2302",
+    "category": "sensors",
+    "tags": ["sensor", "temperature", "humidity", "dht22", "am2302", "single-wire"],
+    "description": "Digital temperature and humidity sensor with a single-wire protocol. Set the temperature and humidity it reads with its controls.",
+    "author": "Circuit Sim authoring kit",
+    "notes": "Supply 3.3 to 6 V. The supply current is a fixed 1.5 mA while measuring is not modelled (a 3.3 kΩ load stands in for it). Readings are exact: the datasheet accuracy of ±0.5 °C and ±2 % RH is not simulated. DATA needs a pull-up (4.7 kΩ to 10 kΩ) as in the datasheet's typical circuit; the generic PIN-INPUT-FLOATING check reports a missing one.",
+  },
+  // What the sensor reads. The user sets them while the circuit runs; the script reads ctx.ctl.
+  "controls": [
+    {
+      "id": "temperature",
+      "label": "Temperature",
+      "type": "slider",
+      "min": -40,
+      "max": 80,
+      "step": 0.1,
+      "default": 22,
+      "unit": "°C",
+    },
+    {
+      "id": "humidity",
+      "label": "Relative humidity",
+      "type": "slider",
+      "min": 0,
+      "max": 100,
+      "step": 0.1,
+      "default": 45,
+      "unit": "%",
+    },
+  ],
+  "pins": [
+    {
+      "id": "VCC",
+      "name": "VCC",
+      "number": "1",
+      "type": "power_in",
+      "position": {
+        "x": 3.65,
+        "y": 23.4,
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 6,
+      },
+      "operating": {
+        "vMin": 3.3,
+        "vMax": 6,
+      },
+    },
+    {
+      "id": "DATA",
+      "name": "Data",
+      "number": "2",
+      "type": "bidirectional",
+      "position": {
+        "x": 6.19,
+        "y": 23.4,
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 6,
+      },
+      // Thresholds as fractions of VCC (relativeTo). rOut is how hard the sensor pulls low.
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC",
+        "vol": 0.4,
+        "rOut": 50,
+      },
+    },
+    // Pin 3 of the DHT22 is not connected: "no_connect" makes wiring it an error.
+    {
+      "id": "NC",
+      "name": "Not connected",
+      "number": "3",
+      "type": "no_connect",
+      "position": {
+        "x": 8.73,
+        "y": 23.4,
+      },
+    },
+    {
+      "id": "GND",
+      "name": "Ground",
+      "number": "4",
+      "type": "ground",
+      "position": {
+        "x": 11.27,
+        "y": 23.4,
+      },
+      "required": true,
+    },
+  ],
+  "visual": {
+    "widthMm": 15.1,
+    "heightMm": 25,
+    "svg": "<svg viewBox='0 0 151 250' xmlns='http://www.w3.org/2000/svg'><rect id='body' x='2' y='2' width='147' height='200' rx='8' fill='#f5f5f5' stroke='#9aa0a6' stroke-width='2'/><g fill='#cfd3d8'><rect x='20' y='20' width='111' height='12' rx='3'/><rect x='20' y='44' width='111' height='12' rx='3'/><rect x='20' y='68' width='111' height='12' rx='3'/><rect x='20' y='92' width='111' height='12' rx='3'/><rect x='20' y='116' width='111' height='12' rx='3'/></g><text x='75.5' y='170' font-family='sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='#2b2f36'>DHT22</text><text id='reading' x='75.5' y='192' font-family='monospace' font-size='16' text-anchor='middle' fill='#5f6670'></text><path d='M36.5 202 V234 M61.9 202 V234 M87.3 202 V234 M112.7 202 V234' stroke='#b0b4b8' stroke-width='5'/></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true,
+    },
+    "bindings": [
+      {
+        "selector": "#reading",
+        "attr": "opacity",
+        "expr": "1",
+      },
+    ],
+  },
+  "model": {
+    "kind": "behavioral",
+    "language": "js",
+    // One JavaScript module as a string: "export default" an object with the callbacks.
+    // No import, no network, no timers but ctx.after(); ctx.time is the simulation time.
+    // Readable copy of the script, with line breaks: see the guide, section 18.
+    "source": "// DHT22 single-wire protocol. The host pulls DATA low for at least 1 ms, then lets go;\n// the sensor answers 80 us low, 80 us high, then 40 bits: each 50 us low followed by\n// 26 us high (a 0) or 70 us high (a 1); then 50 us low and it lets go.\nfunction frame(ctx) {\n  const humidity = Math.round(ctx.ctl.humidity * 10);\n  const t = Math.round(Math.abs(ctx.ctl.temperature) * 10);\n  const temperature = ctx.ctl.temperature < 0 ? t | 0x8000 : t;\n  const bytes = [humidity >> 8, humidity & 255, temperature >> 8, temperature & 255];\n  bytes.push((bytes[0] + bytes[1] + bytes[2] + bytes[3]) & 255);\n  const segments = [[30e-6, true], [80e-6, false], [80e-6, true]];\n  for (const byte of bytes) {\n    for (let bit = 7; bit >= 0; bit--) {\n      segments.push([50e-6, false], [(byte >> bit) & 1 ? 70e-6 : 26e-6, true]);\n    }\n  }\n  segments.push([50e-6, false]);\n  return segments;\n}\n\nexport default {\n  init(ctx) {\n    const data = ctx.pin('DATA');\n    data.mode('open_drain');\n    data.write(true); // let go: the pull-up holds the line high\n    data.watch({ edge: 'both' });\n    ctx.state.lowSince = null;\n    ctx.state.busy = false;\n  },\n  onPinChange(ctx, pin) {\n    if (pin !== 'DATA' || ctx.state.busy) return;\n    const level = ctx.pin('DATA').read();\n    if (level === false) {\n      ctx.state.lowSince = ctx.time;\n      return;\n    }\n    if (level !== true || ctx.state.lowSince === null) return;\n    const held = ctx.time - ctx.state.lowSince;\n    ctx.state.lowSince = null;\n    if (held < 0.0008) return; // not a start signal\n    ctx.state.busy = true;\n    let at = 0;\n    for (const [duration, level] of frame(ctx)) {\n      ctx.after(at, (c) => c.pin('DATA').write(level));\n      at += duration;\n    }\n    ctx.after(at, (c) => { c.pin('DATA').write(true); c.state.busy = false; });\n  },\n};",
+  },
+  // Runs from milestone M8 on; until then it is reported as not run, which is allowed.
+  "selfTests": [
+    {
+      "name": "Lets go of DATA when idle: the pull-up holds it high",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5,
+            },
+          },
+          {
+            "ref": "RP",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000,
+            },
+          },
+          {
+            "ref": "DUT",
+            "self": true,
+          },
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC", "RP.1"],
+          ["RP.2", "DUT.DATA"],
+          ["DUT.GND", "V1.-"],
+        ],
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "V('DUT.DATA', 'DUT.GND')",
+          "min": 4.9,
+          "max": 5.01,
+        },
+      ],
+    },
+  ],
+}

@@ -7,10 +7,12 @@ interface DialogProps {
   readonly actions: ReactNode;
   /** Escape or a click outside the dialog. */
   readonly onDismiss: () => void;
+  /** For a dialog with a lot to show: wider, and its body scrolls. */
+  readonly wide?: boolean;
 }
 
 /** A small modal dialog for questions that must be answered before going on. */
-export function Dialog({ title, children, actions, onDismiss }: DialogProps) {
+export function Dialog({ title, children, actions, onDismiss, wide = false }: DialogProps) {
   const titleId = useId();
   const bodyId = useId();
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -31,7 +33,7 @@ export function Dialog({ title, children, actions, onDismiss }: DialogProps) {
       }}
     >
       <div
-        className="dialog"
+        className={wide ? 'dialog dialog--wide' : 'dialog'}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}

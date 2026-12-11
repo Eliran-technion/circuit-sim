@@ -1516,3 +1516,155 @@ select {
     height: auto;
   }
 }
+
+/* ---------- Custom parts: importing and managing them (SPEC 15) ---------- */
+
+.library__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.library__import,
+.library__export {
+  min-height: 1.9rem;
+  padding: 0 var(--space-2);
+  font-size: var(--text-small);
+}
+
+.library__export {
+  justify-self: start;
+  margin-top: var(--space-2);
+}
+
+.library__items > li {
+  position: relative;
+}
+
+.library-item__manage {
+  position: absolute;
+  top: 50%;
+  right: var(--space-1);
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.library-item__manage:hover,
+.library-item__manage:focus-visible {
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+/* The card can be long: the dialog keeps to the window and its body scrolls, so the buttons
+   are always on screen. */
+.dialog--wide {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(44rem, 100%);
+  max-height: min(88vh, 60rem);
+}
+
+.dialog--wide .dialog__body {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.part-card {
+  display: grid;
+  gap: var(--space-3);
+  color: var(--ink);
+}
+
+.part-card__head {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.part-card__drawing {
+  width: 9rem;
+  height: 9rem;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--mat);
+}
+
+.part-card__facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px var(--space-3);
+  margin: 0;
+}
+
+.part-card__facts dt {
+  color: var(--ink-muted);
+}
+
+.part-card__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.part-card__heading {
+  margin-bottom: var(--space-1);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.part-card__list {
+  display: grid;
+  gap: 2px;
+  padding-left: 1.1rem;
+}
+
+.part-card__list li[data-status='failed'],
+.part-card__list li[data-status='error'] {
+  color: #c62828;
+}
+
+.part-card__notice {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid #b26a00;
+  border-radius: var(--radius-control);
+  background: rgb(255 179 0 / 12%);
+}
+
+.part-card__refusal {
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid #c62828;
+  border-radius: var(--radius-control);
+  background: rgb(198 40 40 / 10%);
+  color: var(--ink);
+}
+
+.part-card__errors {
+  display: grid;
+  gap: var(--space-1);
+  padding-left: 1.1rem;
+  color: var(--ink);
+}
+
+.part-card__errors code {
+  font-weight: 600;
+}
+
+.button--danger {
+  border-color: #c62828;
+  background: #c62828;
+  color: #fff;
+}

@@ -1,0 +1,96 @@
+{
+  "id": "m7-acceptance",
+  "name": "Light sensor from the guide",
+  "schemaVersion": 1,
+  "parts": [
+    {
+      "instanceId": "BAT1",
+      "partId": "battery-9v",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": -40,
+        "y": 10
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R1",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 10,
+        "y": -10
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 10000
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "U1",
+      "partId": "ldr-gl5528",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 40,
+        "y": 15
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "instanceId": "BAT1",
+        "pinId": "+"
+      },
+      "to": {
+        "instanceId": "R1",
+        "pinId": "1"
+      },
+      "color": "#d32f2f",
+      "path": []
+    },
+    {
+      "id": "w2",
+      "from": {
+        "instanceId": "R1",
+        "pinId": "2"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "1"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w3",
+      "from": {
+        "instanceId": "U1",
+        "pinId": "2"
+      },
+      "to": {
+        "instanceId": "BAT1",
+        "pinId": "-"
+      },
+      "color": "#212121",
+      "path": []
+    }
+  ],
+  "firmware": {
+    "files": []
+  },
+  "embeddedPartDefs": [],
+  "settings": {
+    "realisticDamage": true
+  }
+}

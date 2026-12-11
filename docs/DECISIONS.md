@@ -802,3 +802,90 @@ it too.
 - USB 5 V and wall-adapter supplies (SPEC 13) are plain parts and come with the rest of the
   P0 library in M10; the 9 V battery exists since M3.
 - The logic analyzer is P1 in SPEC 13 and is not planned for the first release.
+
+## Milestone M7
+
+### D83. Where the app finds parts, and which wins
+
+A part comes from one of four places, all through the same loader: the built-in library, the
+repository's `public/parts/` (SPEC 15.7), the user's library kept in IndexedDB (SPEC 15.4), or
+a project that embeds it. When two places know the same id, the more permanent one wins:
+built-in, then repository, then the user's library, then a project's copy. A user's part
+cannot take the id of a built-in or repository part; the import says so and suggests another
+id. Built-in parts are not embedded in saved projects; all others are, so a project opened
+elsewhere keeps working (SPEC 15.5).
+
+### D84. `public/parts/` is listed at build time
+
+A static site cannot list a folder. A small Vite plugin writes `parts/index.json` with the
+names of the `.part.json` files in `packages/app/public/parts/` (served by the dev server as
+well), and the app fetches the list and the files at start-up. A broken file there is reported
+in a notice and left out. `npm run parts:check` validates the folder with the library.
+
+### D85. Importing: what is checked, what can be added
+
+The file is loaded and its self-tests are run before anything is shown. A file that is not a
+valid part is listed with every error and its path, and nothing is added. A part whose
+self-test fails or cannot run is refused (SPEC 8.10: "self-tests pass"). A self-test of a kind
+of part this build cannot simulate yet (scripts before M8, boards before M9) is shown as "not
+run in this build" and does not block the import; the command-line tool reports it the same
+way (it used to count as a failure).
+
+### D86. Same id: Replace, Keep both, Cancel
+
+SPEC 15.5 names the choice for "same id, higher version". The same three buttons are offered
+for any other definition with the id already in the user's library, with the versions stated
+(newer, older, or the same number with different contents). An identical file is recognised
+and nothing is offered. "Keep both" adds the file under `<id>-v<major>-<minor>-<patch>` and
+names it "<name> (<version>)". "Duplicate" adds `<id>-copy` named "<name> (copy)". Deleting a
+part that the open project uses keeps the project's copy, marked "Project" in the library.
+
+### D87. Export all is a stored zip
+
+"Export all custom parts" (SPEC 15.6) writes a zip archive without compression: a few
+kilobytes of text need none, every tool reads it, and no dependency is needed. Names are UTF-8.
+
+### D88. Comments and trailing commas are tolerated in a part file
+
+The format stays JSON. The loader removes `//` and `/* */` comments and commas before a
+closing bracket before parsing, keeping line and column numbers, so that the commented
+reference parts (`docs/part-examples/*.part.jsonc`) load as they are and an author's habits
+do not stop an import. Nothing else beyond JSON is accepted. The command-line tool also picks
+up `.part.jsonc` files in a folder.
+
+### D89. A part's own rule replaces the generic wiring check of the same id
+
+The runtime checks already stood back for a part that declares a rule with the same id
+(D69). The wiring checks now do the same, so that the guide can promise it in one sentence.
+
+### D90. The authoring kit is tested against the code
+
+`tests/authoring-kit.test.ts` (SPEC 19.5): every complete part in the guide (fenced as
+`json part`) loads without warnings and passes its self-tests; every JSON snippet parses; every
+element type, expression function, pin type, category, control type, model kind and schema
+field the code knows appears in the guide; every reference part loads as it is and passes
+what this build can run; the checklist covers every block of a file.
+
+### D91. The acceptance test of M7 was run by an author who saw only the guide
+
+A separate agent was given `COMPONENT_FORMAT.md`, the checklist, the reference parts and the
+datasheet figures of a GL5528 photoresistor, and no access to the code. Its file validated on
+the first run. It is kept as `e2e/fixtures/acceptance-ldr-gl5528.part.json` and the browser
+test imports it through the app, runs it in a circuit and turns its light level. The agent's
+list of unclear points led to these additions to the guide: when a part's own rule replaces
+`PART-OVERPOWER`, how to rate the voltage across a two-lead part, what unset controls are in a
+self-test, what `P()` means there, how arithmetic behaves at 0, a pattern for a resistance
+that follows a control, and what to do without a datasheet address.
+
+### D92. Found while testing: the part tool exited before checking a script
+
+The command-line tool ran the script check in a worker thread that it had detached from Node's
+event loop, so with a part that has a script the process ended before the answer arrived. Its
+tests ran inside a live test process, which hid this. The worker now keeps the process alive
+until the tool disposes of it, and a test runs the real command on a scripted part.
+
+### D93. Found while testing: a long dialog hid its buttons
+
+The import card of a part with many pins and tests was taller than the window, and the
+dialog's buttons were pushed below it, out of reach. The wide dialog now keeps to the window
+and scrolls its body.

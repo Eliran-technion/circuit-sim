@@ -60,8 +60,8 @@ function localTransport(onFrame: (frame: Frame) => void): Transport {
  */
 export class SimClient {
   private readonly transport: Transport;
-  /** Part definitions the simulation already has, by id and version. */
-  private readonly known = new Set<string>();
+  /** The definitions the simulation already has. A part replaced in the library is another object. */
+  private readonly known = new WeakSet<object>();
 
   constructor(onFrame: (frame: Frame) => void, onCrash: (reason: string) => void) {
     let transport: Transport;
@@ -79,10 +79,8 @@ export class SimClient {
     const definitions = [];
     for (const part of project.parts) {
       const definition = lookupPart(part.partId)?.definition;
-      if (definition === undefined) continue;
-      const key = `${definition.id}@${definition.version}`;
-      if (this.known.has(key)) continue;
-      this.known.add(key);
+      if (definition === undefined || this.known.has(definition)) continue;
+      this.known.add(definition);
       definitions.push(definition);
     }
     if (definitions.length > 0) this.transport.send({ type: 'definitions', definitions });

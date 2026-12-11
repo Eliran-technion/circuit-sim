@@ -16,7 +16,7 @@ export function createNodeSandboxWorker(): SandboxWorker {
   };
   worker.on('message', (message: GuestToHost) => adapter.onMessage?.(message));
   worker.on('error', (error) => adapter.onError?.(error));
-  // A worker that is not doing anything must not keep the command-line tool alive.
-  worker.unref();
+  // The worker keeps the process alive while a script is being checked: unreferenced,
+  // Node would exit before the answer came. The tool terminates it when it is done.
   return adapter;
 }

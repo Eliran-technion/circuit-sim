@@ -704,6 +704,17 @@ describe('checkWiring', () => {
     );
   });
 
+  it('leaves a check to a part that has a rule of its own with the same id', () => {
+    const bare = [battery('BAT1', 'plus', 'gnd'), led('LED1', 'plus', 'gnd')];
+    const own = [
+      battery('BAT1', 'plus', 'gnd'),
+      { ...led('LED1', 'plus', 'gnd'), ownRules: ['LED-NO-SERIES-RESISTANCE'] },
+    ];
+
+    expect(idsOf(checkWiring(circuit(bare)))).toEqual(['LED-NO-SERIES-RESISTANCE']);
+    expect(checkWiring(circuit(own))).toEqual([]);
+  });
+
   it('takes a bench supply for the rail it is set to', () => {
     const fine = checkWiring(
       circuit([benchSupply('PS1', 'vcc', 'gnd', 5, 1), chip('U1', 'vcc', 'gnd')]),

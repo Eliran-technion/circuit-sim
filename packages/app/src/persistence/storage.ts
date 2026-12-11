@@ -8,6 +8,8 @@ import { parseProject, serializeProject, type Project } from '@circuit-sim/sim';
 const DATABASE = 'circuit-sim';
 const PROJECTS = 'projects';
 const SETTINGS = 'settings';
+/** The user's own parts (SPEC 15.4), each as the text of its part file, by part id. */
+const PARTS = 'parts';
 const LAST_PROJECT = 'lastProjectId';
 
 function request<T>(source: IDBRequest<T>): Promise<T> {
@@ -27,11 +29,13 @@ function open(): Promise<IDBDatabase | null> {
   opening ??= (async () => {
     if (!('indexedDB' in globalThis)) return null;
     try {
-      const opened = globalThis.indexedDB.open(DATABASE, 1);
+      // Version 2 added the store of the user's parts.
+      const opened = globalThis.indexedDB.open(DATABASE, 2);
       opened.onupgradeneeded = () => {
         const database = opened.result;
         if (!database.objectStoreNames.contains(PROJECTS)) database.createObjectStore(PROJECTS);
         if (!database.objectStoreNames.contains(SETTINGS)) database.createObjectStore(SETTINGS);
+        if (!database.objectStoreNames.contains(PARTS)) database.createObjectStore(PARTS);
       };
       return await request(opened);
     } catch {
@@ -79,5 +83,58 @@ export async function loadLastProject(): Promise<Project | null> {
     return parsed.ok ? parsed.project : null;
   } catch {
     return null;
+  }
+}
+
+function finished(transaction: IDBTransaction): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    transaction.oncomplete = () => {
+      resolve();
+    };
+    transaction.onerror = () => {
+      reject(transaction.error ?? new Error('IndexedDB transaction failed.'));
+    };
+    transaction.onabort = transaction.onerror;
+  });
+}
+
+/** Keeps a part of the user's library. Returns false when nothing could be stored. */
+export async function storePart(id: string, fileText: string): Promise<boolean> {
+  const database = await open();
+  if (database === null) return false;
+  try {
+    const transaction = database.transaction(PARTS, 'readwrite');
+    transaction.objectStore(PARTS).put(fileText, id);
+    await finished(transaction);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Forgets a part of the user's library. */
+export async function deleteStoredPart(id: string): Promise<boolean> {
+  const database = await open();
+  if (database === null) return false;
+  try {
+    const transaction = database.transaction(PARTS, 'readwrite');
+    transaction.objectStore(PARTS).delete(id);
+    await finished(transaction);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The text of every part file in the user's library. */
+export async function storedParts(): Promise<string[]> {
+  const database = await open();
+  if (database === null) return [];
+  try {
+    const transaction = database.transaction(PARTS, 'readonly');
+    const values: unknown[] = await request(transaction.objectStore(PARTS).getAll());
+    return values.filter((value): value is string => typeof value === 'string');
+  } catch {
+    return [];
   }
 }

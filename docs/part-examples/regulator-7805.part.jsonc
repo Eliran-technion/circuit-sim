@@ -1,0 +1,254 @@
+// REFERENCE PART 3 of 6: a regulator, as a sub-circuit of primitives.
+// Shows: modelling behaviour (regulation, dropout, input current) with primitives so that
+// energy is conserved: the load current is drawn from IN, not from nowhere.
+{
+  "schemaVersion": "1.2",
+  "id": "example-regulator-7805",
+  "version": "1.0.0",
+  "meta": {
+    "name": "7805 regulator, 5 V 1.5 A (example)",
+    "manufacturer": "Generic",
+    "mpn": "LM7805",
+    "category": "power",
+    "tags": ["regulator", "linear", "ldo", "7805", "to-220"],
+    "description": "Fixed 5 V linear regulator in a TO-220 package: 7 to 25 V in, up to 1.5 A out.",
+    "author": "Circuit Sim authoring kit",
+    "notes": "The pass element is an op-amp driven between IN and GND, so the load current really comes from IN and the regulator really drops out about 2 V below IN. Quiescent current 5 mA (datasheet typical 5 mA). Not modelled: line and load regulation beyond the op-amp gain, ripple rejection, thermal shutdown (a rule reports overheating instead), the internal current limit.",
+  },
+  // IN is a supply input with absolute maximum (limits) and recommended range (operating):
+  // the generic checks then catch 40 V on IN, or 6 V that is too little to regulate.
+  // OUT is a supply output; its iMaxSource is the most it delivers (SUPPLY-OVERLOAD).
+  "pins": [
+    {
+      "id": "IN",
+      "name": "Input",
+      "number": "1",
+      "type": "power_in",
+      "position": {
+        "x": 1.68,
+        "y": 15.2,
+      },
+      "required": true,
+      "limits": {
+        "vMin": 0,
+        "vMax": 35,
+      },
+      "operating": {
+        "vMin": 7,
+        "vMax": 25,
+      },
+    },
+    {
+      "id": "GND",
+      "name": "Ground",
+      "number": "2",
+      "type": "ground",
+      "position": {
+        "x": 4.22,
+        "y": 15.2,
+      },
+      "required": true,
+    },
+    {
+      "id": "OUT",
+      "name": "Output",
+      "number": "3",
+      "type": "power_out",
+      "position": {
+        "x": 6.76,
+        "y": 15.2,
+      },
+      "required": true,
+      "limits": {
+        "iMaxSource": 1.5,
+      },
+    },
+  ],
+  "visual": {
+    "widthMm": 8.44,
+    "heightMm": 16.4,
+    "svg": "<svg viewBox='0 0 84.4 164' xmlns='http://www.w3.org/2000/svg'><rect x='2' y='2' width='80.4' height='40' rx='3' fill='#b0b4b8' stroke='#6d7378' stroke-width='1.5'/><circle cx='42.2' cy='20' r='9' fill='#e8eaed' stroke='#6d7378' stroke-width='1.5'/><rect id='body' x='2' y='40' width='80.4' height='86' rx='2' fill='#2b2f36'/><text x='42.2' y='90' font-family='sans-serif' font-size='18' font-weight='700' text-anchor='middle' fill='#e8eaed'>7805</text><path d='M16.8 126 V152 M42.2 126 V152 M67.6 126 V152' stroke='#b0b4b8' stroke-width='5'/><circle cx='16.8' cy='152' r='4.5' fill='#b0b4b8'/><circle cx='42.2' cy='152' r='4.5' fill='#b0b4b8'/><circle cx='67.6' cy='152' r='4.5' fill='#b0b4b8'/></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true,
+    },
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      // A 5 V reference. Nothing but the op-amp input reads it, so it carries no current.
+      {
+        "id": "ref",
+        "type": "vsource",
+        "nodes": ["ref", "GND"],
+        "params": {
+          "v": 5,
+        },
+      },
+      // The pass element: an op-amp in its five-node form (in+, in-, out, V+, V-) powered from IN
+      // and GND, wired as a follower of the reference. Its output current is drawn from IN, and
+      // dropHigh makes it saturate 2 V below IN: the dropout of a 7805.
+      {
+        "id": "pass",
+        "type": "opamp",
+        "nodes": ["ref", "OUT", "OUT", "IN", "GND"],
+        "params": {
+          "gain": 100000,
+          "dropHigh": 2,
+        },
+      },
+      // The quiescent current, from IN to GND inside the part (current sources push from + to - inside).
+      {
+        "id": "quiescent",
+        "type": "isource",
+        "nodes": ["IN", "GND"],
+        "params": {
+          "i": 0.005,
+        },
+      },
+    ],
+  },
+  // Power dissipated = (V(IN) - V(OUT)) x output current. I(OUT) is negative: the part delivers it.
+  "rules": [
+    {
+      "id": "REGULATOR-OVERHEAT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(V('IN', 'OUT') * (0 - I('OUT')), 1) > 2",
+      "title": "Regulator dissipating too much heat",
+      "explanation": "The regulator is turning {value} into heat (it drops the difference between input and output at the full load current). Without a heatsink a TO-220 regulator handles about {limit}; it overheats and shuts down.",
+      "suggestion": "Lower the input voltage, reduce the load, or use a switching regulator.",
+      "measure": {
+        "expr": "avg(V('IN', 'OUT') * (0 - I('OUT')), 1)",
+        "limit": 2,
+        "unit": "W",
+      },
+    },
+  ],
+  // Normal operation, dropout, and the rule firing.
+  "selfTests": [
+    {
+      "name": "5 V out from 9 V in, under a 50 mA load",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 9,
+            },
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 100,
+            },
+          },
+          {
+            "ref": "DUT",
+            "self": true,
+          },
+        ],
+        "nets": [
+          ["V1.+", "DUT.IN"],
+          ["DUT.OUT", "RL.1"],
+          ["RL.2", "DUT.GND", "V1.-"],
+        ],
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": 4.99,
+          "max": 5.01,
+        },
+        {
+          "expr": "I('DUT.IN')",
+          "min": 0.0545,
+          "max": 0.0555,
+        },
+        {
+          "issue": "REGULATOR-OVERHEAT",
+          "present": false,
+        },
+      ],
+    },
+    {
+      "name": "Drops out 2 V below its input",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 6,
+            },
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 100,
+            },
+          },
+          {
+            "ref": "DUT",
+            "self": true,
+          },
+        ],
+        "nets": [
+          ["V1.+", "DUT.IN"],
+          ["DUT.OUT", "RL.1"],
+          ["RL.2", "DUT.GND", "V1.-"],
+        ],
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": 3.95,
+          "max": 4.02,
+        },
+      ],
+    },
+    {
+      "name": "Overheats dropping 15 V at half an ampere",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 20,
+            },
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 10,
+            },
+          },
+          {
+            "ref": "DUT",
+            "self": true,
+          },
+        ],
+        "nets": [
+          ["V1.+", "DUT.IN"],
+          ["DUT.OUT", "RL.1"],
+          ["RL.2", "DUT.GND", "V1.-"],
+        ],
+      },
+      "runFor": 1.2,
+      "expect": [
+        {
+          "issue": "REGULATOR-OVERHEAT",
+          "present": true,
+        },
+      ],
+    },
+  ],
+}

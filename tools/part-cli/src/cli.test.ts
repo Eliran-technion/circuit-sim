@@ -94,7 +94,10 @@ describe('part-cli: help and usage errors', () => {
     const empty = mkdtempSync(join(scratch, 'empty-'));
     const result = await run(['validate', empty]);
 
-    expect(result).toMatchObject({ exitCode: 2, stderr: 'No .part.json files found.\n' });
+    expect(result).toMatchObject({
+      exitCode: 2,
+      stderr: 'No .part.json or .part.jsonc files found.\n',
+    });
   });
 });
 
@@ -345,5 +348,15 @@ describe('part-cli entry point', () => {
     const result = runMain(['explode']);
     expect(result.status).toBe(2);
     expect(result.stderr).toContain('Unknown command "explode"');
+  });
+
+  it('waits for the script check of a scripted part instead of exiting half-way', () => {
+    const examples = fileURLToPath(new URL('../../../docs/part-examples/', import.meta.url));
+    const result = runMain(['validate', join(examples, 'sensor-dht22.part.jsonc')]);
+
+    expect(result.stderr).toBe('');
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('1 not run: this build cannot simulate the part yet');
+    expect(result.stdout).toContain('1 part is valid.');
   });
 });

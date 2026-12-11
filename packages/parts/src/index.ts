@@ -71,6 +71,7 @@ export {
 export { formatPartError, type PartError } from './validation/errors.ts';
 export { SchemaValidator, type JsonSchema } from './validation/json-schema.ts';
 export { findJsonSyntaxProblem, type JsonSyntaxProblem } from './validation/json-syntax.ts';
+export { stripJsonComments } from './validation/comments.ts';
 export {
   parseSelector,
   parseSvg,

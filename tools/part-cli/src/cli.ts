@@ -48,7 +48,7 @@ export function usage(): string {
     '  -h, --help        Show this help.',
     '  -v, --version     Show the tool version and the part format version.',
     '',
-    'A folder stands for every .part.json file inside it.',
+    'A folder stands for every .part.json (or commented .part.jsonc) file inside it.',
     '',
   ].join('\n');
 }
@@ -71,12 +71,12 @@ function collectFiles(targets: readonly string[]): string[] {
     }
     if (stats.isDirectory()) {
       for (const name of readdirSync(path).sort()) visit(join(path, name), false);
-    } else if (explicit || path.endsWith('.part.json')) {
+    } else if (explicit || path.endsWith('.part.json') || path.endsWith('.part.jsonc')) {
       files.push(path);
     }
   };
   for (const target of targets) visit(target, true);
-  if (files.length === 0) throw new UsageError('No .part.json files found.');
+  if (files.length === 0) throw new UsageError('No .part.json or .part.jsonc files found.');
   return files;
 }
 
@@ -124,8 +124,13 @@ async function checkFile(file: string, sandbox: BehaviorSandbox): Promise<Checke
   return { file, part, errors, warnings: loaded.warnings, tests: runSelfTests(part) };
 }
 
+/** A test of a part this build cannot simulate yet (a script, a board) is skipped, not failed. */
 function testsPassed(checked: Checked): boolean {
-  return checked.tests.every((test) => test.status === 'passed');
+  return checked.tests.every((test) => test.status === 'passed' || test.status === 'unsupported');
+}
+
+function skipped(checked: Checked): number {
+  return checked.tests.filter((test) => test.status === 'unsupported').length;
 }
 
 function isValid(checked: Checked): boolean {
@@ -146,15 +151,18 @@ function reportValidate(results: readonly Checked[]): string {
   const lines: string[] = [];
   for (const checked of results) {
     const count = checked.tests.length;
+    const notRun = skipped(checked);
     lines.push(
       isValid(checked)
-        ? `ok    ${displayPath(checked.file)}  (${count} self-${count === 1 ? 'test' : 'tests'})`
+        ? `ok    ${displayPath(checked.file)}  (${count} self-${count === 1 ? 'test' : 'tests'}${notRun === 0 ? '' : `, ${notRun} not run: this build cannot simulate the part yet`})`
         : `FAIL  ${displayPath(checked.file)}`,
     );
     for (const error of checked.errors) lines.push(`  ${formatPartError(error)}`);
     for (const warning of checked.warnings) lines.push(`  warning: ${formatPartError(warning)}`);
     for (const test of checked.tests) {
-      if (test.status !== 'passed') lines.push(...describeTestFailure(test));
+      if (test.status !== 'passed' && test.status !== 'unsupported') {
+        lines.push(...describeTestFailure(test));
+      }
     }
   }
   const failed = results.filter((checked) => !isValid(checked)).length;

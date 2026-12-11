@@ -27,6 +27,7 @@ import type {
 } from './types.ts';
 import { childPath, didYouMean, quotedList, type PartError } from './validation/errors.ts';
 import { SchemaValidator, type JsonSchema } from './validation/json-schema.ts';
+import { stripJsonComments } from './validation/comments.ts';
 import { findJsonSyntaxProblem } from './validation/json-syntax.ts';
 import { parseSvg, selectorProblem, type SvgDocument } from './validation/svg.ts';
 
@@ -1191,7 +1192,9 @@ export function loadPart(input: unknown): LoadResult {
 }
 
 /** Like {@link loadPart}, starting from the text of the file. */
-export function loadPartFromText(text: string): LoadResult {
+export function loadPartFromText(written: string): LoadResult {
+  // Comments are tolerated (the guide's examples have them); the rest must be JSON.
+  const text = stripJsonComments(written);
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);

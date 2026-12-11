@@ -53,7 +53,7 @@ test.describe('application shell', () => {
     await page.goto('./');
 
     const library = page.getByRole('complementary', { name: 'Part library' });
-    await expect(library.getByRole('button')).toHaveCount(25);
+    await expect(library.getByRole('listitem')).toHaveCount(25);
     await expect(
       library.getByRole('list', { name: 'Breadboards' }).locator('.library-item__name'),
     ).toHaveText(['Breadboard, full size', 'Breadboard, half size', 'Breadboard, mini']);

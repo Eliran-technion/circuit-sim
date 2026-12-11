@@ -50,7 +50,9 @@ describe('part library panel', () => {
     render(<App />);
 
     const library = within(screen.getByRole('complementary', { name: 'Part library' }));
-    expect(library.getAllByRole('button')).toHaveLength(25);
+    // One entry per part, beside the Import part button.
+    expect(library.getAllByRole('listitem')).toHaveLength(25);
+    library.getByRole('button', { name: 'Import part' });
     const instruments = within(library.getByRole('list', { name: 'Instruments' }));
     expect(
       instruments
@@ -88,8 +90,8 @@ describe('part library panel', () => {
     const library = within(screen.getByRole('complementary', { name: 'Part library' }));
     expect(
       library
-        .getAllByRole('button')
-        .map((button) => button.querySelector('.library-item__name')?.textContent),
+        .getAllByRole('listitem')
+        .map((item) => item.querySelector('.library-item__name')?.textContent),
     ).toEqual(['BZX55C5V1 zener diode, 5.1 V']);
   });
 

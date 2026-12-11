@@ -80,6 +80,32 @@ describe('loadPart: JSON that does not parse', () => {
     }
   });
 
+  it('tolerates comments, and still says where the JSON goes wrong', () => {
+    const part = JSON.stringify(minimalPart(), null, 2).replace(
+      '"id": "test-part",',
+      '// The id never changes.\n  "id": "test-part", /* kebab-case */',
+    );
+    expect(part).toContain('// The id never changes.');
+    expect(loadPartFromText(part).ok).toBe(true);
+    // A slash inside a string is not a comment.
+    const url = JSON.stringify({
+      ...minimalPart(),
+      meta: { ...minimalPart().meta, datasheetUrl: 'https://example.com/a//b' },
+    });
+    const loaded = loadPartFromText(url);
+    expect(loaded.ok && loaded.part.definition.meta.datasheetUrl).toBe('https://example.com/a//b');
+
+    // A comma before a closing bracket is forgiven too.
+    expect(
+      loadPartFromText(
+        part.replace('"version": "1.0.0",', '"version": "1.0.0",').replace(/\n}$/, ',\n}'),
+      ).ok,
+    ).toBe(true);
+
+    const broken = loadPartFromText('{\n  // a comment\n  "id": \n}');
+    expect(broken.ok ? '' : broken.errors[0]?.message).toMatch(/\(line 4, column 1\)/);
+  });
+
   it('rejects something that is not an object', () => {
     expect(errorsOf([])).toEqual([': expected object, got array']);
     expect(loadPartFromText('"hello"').ok).toBe(false);

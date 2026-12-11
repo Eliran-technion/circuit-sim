@@ -1,17 +1,22 @@
 import { serializeSvgContent, type LoadedPart } from '@circuit-sim/parts';
 
-const cache = new Map<string, string>();
+/** By the loaded part itself: a part replaced under the same id and version is another object. */
+const cache = new WeakMap<LoadedPart, Map<string, string>>();
 
 /**
  * Markup of a part's drawing for one place it is shown, with its ids made unique by
  * `scope`. Built from the checked drawing, never from the raw text of the part file.
  */
 export function partMarkup(part: LoadedPart, scope: string): string {
-  const key = `${part.definition.id}@${part.definition.version}|${scope}`;
-  let markup = cache.get(key);
+  let byScope = cache.get(part);
+  if (byScope === undefined) {
+    byScope = new Map();
+    cache.set(part, byScope);
+  }
+  let markup = byScope.get(scope);
   if (markup === undefined) {
     markup = serializeSvgContent(part.svg, `${scope}-`);
-    cache.set(key, markup);
+    byScope.set(scope, markup);
   }
   return markup;
 }

@@ -1029,9 +1029,21 @@ export function checkWiring(circuit: ErcCircuit): Issue[] {
   const analysis = new Analysis(circuit);
   const issues: Issue[] = [];
   const seen = new Set<string>();
+  // A part that declares a rule of its own with a generic id is left to that rule.
+  const owners = new Map<string, Set<string>>();
+  for (const part of circuit.parts) {
+    for (const ruleId of part.ownRules ?? []) {
+      const parts = owners.get(ruleId) ?? new Set<string>();
+      parts.add(part.instanceId);
+      owners.set(ruleId, parts);
+    }
+  }
   for (const ruleId of STATIC_RULE_IDS) {
     RULES[ruleId](analysis, (issue) => {
       if (seen.has(issue.id)) return;
+      const own = owners.get(issue.ruleId);
+      const about = issue.targets.parts;
+      if (own !== undefined && about.length > 0 && about.every((part) => own.has(part))) return;
       seen.add(issue.id);
       issues.push(issue);
     });
