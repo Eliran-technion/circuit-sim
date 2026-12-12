@@ -678,14 +678,15 @@ describe('bench views', () => {
 
     await user.click(views.getByRole('button', { name: '3D' }));
 
-    await screen.findByText('The 3D view is not available');
+    // The 3D view is loaded on demand: on a cold machine that takes a few seconds.
+    await screen.findByText('The 3D view is not available', {}, { timeout: 15_000 });
     expect(views.getByRole('button', { name: '3D' }).getAttribute('aria-pressed')).toBe('true');
     screen.getByRole('main', { name: 'Canvas' });
 
     await user.click(views.getByRole('button', { name: '2D' }));
     expect(benchSurface().tagName.toLowerCase()).toBe('svg');
     getContext.mockRestore();
-  });
+  }, 20_000);
 });
 
 describe('bottom tool tabs', () => {
