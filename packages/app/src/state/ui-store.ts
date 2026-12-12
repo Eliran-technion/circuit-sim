@@ -1,5 +1,7 @@
 import type { Bounds } from '@circuit-sim/sim';
 import { create } from 'zustand';
+import { readStoredGraphics, storeGraphics } from '../graphics.ts';
+import type { RenderQuality } from '../three/part-model.ts';
 import {
   applyTheme,
   readStoredTheme,
@@ -30,6 +32,8 @@ interface UiState {
   theme: Theme;
   bottomTab: BottomTabId;
   view: BenchView;
+  /** The look of the 3D view the user picked; null: the view picks by what the computer can do. */
+  graphics: RenderQuality | null;
   saveState: SaveState;
   /**
    * A piece of the bench the active view is asked to bring into sight. Each request is
@@ -46,6 +50,8 @@ interface UiState {
   followSystemTheme: (theme: Theme) => void;
   selectBottomTab: (id: BottomTabId) => void;
   setView: (view: BenchView) => void;
+  /** The user's explicit choice: applied and remembered. */
+  setGraphics: (quality: RenderQuality) => void;
   setSaveState: (state: SaveState) => void;
   showOnBench: (box: Bounds) => void;
   /** Opens the Problems panel at one problem; null stops pointing. */
@@ -58,6 +64,7 @@ export const useUiStore = create<UiState>()((set, get) => ({
   theme: resolveInitialTheme(),
   bottomTab: 'problems',
   view: '2d',
+  graphics: readStoredGraphics(),
   saveState: 'pending',
   lookAt: null,
   pointedIssue: null,
@@ -96,6 +103,11 @@ export const useUiStore = create<UiState>()((set, get) => ({
 
   setView: (view) => {
     set({ view });
+  },
+
+  setGraphics: (graphics) => {
+    storeGraphics(graphics);
+    set({ graphics });
   },
 
   setSaveState: (saveState) => {

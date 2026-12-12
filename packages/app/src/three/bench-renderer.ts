@@ -22,12 +22,15 @@ import type { HitTarget, Scene as BenchScene } from '../editor/scene.ts';
 import type { Mode } from '../state/editor-store.ts';
 import type { Overlay } from '../state/sim-store.ts';
 import {
+  EFFECTS_LAYER,
   PartFactory,
   applySolidBindings,
+  modelBox,
   movableSolids,
   seatHeight,
   showBurnt,
   topHeight,
+  type RenderQuality,
 } from './part-model.ts';
 import { ScreenPlane } from './screen-plane.ts';
 import { wirePath, type WirePoint } from './wire-path.ts';
@@ -68,6 +71,72 @@ function cssColor(name: string, fallback: string): THREE.Color {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   return new THREE.Color(value === '' ? fallback : value);
 }
+
+/**
+ * Whether WebGL is drawn by the processor rather than a graphics card: SwiftShader,
+ * llvmpipe, Microsoft's Basic Render Driver. Such a computer gets the fast look first.
+ */
+export function isSoftwareRenderer(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = String(gl.getParameter(info === null ? gl.RENDERER : info.UNMASKED_RENDERER_WEBGL));
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
+
+/** A tile of fine, even grain: the surface of a rubber bench mat, for bump and roughness. */
+function grainTexture(): THREE.DataTexture {
+  const size = 128;
+  // Value noise on two scales, wrapping at the edges so that the tiles join unseen.
+  const lattice = (cells: number, seed: number): ((x: number, y: number) => number) => {
+    const values: number[] = [];
+    let state = seed;
+    for (let i = 0; i < cells * cells; i++) {
+      state = (state * 1664525 + 1013904223) >>> 0;
+      values.push(state / 4294967296);
+    }
+    const at = (x: number, y: number) =>
+      values[((y + cells) % cells) * cells + ((x + cells) % cells)] ?? 0;
+    return (x, y) => {
+      const fx = (x / size) * cells;
+      const fy = (y / size) * cells;
+      const x0 = Math.floor(fx);
+      const y0 = Math.floor(fy);
+      const tx = fx - x0;
+      const ty = fy - y0;
+      const sx = tx * tx * (3 - 2 * tx);
+      const sy = ty * ty * (3 - 2 * ty);
+      const top = at(x0, y0) * (1 - sx) + at(x0 + 1, y0) * sx;
+      const bottom = at(x0, y0 + 1) * (1 - sx) + at(x0 + 1, y0 + 1) * sx;
+      return top * (1 - sy) + bottom * sy;
+    };
+  };
+  const coarse = lattice(8, 7);
+  const fine = lattice(32, 11);
+  const finest = lattice(64, 13);
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const value = 0.3 * coarse(x, y) + 0.4 * fine(x, y) + 0.3 * finest(x, y);
+      const i = (y * size + x) * 4;
+      // As roughness, 0.78 to 1: matt everywhere, a little less so here and there.
+      const byte = Math.round(255 * (0.78 + 0.22 * value));
+      data[i] = byte;
+      data[i + 1] = byte;
+      data[i + 2] = byte;
+      data[i + 3] = 255;
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/** Side of one tile of the mat's grain, mm. */
+const GRAIN_TILE_MM = 24;
 
 function toVector(point: WirePoint): THREE.Vector3 {
   return new THREE.Vector3(point.x, point.height, point.y);
@@ -121,13 +190,17 @@ export class BenchRenderer {
   private readonly world = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(35, 1, 2, 6000);
   private readonly raycaster = new THREE.Raycaster();
-  private readonly sun = new THREE.DirectionalLight(0xffffff, 1.85);
-  private readonly factory: PartFactory;
+  private readonly sun = new THREE.DirectionalLight(0xfffaf2, 2.1);
+  private factory: PartFactory;
+  private quality: RenderQuality;
+  /** True when WebGL is drawn without a graphics card. */
+  readonly software: boolean;
   private readonly resizeObserver: ResizeObserver;
 
   private readonly ground: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
   private readonly groundCanvas = document.createElement('canvas');
   private readonly groundTexture: THREE.CanvasTexture;
+  private readonly grain: THREE.DataTexture;
   private readonly environment: THREE.Texture;
 
   private readonly partsGroup = new THREE.Group();
@@ -139,9 +212,9 @@ export class BenchRenderer {
   // Shapes and materials shared by many objects.
   private readonly stubGeometry = new THREE.CylinderGeometry(0.3, 0.3, 4, 10);
   private readonly stubMaterial = new THREE.MeshStandardMaterial({
-    color: 0xb9bdc1,
-    roughness: 0.3,
-    metalness: 0.9,
+    color: 0xc4c8cc,
+    roughness: 0.26,
+    metalness: 1,
   });
   private readonly handleGeometry = new THREE.SphereGeometry(0.9, 16, 12);
   private readonly missingGeometry = new THREE.BoxGeometry(5, 2, 5);
@@ -169,38 +242,46 @@ export class BenchRenderer {
   /** False while the constructor runs: nobody holds the object yet, so nobody is told. */
   private ready = false;
 
-  /** Throws when the browser cannot provide WebGL. */
-  constructor(host: HTMLElement, lookup: PartLookup, onViewChange: () => void) {
+  /**
+   * Throws when the browser cannot provide WebGL. Without a `quality`, a computer with a
+   * graphics card gets the high one and one without gets the fast one.
+   */
+  constructor(
+    host: HTMLElement,
+    lookup: PartLookup,
+    onViewChange: () => void,
+    quality?: RenderQuality,
+  ) {
     this.host = host;
     this.lookup = lookup;
     this.onViewChange = onViewChange;
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.software = isSoftwareRenderer(this.renderer.getContext());
+    this.quality = quality ?? (this.software ? 'fast' : 'high');
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     const canvas = this.renderer.domElement;
     canvas.className = 'canvas__gl';
     host.append(canvas);
+    // Shadows and glows are drawn, but the pointer passes through them.
+    this.camera.layers.enable(EFFECTS_LAYER);
 
-    this.factory = new PartFactory(this.renderer.capabilities.getMaxAnisotropy(), () => {
-      this.dirty = true;
-    });
-
-    // Soft light from every side, with reflections for the metal leads...
+    // Soft light from every side, with reflections for the metal leads and the gloss...
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
     this.world.environment = this.environment;
-    this.world.environmentIntensity = 0.19;
-    this.world.add(new THREE.HemisphereLight(0xffffff, 0x9aa7ae, 0.66));
+    this.world.environmentIntensity = 0.3;
+    this.world.add(new THREE.HemisphereLight(0xf4f8ff, 0x8f9ba3, 0.42));
     // ...and one lamp over the left shoulder, which is what casts the shadows.
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.25;
     this.world.add(this.sun, this.sun.target);
+
+    this.factory = this.makeFactory();
 
     // The bench: the same mat and the same 2.54 mm dot grid as the 2D view.
     this.groundCanvas.width = 64;
@@ -211,6 +292,9 @@ export class BenchRenderer {
     this.groundTexture.wrapT = THREE.RepeatWrapping;
     this.groundTexture.repeat.set(GROUND_SIZE_MM / PITCH_MM, GROUND_SIZE_MM / PITCH_MM);
     this.groundTexture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+    // A rubber mat has a fine grain: it breaks up the light a little, and its sheen.
+    this.grain = grainTexture();
+    this.grain.repeat.set(GROUND_SIZE_MM / GRAIN_TILE_MM, GROUND_SIZE_MM / GRAIN_TILE_MM);
     this.ground = new THREE.Mesh(
       new THREE.PlaneGeometry(GROUND_SIZE_MM, GROUND_SIZE_MM),
       new THREE.MeshStandardMaterial({ map: this.groundTexture, roughness: 0.95 }),
@@ -218,6 +302,7 @@ export class BenchRenderer {
     this.ground.rotation.x = -Math.PI / 2;
     this.ground.receiveShadow = true;
     this.world.add(this.ground);
+    this.applyQuality();
 
     const ring = new THREE.RingGeometry(0.75, 1.15, 28);
     ring.rotateX(-Math.PI / 2);
@@ -278,6 +363,67 @@ export class BenchRenderer {
     };
     this.frameRequest = requestAnimationFrame(tick);
     this.ready = true;
+  }
+
+  private makeFactory(): PartFactory {
+    return new PartFactory(
+      this.renderer.capabilities.getMaxAnisotropy(),
+      () => {
+        this.dirty = true;
+      },
+      { quality: this.quality, environment: this.environment },
+    );
+  }
+
+  /** What the quality changes outside the parts: the sharpness of the picture and of the shadows. */
+  private applyQuality(): void {
+    const high = this.quality === 'high';
+    this.renderer.setPixelRatio(high ? Math.min(window.devicePixelRatio, 2) : 1);
+    const size = high ? 2048 : 1024;
+    if (this.sun.shadow.mapSize.x !== size) {
+      this.sun.shadow.mapSize.set(size, size);
+      // The shadow map is made again at the new size when it is next needed.
+      this.sun.shadow.map?.dispose();
+      this.sun.shadow.map = null;
+    }
+    // Soft edges, as from a lamp of some size rather than a point.
+    this.sun.shadow.radius = high ? 3 : 2;
+    // The grain of the mat is worked out for every pixel of the bench: only when it can be afforded.
+    const ground = this.ground.material;
+    ground.roughness = high ? 1 : 0.95;
+    ground.roughnessMap = high ? this.grain : null;
+    ground.bumpMap = high ? this.grain : null;
+    ground.bumpScale = 2.5;
+    ground.needsUpdate = true;
+  }
+
+  /** The quality the view is drawn at. */
+  get renderQuality(): RenderQuality {
+    return this.quality;
+  }
+
+  /** Draws the view at another quality: every part is built again. */
+  setQuality(quality: RenderQuality): void {
+    if (quality === this.quality) return;
+    this.quality = quality;
+    for (const [instanceId, entry] of this.parts) {
+      // A burnt part holds materials of its own: given back first.
+      this.char(entry, false);
+      entry.screen?.dispose();
+      this.partsGroup.remove(entry.object);
+      this.parts.delete(instanceId);
+    }
+    for (const [wireId, entry] of this.wires) this.removeWire(wireId, entry);
+    if (this.ghost !== undefined) {
+      this.overlayGroup.remove(this.ghost.object);
+      this.ghost = undefined;
+    }
+    this.factory.dispose();
+    this.factory = this.makeFactory();
+    this.applyQuality();
+    this.resize();
+    if (this.state !== undefined) this.sync(this.state);
+    this.dirty = true;
   }
 
   private viewChanged(): void {
@@ -484,7 +630,21 @@ export class BenchRenderer {
     selected: boolean,
   ): WireEntry {
     const object = new THREE.Group();
-    const material = new THREE.MeshStandardMaterial({ roughness: 0.55 });
+    // PVC insulation: a smooth skin with a soft sheen along the wire.
+    const material =
+      this.quality === 'high'
+        ? new THREE.MeshPhysicalMaterial({
+            roughness: 0.42,
+            clearcoat: 0.6,
+            clearcoatRoughness: 0.22,
+            envMap: this.environment,
+            envMapIntensity: 0.5,
+          })
+        : new THREE.MeshStandardMaterial({
+            roughness: 0.4,
+            envMap: this.environment,
+            envMapIntensity: 0.5,
+          });
     const points = path.map(toVector);
     const along: number[] = [0];
     for (let i = 1; i < points.length; i++) {
@@ -497,7 +657,13 @@ export class BenchRenderer {
     let tube: THREE.BufferGeometry | undefined;
     if (points.length >= 2) {
       const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
-      tube = new THREE.TubeGeometry(curve, points.length * 2, WIRE_RADIUS_MM, 10);
+      const high = this.quality === 'high';
+      tube = new THREE.TubeGeometry(
+        curve,
+        points.length * (high ? 3 : 2),
+        WIRE_RADIUS_MM,
+        high ? 12 : 8,
+      );
       const mesh = new THREE.Mesh(tube, material);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -613,7 +779,7 @@ export class BenchRenderer {
       const entry = this.parts.get(instanceId);
       if (entry === undefined) continue;
       entry.object.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(entry.object);
+      const box = modelBox(entry.object);
       // Leads reach down into the board; the frame stops at the surface.
       box.min.y = Math.max(box.min.y, this.baseHeight(scene, instanceId));
       box.expandByScalar(0.4);
@@ -878,9 +1044,10 @@ export class BenchRenderer {
     const solid = this.parts.get(instanceId)?.solids.get(solidId);
     if (solid === undefined) return null;
     this.world.updateMatrixWorld();
-    const centre = new THREE.Box3().setFromObject(solid).getCenter(new THREE.Vector3());
+    const box = modelBox(solid);
+    const centre = box.getCenter(new THREE.Vector3());
     // Aim at its top, which is what is in sight from above.
-    const top = new THREE.Box3().setFromObject(solid).max.y;
+    const top = box.max.y;
     return this.toClient({ x: centre.x, y: centre.z }, top);
   }
 
@@ -912,6 +1079,7 @@ export class BenchRenderer {
     this.ground.geometry.dispose();
     this.ground.material.dispose();
     this.groundTexture.dispose();
+    this.grain.dispose();
     this.environment.dispose();
     this.netMarkers.geometry.dispose();
     this.netMarkers.dispose();

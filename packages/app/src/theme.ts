@@ -1,8 +1,8 @@
 export type Theme = 'light' | 'dark';
 
 /**
- * The theme is the one setting kept in localStorage instead of IndexedDB: it has to be
- * read synchronously before first paint (see the inline script in index.html, which
+ * The theme is kept in localStorage instead of IndexedDB (as is the 3D quality, see
+ * graphics.ts): it has to be read synchronously before first paint (see the inline script in index.html, which
  * repeats this key). Recorded in docs/DECISIONS.md.
  */
 export const THEME_STORAGE_KEY = 'circuit-sim:theme';

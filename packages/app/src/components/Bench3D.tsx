@@ -10,6 +10,7 @@ import { useEditorStore } from '../state/editor-store.ts';
 import { useSimStore } from '../state/sim-store.ts';
 import { useUiStore } from '../state/ui-store.ts';
 import { BenchRenderer } from '../three/bench-renderer.ts';
+import type { RenderQuality } from '../three/part-model.ts';
 import { BenchTools } from './BenchTools.tsx';
 import { PinTooltip } from './PinTooltip.tsx';
 import { InstrumentTags } from './InstrumentTags.tsx';
@@ -56,6 +57,42 @@ function hasWebGl(): boolean {
   } catch {
     return false;
   }
+}
+
+const QUALITIES: readonly { id: RenderQuality; label: string; title: string }[] = [
+  {
+    id: 'high',
+    label: 'Realistic',
+    title:
+      'Glossy surfaces, clear LED lenses and fine shadows: for a computer with a graphics card',
+  },
+  {
+    id: 'fast',
+    label: 'Fast',
+    title: 'Plainer surfaces that draw quicker: for a computer without a graphics card',
+  },
+];
+
+/** The choice between the realistic and the fast look of the 3D view. */
+function QualitySwitch({ quality }: { quality: RenderQuality }) {
+  return (
+    <div className="segmented bench-quality" role="group" aria-label="3D look">
+      {QUALITIES.map(({ id, label, title }) => (
+        <button
+          key={id}
+          type="button"
+          className="segmented__option"
+          aria-pressed={quality === id}
+          title={title}
+          onClick={() => {
+            useUiStore.getState().setGraphics(id);
+          }}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 /** Readings pinned to the bench, placed where their pin or wire is on screen right now. */
@@ -132,6 +169,8 @@ export default function Bench3D() {
     (state) => state.project.parts.length === 0 && state.mode.kind === 'idle',
   );
   const project = useEditorStore((state) => state.project);
+  // The look the view is drawn with: the user's choice, or what suits the computer.
+  const [quality, setQuality] = useState<RenderQuality | null>(null);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -139,11 +178,17 @@ export default function Bench3D() {
 
     let bench: BenchRenderer;
     try {
-      bench = new BenchRenderer(host, lookupPart, () => {
-        useEditorStore.getState().setPixelSize(bench.pixelSize());
-        placeTooltip();
-        publish();
-      });
+      bench = new BenchRenderer(
+        host,
+        lookupPart,
+        () => {
+          useEditorStore.getState().setPixelSize(bench.pixelSize());
+          placeTooltip();
+          publish();
+        },
+        useUiStore.getState().graphics ?? undefined,
+      );
+      setQuality(bench.renderQuality);
     } catch (error) {
       // The probe said yes but the renderer could not start: say why, once this effect is over.
       const reason = error instanceof Error ? error.message : String(error);
@@ -200,6 +245,10 @@ export default function Bench3D() {
     const stopSimulation = useSimStore.subscribe(sync);
     const stopTheme = useUiStore.subscribe((state, previous) => {
       if (state.theme !== previous.theme) bench.applyTheme();
+      if (state.graphics !== previous.graphics && state.graphics !== null) {
+        bench.setQuality(state.graphics);
+        setQuality(bench.renderQuality);
+      }
       // Asked to show a piece of the bench: a problem was clicked.
       if (state.lookAt !== null && state.lookAt !== previous.lookAt) bench.show(state.lookAt.box);
     });
@@ -427,6 +476,7 @@ export default function Bench3D() {
 
       {problem === null && stage !== null && <Overlays stage={stage} hoveredWire={hoveredWire} />}
       {problem === null && <BenchTools />}
+      {problem === null && quality !== null && <QualitySwitch quality={quality} />}
 
       {problem === null && (
         <p className="canvas__help">

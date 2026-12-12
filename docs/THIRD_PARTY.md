@@ -6,15 +6,15 @@ removes or upgrades a dependency.
 
 ## Shipped to the user (bundled into the built site)
 
-| Package                              | Version | License | Purpose                                  |
-| ------------------------------------ | ------- | ------- | ---------------------------------------- |
-| `react`                              | 19.3.1  | MIT     | UI library                               |
-| `react-dom`                          | 19.3.1  | MIT     | UI library, DOM renderer                 |
-| `zustand`                            | 5.1.0   | MIT     | UI state store                           |
-| `@fontsource-variable/ibm-plex-sans` | 5.3.0   | OFL-1.1 | Self-hosted UI typeface (IBM Plex Sans)  |
-| `three`                              | 0.187.0 | MIT     | 3D bench view (loaded when first opened) |
-| `avr8js`                             | 0.21.1  | MIT     | ATmega328P emulator (Uno, Nano)          |
-| `monaco-editor`                      | 0.58.0  | MIT     | Code editor (loaded when first opened)   |
+| Package                              | Version | License | Purpose                                                                                                     |
+| ------------------------------------ | ------- | ------- | ----------------------------------------------------------------------------------------------------------- |
+| `react`                              | 19.3.1  | MIT     | UI library                                                                                                  |
+| `react-dom`                          | 19.3.1  | MIT     | UI library, DOM renderer                                                                                    |
+| `zustand`                            | 5.1.0   | MIT     | UI state store                                                                                              |
+| `@fontsource-variable/ibm-plex-sans` | 5.3.0   | OFL-1.1 | Self-hosted UI typeface (IBM Plex Sans)                                                                     |
+| `three`                              | 0.187.0 | MIT     | 3D bench view (loaded when first opened); also its `RoundedBoxGeometry` add-on, shipped in the same package |
+| `avr8js`                             | 0.21.1  | MIT     | ATmega328P emulator (Uno, Nano)                                                                             |
+| `monaco-editor`                      | 0.58.0  | MIT     | Code editor (loaded when first opened)                                                                      |
 
 ## Development only (never shipped)
 

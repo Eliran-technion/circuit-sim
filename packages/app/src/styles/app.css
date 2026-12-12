@@ -566,6 +566,22 @@ select {
   stroke-linejoin: round;
 }
 
+.wire__shadow,
+.wire__sheen {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.wire__shadow {
+  stroke: rgb(0 0 0 / 18%);
+}
+
+.wire__sheen {
+  stroke: rgb(255 255 255 / 38%);
+}
+
 .wire--pending {
   stroke: var(--accent);
 }
@@ -598,6 +614,13 @@ select {
   background: color-mix(in srgb, var(--mat) 80%, transparent);
   font-size: var(--text-small);
   pointer-events: none;
+}
+
+.bench-quality {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 3;
 }
 
 .pin-tooltip {

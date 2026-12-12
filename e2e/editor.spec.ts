@@ -304,6 +304,17 @@ test.describe('editor, 3D view', () => {
     expect(placed?.partId).toBe('led-5mm-green');
     await expectSameSpot(page, ['LED2', 'A'], ['BB1', 'g5']);
 
+    // The look changes while working, and everything on the bench can still be pointed at.
+    const look = page.getByRole('group', { name: '3D look' });
+    for (const name of ['Realistic', 'Fast']) {
+      await look.getByRole('button', { name }).click();
+      await expect(look.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
+      await expect(surface).toBeVisible();
+      const again = await pinOnScreen(page, 'BB1', 'h24');
+      await page.mouse.move(again.x, again.y);
+      await expect(page.getByRole('tooltip')).toContainText('BB1 Row 24, column h');
+    }
+
     // Clicking a part selects it; dragging the empty bench turns the camera, not the parts.
     const battery = await partOnScreen(page, 'BAT1');
     await page.mouse.click(battery.x, battery.y);

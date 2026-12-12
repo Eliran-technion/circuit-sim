@@ -2,11 +2,15 @@ import type { LoadedPart } from '@circuit-sim/parts';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { catalogByCategory, lookupPart } from '../library/catalog.ts';
+import { contactShadow } from './contact-shadow.ts';
+import { lightSources } from './glow.ts';
 import {
+  EFFECTS_LAYER,
   FLAT_BLOCK_HEIGHT_MM,
   PartFactory,
   applySolidBindings,
   meshOf,
+  modelBox,
   movableSolids,
   seatHeight,
   showBurnt,
@@ -22,19 +26,33 @@ function mustLookup(partId: string): LoadedPart {
   return part;
 }
 
+/** The meshes the part is made of, leaving out its shadow and its glow. */
 function meshesOf(object: THREE.Object3D): THREE.Mesh[] {
   const meshes: THREE.Mesh[] = [];
   object.traverse((child) => {
     const mesh = meshOf(child);
-    if (mesh !== undefined) meshes.push(mesh);
+    if (mesh !== undefined && mesh.userData.effect !== true) meshes.push(mesh);
   });
   return meshes;
 }
 
-/** The box around an object, in the frame of the object itself. */
+/** Everything under an object that only adds to the picture: its shadow, its glow. */
+function effectsOf(object: THREE.Object3D): THREE.Object3D[] {
+  const effects: THREE.Object3D[] = [];
+  object.traverse((child) => {
+    if (child.userData.effect === true) effects.push(child);
+  });
+  return effects;
+}
+
+/** The glows of an object's lamps. */
+function glowsOf(object: THREE.Object3D): THREE.Object3D[] {
+  return object.children.filter((child) => child.userData.lightOf !== undefined);
+}
+
+/** The box around an object's solids, in the frame of the object itself. */
 function boxOf(object: THREE.Object3D): THREE.Box3 {
-  object.updateMatrixWorld(true);
-  return new THREE.Box3().setFromObject(object);
+  return modelBox(object);
 }
 
 describe('3D model of a part', () => {
@@ -169,12 +187,25 @@ describe('3D bindings', () => {
     expect(dome.emissiveIntensity).toBe(1);
     expect(dome.emissive.getHex()).toBe(0);
 
+    const colour = dome.color.clone();
     applySolidBindings(led.solids, led.part, [0.5, 0.5]);
-    expect(dome.emissive.getHexString()).toBe(dome.color.getHexString());
-    expect(dome.emissiveIntensity).toBeCloseTo(0.9, 9);
+    // The lens glows in the pure colour of its light: the hue of the lens, fully saturated.
+    const glow = dome.emissive.getHSL({ h: 0, s: 0, l: 0 });
+    expect(glow.h).toBeCloseTo(colour.getHSL({ h: 0, s: 0, l: 0 }).h, 6);
+    expect(glow.s).toBeCloseTo(1, 6);
+    expect(dome.emissiveIntensity).toBeCloseTo(0.5, 9);
+    // What it shows of the room fades as it lights up.
+    expect(dome.color.r).toBeLessThan(colour.r);
+    // A board's indicator, a lit surface, glows in its own colour.
+    const board = live('arduino-uno-r3');
+    const indicator = materialOf(board.solid('ledOn'));
+    applySolidBindings(board.solids, board.part, [1, 1]);
+    expect(indicator.emissive.getHexString()).toBe(indicator.color.getHexString());
+    expect(indicator.emissiveIntensity).toBeCloseTo(1.8, 9);
 
     applySolidBindings(led.solids, led.part, [0, 0]);
     expect(dome.emissiveIntensity).toBe(0);
+    expect(dome.color.getHex()).toBe(colour.getHex());
   });
 
   it('turns the pointer of a potentiometer about the knob, clockwise seen from above', () => {
@@ -238,7 +269,7 @@ describe('3D bindings', () => {
 
     applySolidBindings(first.solids, first.part, [1, 1]);
 
-    expect(materialOf(first.solid('dome')).emissiveIntensity).toBeCloseTo(1.8, 9);
+    expect(materialOf(first.solid('dome')).emissiveIntensity).toBeCloseTo(1, 9);
     expect(materialOf(second.solid('dome')).emissive.getHex()).toBe(0);
   });
 });
@@ -276,6 +307,9 @@ describe('a destroyed part (SPEC 11)', () => {
     expect(metal.map((mesh) => mesh.material)).toEqual(leads);
     // The simulation says "no light" from now on, and that changes nothing.
     applySolidBindings(movableSolids(led), part, [0, 0]);
+    for (const mesh of meshesOf(led)) {
+      if (!metal.includes(mesh)) expect(brightness(mesh)).toBeLessThan(0.12);
+    }
     expect(meshesOf(led).some((mesh) => brightness(mesh) > 0.5 && !metal.includes(mesh))).toBe(
       false,
     );
@@ -395,5 +429,211 @@ describe('route of a wire in the air', () => {
         3,
       ),
     ).toEqual([{ x: 1, y: 2, height: 3 }]);
+  });
+});
+
+describe('the look of the 3D bench (D127–D129)', () => {
+  const high = new PartFactory(1, () => undefined, { quality: 'high' });
+  const fast = new PartFactory(1, () => undefined, { quality: 'fast' });
+
+  /** Darkness of a contact shadow at a part-file position, 0..255. */
+  const darknessAt = (
+    shadow: NonNullable<ReturnType<typeof contactShadow>>,
+    x: number,
+    y: number,
+  ) => {
+    const column = Math.floor(((x - shadow.minX) / shadow.widthMm) * shadow.width);
+    const row = Math.floor(((y - shadow.minY) / shadow.heightMm) * shadow.height);
+    return shadow.alpha[row * shadow.width + column] ?? -1;
+  };
+
+  it('darkens the surface under a part where it rests, fading out around it', () => {
+    const board = mustLookup('breadboard-half').definition;
+    const shadow = contactShadow(board.visual.model3d?.solids ?? []);
+    if (shadow === null) throw new Error('no shadow');
+    const { widthMm, heightMm } = board.visual;
+
+    const middle = darknessAt(shadow, widthMm / 2, heightMm / 2);
+    const nearEdge = darknessAt(shadow, widthMm + 1, heightMm / 2);
+    const corner = darknessAt(shadow, shadow.minX + 0.1, shadow.minY + 0.1);
+    expect(middle).toBeGreaterThan(150);
+    expect(nearEdge).toBeGreaterThan(10);
+    expect(nearEdge).toBeLessThan(middle);
+    expect(corner).toBeLessThan(5);
+  });
+
+  it('casts no contact shadow from what floats above the surface or cannot be seen', () => {
+    expect(
+      contactShadow([
+        { shape: 'box', center: [5, 5, 10], size: [4, 4, 2], color: '#333333' },
+        { shape: 'sphere', center: [5, 5, 1], radius: 1, color: '#333333', opacity: 0 },
+      ]),
+    ).toBeNull();
+    const led = contactShadow(mustLookup('led-5mm-red').definition.visual.model3d?.solids ?? []);
+    if (led === null) throw new Error('no shadow');
+    // Under the rim of the lens, which sits on the board.
+    expect(darknessAt(led, 2.95, 2.95)).toBeGreaterThan(100);
+  });
+
+  it('keeps shadows and glows out of the way: not picked, casting no shadow, outside the part', () => {
+    const led = high.instantiate(mustLookup('led-5mm-red'));
+    const effects = effectsOf(led);
+
+    expect(effects.length).toBeGreaterThanOrEqual(3);
+    for (const effect of effects) {
+      expect(effect.layers.isEnabled(EFFECTS_LAYER)).toBe(true);
+      expect(effect.layers.isEnabled(0)).toBe(false);
+      expect(effect.castShadow).toBe(false);
+    }
+    const ghost = high.ghost(mustLookup('led-5mm-red'));
+    expect(effectsOf(ghost)).toHaveLength(0);
+  });
+
+  it('finds the lamps of a part: the glows that follow a current or a voltage, small enough to be one', () => {
+    const lamps = (partId: string) => {
+      const model = mustLookup(partId).definition.visual.model3d;
+      return model === undefined ? [] : lightSources(model);
+    };
+
+    // Lens and dome of an LED glow together: one lamp, in its own colour, above the board.
+    const [led, ...more] = lamps('led-5mm-red');
+    expect(more).toHaveLength(0);
+    expect(led?.solidIds).toEqual(['body', 'dome']);
+    expect(led?.color).toBe('#c62828');
+    expect(led?.center[2]).toBeGreaterThan(2);
+    expect(lamps('led-rgb-cc').map((lamp) => lamp.color)).toEqual([
+      '#ff1744',
+      '#00e676',
+      '#2979ff',
+    ]);
+    expect(lamps('arduino-uno-r3').map((lamp) => lamp.solidIds[0])).toEqual(['ledL', 'ledOn']);
+    // A backlit window, a sound indicator and a warm body are not lamps.
+    expect(lamps('lcd1602')).toHaveLength(0);
+    expect(lamps('buzzer-active')).toHaveLength(0);
+    expect(lamps('thermistor-ntc-10k')).toHaveLength(0);
+  });
+
+  it('lights the halo of an LED by the amount its binding says, and not at all once burnt', () => {
+    const part = mustLookup('led-5mm-red');
+    const led = high.instantiate(part);
+    const other = high.instantiate(part);
+    const [glow] = glowsOf(led);
+    if (glow === undefined) throw new Error('no glow');
+    const opacities = () =>
+      glow.children.map((child) => {
+        const mesh = child instanceof THREE.Mesh || child instanceof THREE.Sprite ? child : null;
+        const material: unknown = mesh?.material;
+        return material instanceof THREE.Material ? material.opacity : -1;
+      });
+
+    applySolidBindings(movableSolids(led), part, [0, 0]);
+    expect(glow.visible).toBe(false);
+
+    applySolidBindings(movableSolids(led), part, [0.5, 0.5]);
+    expect(glow.visible).toBe(true);
+    const half = opacities();
+    applySolidBindings(movableSolids(led), part, [1, 1]);
+    opacities().forEach((full, index) => {
+      expect(full).toBeCloseTo(2 * (half[index] ?? 0), 9);
+    });
+    // Another LED of the same kind stays dark.
+    expect(glowsOf(other)[0]?.visible).toBe(false);
+
+    showBurnt(led, true);
+    applySolidBindings(movableSolids(led), part, [1, 1]);
+    expect(glow.visible).toBe(false);
+    showBurnt(led, false);
+    applySolidBindings(movableSolids(led), part, [1, 1]);
+    expect(glow.visible).toBe(true);
+  });
+
+  it('rounds off the edges of boxes and cylinders, keeping their size and facing outwards', () => {
+    const board = high.instantiate(mustLookup('breadboard-half'));
+    const body = meshesOf(board).find((mesh) => mesh.userData.solidId === 'body');
+    expect(body?.geometry.getAttribute('position').count).toBeGreaterThan(24);
+    const size = boxOf(board).getSize(new THREE.Vector3());
+    expect(size.x).toBeCloseTo(82.06, 4);
+    expect(size.z).toBeCloseTo(57.52, 4);
+
+    // The lens of an LED: 2.5 mm round, its normals pointing away from its axis.
+    const lens = meshesOf(high.instantiate(mustLookup('led-5mm-red'))).find(
+      (mesh) => mesh.userData.solidId === 'body',
+    );
+    if (lens === undefined) throw new Error('no lens');
+    lens.geometry.computeBoundingBox();
+    expect(lens.geometry.boundingBox?.max.x).toBeCloseTo(2.5, 4);
+    const positions = lens.geometry.getAttribute('position');
+    const normals = lens.geometry.getAttribute('normal');
+    let outwards = 0;
+    for (let i = 0; i < positions.count; i++) {
+      const radial = new THREE.Vector2(positions.getX(i), positions.getZ(i));
+      if (radial.length() < 2.4) continue;
+      if (radial.dot(new THREE.Vector2(normals.getX(i), normals.getZ(i))) > 0) outwards++;
+      else outwards--;
+    }
+    expect(outwards).toBeGreaterThan(0);
+
+    // A bevelled extrusion keeps the height the part file gives it.
+    const transistor = mustLookup('transistor-2n2222');
+    const solid = transistor.definition.visual.model3d?.solids.find(
+      (candidate) => candidate.shape === 'extrusion',
+    );
+    if (solid?.shape !== 'extrusion') throw new Error('no extrusion');
+    const extruded = meshesOf(high.instantiate(transistor)).find(
+      (mesh) => mesh.geometry instanceof THREE.ExtrudeGeometry,
+    );
+    if (extruded === undefined) throw new Error('no extruded mesh');
+    extruded.geometry.computeBoundingBox();
+    expect(extruded.geometry.boundingBox?.min.y).toBeCloseTo(solid.base, 4);
+    expect(extruded.geometry.boundingBox?.max.y).toBeCloseTo(solid.base + solid.height, 4);
+  });
+
+  it('gives the high quality clear lenses and gloss, and the fast one plain surfaces', () => {
+    const part = mustLookup('led-5mm-red');
+    const lens = (factory: PartFactory) =>
+      meshesOf(factory.instantiate(part)).find((mesh) => mesh.userData.solidId === 'dome')
+        ?.material as THREE.MeshStandardMaterial;
+
+    const clear = lens(high);
+    if (!(clear instanceof THREE.MeshPhysicalMaterial)) throw new Error('the lens is not clear');
+    expect(clear.transmission).toBe(1);
+    expect(clear.transparent).toBe(false);
+
+    const plain = lens(fast);
+    expect(plain).not.toBeInstanceOf(THREE.MeshPhysicalMaterial);
+    expect(plain.transparent).toBe(true);
+    expect(plain.opacity).toBeCloseTo(0.85, 9);
+    for (const id of ['arduino-uno-r3', 'breadboard-half', 'resistor', 'led-rgb-cc']) {
+      for (const mesh of meshesOf(fast.instantiate(mustLookup(id)))) {
+        expect(mesh.material).not.toBeInstanceOf(THREE.MeshPhysicalMaterial);
+      }
+    }
+  });
+
+  it('sinks the holes of a breadboard into its top, at its pins', () => {
+    const part = mustLookup('breadboard-half');
+    const decal = meshesOf(high.instantiate(part)).find((mesh) => mesh.userData.decal === true);
+    const relief = (decal?.material as THREE.MeshStandardMaterial | undefined)?.bumpMap;
+    if (!(relief instanceof THREE.DataTexture)) throw new Error('no relief');
+    const { width, height, data } = relief.image as {
+      width: number;
+      height: number;
+      data: Uint8Array;
+    };
+    const heightAt = (x: number, y: number) => {
+      const column = Math.floor((x / part.definition.visual.widthMm) * width);
+      // Texture rows run from the bottom of the drawing up.
+      const row = height - 1 - Math.floor((y / part.definition.visual.heightMm) * height);
+      return data[(row * width + column) * 4] ?? -1;
+    };
+    const a1 = part.definition.pins.find((pin) => pin.id === 'a1');
+    if (a1 === undefined) throw new Error('no a1');
+
+    expect(heightAt(a1.position.x, a1.position.y)).toBe(0);
+    // Half-way between two holes the top is flat.
+    expect(heightAt(a1.position.x + 1.27, a1.position.y + 1.27)).toBe(255);
+    // The fast look has no relief.
+    const plain = meshesOf(fast.instantiate(part)).find((mesh) => mesh.userData.decal === true);
+    expect((plain?.material as THREE.MeshStandardMaterial).bumpMap).toBeNull();
   });
 });

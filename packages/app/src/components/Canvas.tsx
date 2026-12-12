@@ -1,5 +1,5 @@
 import { parsePinKey } from '@circuit-sim/core';
-import { PIN_GRID_PITCH_MM } from '@circuit-sim/parts';
+import { PIN_GRID_PITCH_MM, type LoadedPart } from '@circuit-sim/parts';
 import { isBreadboard, partBounds, type Point } from '@circuit-sim/sim';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { exposeDebugApi } from '../debug.ts';
@@ -83,6 +83,98 @@ interface Pan {
 }
 
 /** The 2D view of the bench: every part seen from above (decision D31). */
+/** Parts larger than this (mm²) are boards: they get a shadow, but no shading of their rim. */
+const BOARD_AREA_MM2 = 1200;
+
+/** The filter that makes a part's drawing look like a thing on the bench. */
+function shadingOf(part: LoadedPart): string {
+  const { widthMm, heightMm } = part.definition.visual;
+  return isBreadboard(part.definition) || widthMm * heightMm > BOARD_AREA_MM2
+    ? 'url(#board-shadow)'
+    : 'url(#part-relief)';
+}
+
+/**
+ * The light of the 2D bench, as SVG filters (decision D130). One lamp at the upper left,
+ * as in the 3D view: the rim of a part is lit on that side and shaded on the other, a
+ * highlight catches its edge, and it casts a soft shadow down and to the right. Sizes
+ * are millimetres of the bench, so they scale with the zoom like the parts do.
+ */
+function PartShading() {
+  return (
+    <>
+      <filter
+        id="part-relief"
+        x="-25%"
+        y="-25%"
+        width="155%"
+        height="160%"
+        colorInterpolationFilters="sRGB"
+      >
+        <feGaussianBlur in="SourceAlpha" stdDeviation="0.3" result="relief" />
+        <feDiffuseLighting
+          in="relief"
+          surfaceScale="1.7"
+          diffuseConstant="1.3"
+          lightingColor="#ffffff"
+          result="light"
+        >
+          <feDistantLight azimuth="225" elevation="50" />
+        </feDiffuseLighting>
+        <feComposite
+          in="SourceGraphic"
+          in2="light"
+          operator="arithmetic"
+          k1="1.005"
+          k2="0"
+          k3="0"
+          k4="0"
+          result="shaded"
+        />
+        <feSpecularLighting
+          in="relief"
+          surfaceScale="1.7"
+          specularConstant="0.55"
+          specularExponent="40"
+          lightingColor="#ffffff"
+          result="gloss"
+        >
+          <feDistantLight azimuth="225" elevation="50" />
+        </feSpecularLighting>
+        <feComposite in="gloss" in2="SourceAlpha" operator="in" result="highlight" />
+        <feGaussianBlur in="SourceAlpha" stdDeviation="0.55" result="blur" />
+        <feOffset in="blur" dx="0.4" dy="0.6" result="dropped" />
+        <feComponentTransfer in="dropped" result="shadow">
+          <feFuncA type="linear" slope="0.3" />
+        </feComponentTransfer>
+        <feMerge>
+          <feMergeNode in="shadow" />
+          <feMergeNode in="shaded" />
+          <feMergeNode in="highlight" />
+        </feMerge>
+      </filter>
+      <filter
+        id="board-shadow"
+        x="-8%"
+        y="-8%"
+        width="118%"
+        height="120%"
+        colorInterpolationFilters="sRGB"
+      >
+        <feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="blur" />
+        <feOffset in="blur" dx="0.7" dy="1.1" result="dropped" />
+        <feComponentTransfer in="dropped" result="shadow">
+          <feFuncA type="linear" slope="0.28" />
+        </feComponentTransfer>
+        <feMerge>
+          <feMergeNode in="shadow" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </>
+  );
+}
+
 export function Canvas() {
   const project = useEditorStore((state) => state.project);
   const mode = useEditorStore((state) => state.mode);
@@ -239,6 +331,8 @@ export function Canvas() {
   // Asked to show a piece of the bench (a problem was clicked): bring it into the
   // middle, close enough to see, without zooming in on what is already large.
   const lookAt = useUiStore((state) => state.lookAt);
+  // The fast look leaves the parts flat: shading costs the browser on every redraw.
+  const shaded = useUiStore((state) => state.graphics !== 'fast');
   useEffect(() => {
     const svg = svgRef.current;
     if (lookAt === null || svg === null) return;
@@ -480,6 +574,7 @@ export function Canvas() {
         }}
       >
         <defs>
+          <PartShading />
           <pattern
             id="canvas-grid"
             width={pitch}
@@ -527,13 +622,14 @@ export function Canvas() {
                 </text>
               </g>
             ) : (
-              <PartGraphic
-                key={instance.instanceId}
-                part={part}
-                scope={instance.instanceId}
-                position={instance.position}
-                rotation={instance.rotation}
-              />
+              <g key={instance.instanceId} filter={shaded ? shadingOf(part) : undefined}>
+                <PartGraphic
+                  part={part}
+                  scope={instance.instanceId}
+                  position={instance.position}
+                  rotation={instance.rotation}
+                />
+              </g>
             );
           })}
 
@@ -553,7 +649,25 @@ export function Canvas() {
                 {selected && (
                   <polyline points={path} className="wire__halo" strokeWidth={1.1 + 5 * hairline} />
                 )}
+                {shaded && (
+                  // A jumper stands off the board: its shadow falls down and to the right.
+                  <polyline
+                    points={path}
+                    className="wire__shadow"
+                    transform="translate(0.35 0.55)"
+                    strokeWidth={1}
+                  />
+                )}
                 <polyline points={path} className="wire" stroke={stroke} strokeWidth={0.9} />
+                {shaded && (
+                  // The insulation is round: light catches it along one side.
+                  <polyline
+                    points={path}
+                    className="wire__sheen"
+                    transform="translate(-0.13 -0.16)"
+                    strokeWidth={0.26}
+                  />
+                )}
                 {first !== undefined && <circle cx={first.x} cy={first.y} r={0.6} fill={stroke} />}
                 {last !== undefined && <circle cx={last.x} cy={last.y} r={0.6} fill={stroke} />}
                 {flowing && (

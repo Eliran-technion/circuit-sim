@@ -1220,3 +1220,68 @@ when it has some supply, above 0.5 V and below its 4.5 V minimum (part version 1
 
 In the final run-through, a build message ("the build service is not running") stayed in the
 Code tab after another project was opened. The Code tab now starts afresh with each project.
+
+### D127. Contact shadows are computed from the part file, not rendered
+
+The sun's shadow map gives each part a hard, offset shadow, but nothing under it: a part looked
+pasted on the bench. Every 3D model now carries a soft contact shadow, a darkening of the
+surface right under and around it. It is worked out in JavaScript from the solids of the part
+file when the model is first built: each solid that comes within 3 mm of the surface leaves its
+footprint (box, disc, polygon, or the lowest stretch of a tube), weighted by how close it comes,
+rasterised at up to 10 px/mm and blurred twice, once tight (the core) and once wide (the
+spread). It is one transparent texture per kind of part, shared by every copy, drawn just above
+the surface the part stands on. A second render pass or screen-space ambient occlusion would
+have done the same at a cost every frame, which the software renderer of CI and of computers
+without a graphics card cannot afford (D129). Nothing of the part file changes.
+
+### D128. A lamp's glow comes from its own emissive binding
+
+A lit LED used to brighten its own surface only. The renderer now looks in each part file for
+its lamps: the emissive bindings whose expression reads a current or a voltage (`I(` or `V(`),
+grouped by expression, whose solids together are at most 8 mm across and whose colour is not
+black. Each lamp gets a halo (a sprite facing the camera) and a pool of light on the surface
+under it, in the lamp's colour, whose opacity is the binding's own level, the same number that
+drives the emissive surface. A lamp that is dark in the simulation has no glow; a burnt one
+never glows again. A backlit display window, a buzzer's sound indicator and a warm thermistor do
+not pass the test and get no glow. No number of the simulation is invented: the glow is only a
+second picture of the binding's level, the way SPEC 10 allows a binding to drive appearance.
+
+The lens of an LED is now clear plastic (transmission, in the realistic look), with the colour
+of its plastic; lit, it glows in the pure, saturated hue of that colour and lets less of the
+room through, or the mix would wash a red LED out to pink.
+
+### D129. Two looks for the 3D view: Realistic and Fast
+
+The realistic look (soft shadow map of 2048 pixels, clear lenses, clear-coated plastic and
+boards, rounded edges at full tessellation, a grained bench, relief of the breadboard holes,
+up to twice the screen's pixels) is too slow on a computer without a graphics card: there the
+browser draws WebGL in software (SwiftShader, llvmpipe). The view starts in **Realistic** on a
+graphics card and in **Fast** on a software renderer, recognised by the name WebGL gives its
+renderer. A switch at the bottom right of the 3D view changes it; the choice is kept in the
+browser (`circuit-sim:graphics`) and wins over the guess from then on. Fast keeps rounded edges,
+contact shadows and the glow, with fewer segments, plain materials, a 1024-pixel shadow map and
+the screen's own pixel count.
+
+Measured at 1366×768 while turning the camera: on a graphics card every example stays at 60
+frames a second, in both looks. With the software renderer and Fast, Blink an LED went from
+29.5 to 27 frames a second and the 74HC595 LED bar and the LCD example did not change (19 and
+26). The same Fast look draws the 2D bench without shading (D130).
+
+### D130. Light and shade on the 2D bench
+
+Each part drawing on the 2D bench is drawn through an SVG filter that lights it from the upper
+left (diffuse and a faint specular light over its own edges) and drops a soft shadow down and to
+the right; a breadboard or a board (over 1200 mm²) gets the shadow only, because lighting its
+many holes made it busy. Each wire gets a shadow under it and a highlight along it. The
+drawings themselves (part files, SPEC 8) are unchanged. In the Fast look none of this is drawn.
+Zooming the busiest example stays at 60 frames a second with and without a graphics card.
+
+### D131. The Potentiometer example keeps up with real time
+
+Measured again in headless Chromium at 1366×768, simulated time over wall time, second by
+second: on the live site three runs read 100 % (2D); a local build before and after the realism
+work read 100 % in 2D, in 3D, and in 2D with the processor slowed three times (each second
+between 97 and 103 %). The earlier 92 to 96 % could not be reproduced; the most likely cause is
+the first seconds after Run, while the program and the solver warm up, or a busy machine. Run
+headless with no drawing, the example runs at 193 % of real time, so there is room to spare.
+Nothing was changed for it.
