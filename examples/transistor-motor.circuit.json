@@ -1,0 +1,298 @@
+{
+  "id": "example-transistor-motor",
+  "name": "Transistor motor switch and LED dimmer",
+  "schemaVersion": 2,
+  "parts": [
+    {
+      "instanceId": "BB1",
+      "partId": "breadboard-half",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "BAT1",
+      "partId": "battery-9v",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": -66.04,
+        "y": 5.08
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "RV1",
+      "partId": "potentiometer",
+      "partVersion": "1.1.0",
+      "position": {
+        "x": -34.29,
+        "y": 11.59
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R1",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": -13.97,
+        "y": -10.16
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 330
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "LED1",
+      "partId": "led-5mm-red",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": -7.62,
+        "y": -5.080000000000002
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "SW1",
+      "partId": "push-button-6mm",
+      "partVersion": "1.1.0",
+      "position": {
+        "x": 8.89,
+        "y": 1.2699999999999974
+      },
+      "rotation": 90,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R2",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 11.430000000000001,
+        "y": -7.620000000000001
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 1000
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "Q1",
+      "partId": "transistor-2n2222",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 24.129999999999995,
+        "y": -10.16
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "D1",
+      "partId": "diode-1n4007",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 31.75,
+        "y": -5.080000000000002
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "MOT1",
+      "partId": "motor-dc",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 71.12,
+        "y": -2.54
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "instanceId": "BAT1",
+        "pinId": "+"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "tp1"
+      },
+      "color": "#d32f2f",
+      "path": []
+    },
+    {
+      "id": "w2",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "tn1"
+      },
+      "to": {
+        "instanceId": "BAT1",
+        "pinId": "-"
+      },
+      "color": "#212121",
+      "path": [
+        {
+          "x": -45.72,
+          "y": -30.48
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "tp3"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "f3"
+      },
+      "color": "#d32f2f",
+      "path": []
+    },
+    {
+      "id": "w4",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "f2"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "a8"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w5",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "a13"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "tn10"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w6",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "tp15"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "a20"
+      },
+      "color": "#d32f2f",
+      "path": []
+    },
+    {
+      "id": "w7",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "a22"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "a25"
+      },
+      "color": "#2e7d32",
+      "path": []
+    },
+    {
+      "id": "w8",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "a24"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "tn20"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w9",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "a30"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "tp25"
+      },
+      "color": "#d32f2f",
+      "path": []
+    },
+    {
+      "id": "w10",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "tp24"
+      },
+      "to": {
+        "instanceId": "MOT1",
+        "pinId": "A"
+      },
+      "color": "#d32f2f",
+      "path": []
+    },
+    {
+      "id": "w11",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "e26"
+      },
+      "to": {
+        "instanceId": "MOT1",
+        "pinId": "B"
+      },
+      "color": "#f9a825",
+      "path": []
+    }
+  ],
+  "firmware": {
+    "files": []
+  },
+  "embeddedPartDefs": [],
+  "settings": {
+    "realisticDamage": true
+  }
+}

@@ -645,6 +645,11 @@ select {
   color: var(--mat-ink-muted);
 }
 
+.canvas__empty-action {
+  margin-top: var(--space-3);
+  pointer-events: auto;
+}
+
 .scale-bar {
   position: absolute;
   right: var(--space-3);
@@ -1850,4 +1855,129 @@ select {
 .pin-panel__line {
   display: block;
   white-space: nowrap;
+}
+
+/* ---------- Projects: the example gallery and the projects kept in the browser (M10) ---------- */
+
+.dialog:has(.projects) {
+  width: min(60rem, 100%);
+}
+
+.projects {
+  display: grid;
+  gap: var(--space-3);
+  color: var(--ink);
+}
+
+.projects__tabs {
+  display: flex;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.projects__intro,
+.projects__empty {
+  color: var(--ink-muted);
+}
+
+.projects__error {
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--accent);
+  background: var(--panel);
+}
+
+.projects__panel {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.projects__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.example-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+}
+
+.example-card__title {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.example-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.example-card__tags li {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+
+.example-card__summary {
+  color: var(--ink);
+}
+
+.example-card__try {
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+
+.example-card__open {
+  justify-self: start;
+}
+
+.project-list {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.project-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.project-list__text {
+  display: grid;
+  min-width: 0;
+}
+
+.project-list__name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-list__meta {
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+
+.project-list__buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }

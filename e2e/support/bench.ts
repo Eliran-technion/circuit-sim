@@ -19,6 +19,7 @@ interface BenchWindow {
     handleToClient(instanceId: string, handleId: string): ScreenPoint | null;
     fitView(): void;
     project(): {
+      id: string;
       name: string;
       parts: { instanceId: string; partId: string; position: ScreenPoint; rotation: number }[];
       wires: {

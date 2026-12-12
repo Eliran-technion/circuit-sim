@@ -89,6 +89,8 @@ const SLICE_MS = 12;
  * off, s: the simulation then runs slower than real time rather than ever further behind.
  */
 const MAX_DEBT_S = 0.05;
+/** The speed shown is simulated time over wall time across about this much wall time, ms. */
+const SPEED_WINDOW_MS = 1000;
 
 /**
  * The run loop (SPEC 6.4), independent of where it runs. It keeps simulation time in
@@ -112,7 +114,13 @@ export class SimulationServer {
   /** Simulation time not yet computed, s. */
   private debt = 0;
   private lastFrame = 0;
-  private timeAtLastFrame = 0;
+  /**
+   * Wall and simulation time at recent frames, the first at or just before the start of
+   * the speed window. Time is computed in whole quanta and in slices, so one frame may be
+   * a little behind and the next catch up: only a span of many frames says how fast the
+   * circuit really runs.
+   */
+  private readings: { readonly wall: number; readonly time: number }[] = [];
   private speed = 1;
   /** Where behavior scripts run (SPEC 9); without one, parts with scripts are left out. */
   private readonly sandbox: BehaviorSandbox | undefined;
@@ -183,7 +191,7 @@ export class SimulationServer {
         this.status = 'running';
         this.lastTick = this.host.now();
         this.lastFrame = this.lastTick;
-        this.timeAtLastFrame = this.simulation?.time ?? 0;
+        this.readings = [{ wall: this.lastTick, time: this.simulation?.time ?? 0 }];
         this.debt = 0;
         this.speed = 1;
         this.postFrame();
@@ -252,7 +260,7 @@ export class SimulationServer {
     if (current === null || structure !== this.structure) {
       // Parts or wiring changed: it is another circuit, powered up afresh.
       this.build(project);
-      this.timeAtLastFrame = 0;
+      this.readings = [];
       if (this.status === 'failed') this.status = 'paused';
       return;
     }
@@ -375,13 +383,16 @@ export class SimulationServer {
     const after = this.host.now();
     if (!solved || after - this.lastFrame >= FRAME_INTERVAL_MS) {
       const time = this.simulation?.time ?? 0;
-      const wall = (after - this.lastFrame) / 1000;
-      if (wall > 0) {
-        const measured = Math.min(1, (time - this.timeAtLastFrame) / wall);
-        this.speed = 0.6 * this.speed + 0.4 * measured;
+      const oldest = this.readings[0];
+      if (oldest !== undefined && time < oldest.time) {
+        // The circuit was built afresh: start measuring again.
+        this.readings = [];
+      } else if (oldest !== undefined && after > oldest.wall) {
+        this.speed = Math.min(1, (time - oldest.time) / ((after - oldest.wall) / 1000));
       }
+      this.readings.push({ wall: after, time });
+      while ((this.readings[1]?.wall ?? after) <= after - SPEED_WINDOW_MS) this.readings.shift();
       this.lastFrame = after;
-      this.timeAtLastFrame = time;
       this.postFrame();
     }
   }

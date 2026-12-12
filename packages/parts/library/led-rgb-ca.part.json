@@ -1,0 +1,799 @@
+{
+  "schemaVersion": "1.4",
+  "id": "led-rgb-ca",
+  "version": "1.0.0",
+  "meta": {
+    "name": "RGB LED 5 mm, common anode",
+    "manufacturer": "Generic",
+    "category": "optoelectronics",
+    "tags": ["led", "rgb", "indicator", "common-anode"],
+    "description": "Standard 5 mm RGB LED with a common anode: red 2.0 V, green and blue 3.1 V at 20 mA. Leads in order red, common anode (the longest), green, blue. The common lead goes to the supply, and each colour lights when its resistor is pulled low.",
+    "notes": "Three Shockley diodes with series resistance, cathodes on their own leads and anodes joined, fitted to typical forward voltages of 5 mm RGB LEDs at 20 mA: red about 1.95 V, green and blue about 3.1 V. Absolute maximum 30 mA continuous per die and 5 V reverse, typical of 5 mm RGB LEDs (20 mA is the recommended continuous current); overcurrent is judged per die on the 50 ms average, and only that die is taken to burn open after 0.5 s of it, the other two keep working. Reverse voltage beyond 5 V on any die is taken to destroy the whole LED. Brightness in the drawing is proportional to each die's current up to 20 mA; the colours are not mixed or corrected for the eye's sensitivity, and the light output is not modelled. Lead order red, common, green, blue is the most common one, with the common lead the longest; some makers differ, so check the part in your hand."
+  },
+  "pins": [
+    {
+      "id": "R",
+      "name": "Red cathode",
+      "number": "1",
+      "type": "passive",
+      "position": {
+        "x": 0.6,
+        "y": 2.95
+      },
+      "polarity": "negative"
+    },
+    {
+      "id": "A",
+      "name": "Common anode",
+      "number": "2",
+      "type": "passive",
+      "position": {
+        "x": 3.14,
+        "y": 2.95
+      },
+      "required": true,
+      "polarity": "positive"
+    },
+    {
+      "id": "G",
+      "name": "Green cathode",
+      "number": "3",
+      "type": "passive",
+      "position": {
+        "x": 5.68,
+        "y": 2.95
+      },
+      "polarity": "negative"
+    },
+    {
+      "id": "B",
+      "name": "Blue cathode",
+      "number": "4",
+      "type": "passive",
+      "position": {
+        "x": 8.22,
+        "y": 2.95
+      },
+      "polarity": "negative"
+    }
+  ],
+  "visual": {
+    "widthMm": 8.82,
+    "heightMm": 5.9,
+    "svg": "<svg viewBox='0 0 88.2 59' xmlns='http://www.w3.org/2000/svg'><defs><radialGradient id='dome' cx='0.4' cy='0.35' r='0.75'><stop offset='0' stop-color='#ffffff'/><stop offset='1' stop-color='#cfd8dc'/></radialGradient></defs><circle cx='6' cy='29.5' r='4' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/><circle cx='31.4' cy='29.5' r='4' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/><circle cx='56.8' cy='29.5' r='4' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/><circle cx='82.2' cy='29.5' r='4' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/><circle id='rim' cx='44.1' cy='29.5' r='29.5' fill='#e0e5e8' fill-opacity='0.8' stroke='#00000033' stroke-width='1'/><circle id='body' cx='44.1' cy='29.5' r='25' fill='url(#dome)' fill-opacity='0.85'/><rect id='dieR' x='35.6' y='22' width='5' height='5' fill='#8d6e63'/><rect id='dieG' x='47.6' y='22' width='5' height='5' fill='#8d6e63'/><rect id='dieB' x='41.6' y='32' width='5' height='5' fill='#8d6e63'/><circle id='glowR' cx='38.1' cy='24.5' r='17' fill='#ff1744' opacity='0'/><circle id='glowG' cx='50.1' cy='24.5' r='17' fill='#00e676' opacity='0'/><circle id='glowB' cx='44.1' cy='34.5' r='17' fill='#2979ff' opacity='0'/></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#glowR",
+        "attr": "opacity",
+        "expr": "clamp(-I('R') / 0.02, 0, 1) * 0.7"
+      },
+      {
+        "selector": "#glowG",
+        "attr": "opacity",
+        "expr": "clamp(-I('G') / 0.02, 0, 1) * 0.7"
+      },
+      {
+        "selector": "#glowB",
+        "attr": "opacity",
+        "expr": "clamp(-I('B') / 0.02, 0, 1) * 0.7"
+      }
+    ],
+    "model3d": {
+      "solids": [
+        {
+          "shape": "cylinder",
+          "center": [4.41, 2.95, 0.5],
+          "radius": 2.95,
+          "height": 1,
+          "color": "#e0e5e8",
+          "material": "plastic",
+          "opacity": 0.85
+        },
+        {
+          "id": "body",
+          "shape": "cylinder",
+          "center": [4.41, 2.95, 3.6],
+          "radius": 2.5,
+          "height": 5.2,
+          "color": "#eceff1",
+          "material": "plastic",
+          "opacity": 0.8
+        },
+        {
+          "id": "dome",
+          "shape": "sphere",
+          "center": [4.41, 2.95, 6.2],
+          "radius": 2.5,
+          "color": "#eceff1",
+          "material": "plastic",
+          "opacity": 0.8
+        },
+        {
+          "id": "glowR",
+          "shape": "sphere",
+          "center": [3.8, 2.6, 5.4],
+          "radius": 1.1,
+          "color": "#ff1744",
+          "material": "plastic",
+          "opacity": 0
+        },
+        {
+          "id": "glowG",
+          "shape": "sphere",
+          "center": [5, 2.6, 5.4],
+          "radius": 1.1,
+          "color": "#00e676",
+          "material": "plastic",
+          "opacity": 0
+        },
+        {
+          "id": "glowB",
+          "shape": "sphere",
+          "center": [4.41, 3.4, 5.4],
+          "radius": 1.1,
+          "color": "#2979ff",
+          "material": "plastic",
+          "opacity": 0
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [2.505, 2.95, 1],
+            [2.505, 2.95, 0.5],
+            [0.6, 2.95, -0.5],
+            [0.6, 2.95, -3]
+          ],
+          "radius": 0.25,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.775, 2.95, 1],
+            [3.775, 2.95, 0.5],
+            [3.14, 2.95, -0.5],
+            [3.14, 2.95, -4]
+          ],
+          "radius": 0.25,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [5.045, 2.95, 1],
+            [5.045, 2.95, 0.5],
+            [5.68, 2.95, -0.5],
+            [5.68, 2.95, -3]
+          ],
+          "radius": 0.25,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [6.315, 2.95, 1],
+            [6.315, 2.95, 0.5],
+            [8.22, 2.95, -0.5],
+            [8.22, 2.95, -3]
+          ],
+          "radius": 0.25,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ],
+      "bindings": [
+        {
+          "solid": "glowR",
+          "property": "opacity",
+          "expr": "clamp(-I('R') / 0.02, 0, 1) * 0.9"
+        },
+        {
+          "solid": "glowR",
+          "property": "emissive",
+          "expr": "clamp(-I('R') / 0.02, 0, 1)"
+        },
+        {
+          "solid": "glowG",
+          "property": "opacity",
+          "expr": "clamp(-I('G') / 0.02, 0, 1) * 0.9"
+        },
+        {
+          "solid": "glowG",
+          "property": "emissive",
+          "expr": "clamp(-I('G') / 0.02, 0, 1)"
+        },
+        {
+          "solid": "glowB",
+          "property": "opacity",
+          "expr": "clamp(-I('B') / 0.02, 0, 1) * 0.9"
+        },
+        {
+          "solid": "glowB",
+          "property": "emissive",
+          "expr": "clamp(-I('B') / 0.02, 0, 1)"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "dR",
+        "type": "diode",
+        "nodes": ["A", "R"],
+        "params": {
+          "is": 1e-18,
+          "n": 1.9,
+          "rs": 5
+        }
+      },
+      {
+        "id": "dG",
+        "type": "diode",
+        "nodes": ["A", "G"],
+        "params": {
+          "is": 1.1e-18,
+          "n": 3,
+          "rs": 10
+        }
+      },
+      {
+        "id": "dB",
+        "type": "diode",
+        "nodes": ["A", "B"],
+        "params": {
+          "is": 1.1e-18,
+          "n": 3,
+          "rs": 10
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "LED-RED-OVERCURRENT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(-I('R'), 0.05) > 0.03",
+      "title": "Red LED current too high",
+      "explanation": "The red die is carrying {value} (limit {limit}). It will overheat and fail.",
+      "suggestion": "Add a series resistor to the red lead, or increase the one that is there.",
+      "measure": {
+        "expr": "avg(-I('R'), 0.05)",
+        "limit": 0.03,
+        "unit": "A"
+      },
+      "effect": {
+        "damage": "burnRed",
+        "afterSeconds": 0.5
+      }
+    },
+    {
+      "id": "LED-GREEN-OVERCURRENT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(-I('G'), 0.05) > 0.03",
+      "title": "Green LED current too high",
+      "explanation": "The green die is carrying {value} (limit {limit}). It will overheat and fail.",
+      "suggestion": "Add a series resistor to the green lead, or increase the one that is there.",
+      "measure": {
+        "expr": "avg(-I('G'), 0.05)",
+        "limit": 0.03,
+        "unit": "A"
+      },
+      "effect": {
+        "damage": "burnGreen",
+        "afterSeconds": 0.5
+      }
+    },
+    {
+      "id": "LED-BLUE-OVERCURRENT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(-I('B'), 0.05) > 0.03",
+      "title": "Blue LED current too high",
+      "explanation": "The blue die is carrying {value} (limit {limit}). It will overheat and fail.",
+      "suggestion": "Add a series resistor to the blue lead, or increase the one that is there.",
+      "measure": {
+        "expr": "avg(-I('B'), 0.05)",
+        "limit": 0.03,
+        "unit": "A"
+      },
+      "effect": {
+        "damage": "burnBlue",
+        "afterSeconds": 0.5
+      }
+    },
+    {
+      "id": "LED-REVERSE-VOLTAGE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "max(V('R', 'A'), V('G', 'A'), V('B', 'A')) > 5",
+      "title": "LED reverse voltage too high",
+      "explanation": "One of the dies has {value} across it in reverse (limit {limit}). An LED is not built to block voltage and breaks down.",
+      "suggestion": "Turn the LED around: the longest lead is the common anode and goes to the higher voltage (the supply).",
+      "measure": {
+        "expr": "max(V('R', 'A'), V('G', 'A'), V('B', 'A'))",
+        "limit": 5,
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.5
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    },
+    "burnRed": {
+      "becomes": {
+        "elements": [
+          {
+            "id": "dG",
+            "type": "diode",
+            "nodes": ["A", "G"],
+            "params": {
+              "is": 1.1e-18,
+              "n": 3,
+              "rs": 10
+            }
+          },
+          {
+            "id": "dB",
+            "type": "diode",
+            "nodes": ["A", "B"],
+            "params": {
+              "is": 1.1e-18,
+              "n": 3,
+              "rs": 10
+            }
+          }
+        ]
+      },
+      "visual": {
+        "selector": "#dieR",
+        "class": "burned"
+      }
+    },
+    "burnGreen": {
+      "becomes": {
+        "elements": [
+          {
+            "id": "dR",
+            "type": "diode",
+            "nodes": ["A", "R"],
+            "params": {
+              "is": 1e-18,
+              "n": 1.9,
+              "rs": 5
+            }
+          },
+          {
+            "id": "dB",
+            "type": "diode",
+            "nodes": ["A", "B"],
+            "params": {
+              "is": 1.1e-18,
+              "n": 3,
+              "rs": 10
+            }
+          }
+        ]
+      },
+      "visual": {
+        "selector": "#dieG",
+        "class": "burned"
+      }
+    },
+    "burnBlue": {
+      "becomes": {
+        "elements": [
+          {
+            "id": "dR",
+            "type": "diode",
+            "nodes": ["A", "R"],
+            "params": {
+              "is": 1e-18,
+              "n": 1.9,
+              "rs": 5
+            }
+          },
+          {
+            "id": "dG",
+            "type": "diode",
+            "nodes": ["A", "G"],
+            "params": {
+              "is": 1.1e-18,
+              "n": 3,
+              "rs": 10
+            }
+          }
+        ]
+      },
+      "visual": {
+        "selector": "#dieB",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "All three colours at about 20 mA from 5 V (150 Ω red, 91 Ω green and blue)",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "RR",
+            "primitive": "resistor",
+            "params": {
+              "r": 150
+            }
+          },
+          {
+            "ref": "RG",
+            "primitive": "resistor",
+            "params": {
+              "r": 91
+            }
+          },
+          {
+            "ref": "RB",
+            "primitive": "resistor",
+            "params": {
+              "r": 91
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.A"],
+          ["RR.2", "DUT.R"],
+          ["RG.2", "DUT.G"],
+          ["RB.2", "DUT.B"],
+          ["RR.1", "RG.1", "RB.1", "V1.-"]
+        ]
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "-I('DUT.R')",
+          "min": 0.017,
+          "max": 0.022
+        },
+        {
+          "expr": "-I('DUT.G')",
+          "min": 0.017,
+          "max": 0.022
+        },
+        {
+          "expr": "-I('DUT.B')",
+          "min": 0.017,
+          "max": 0.022
+        },
+        {
+          "expr": "V('DUT.A', 'DUT.R')",
+          "min": 1.85,
+          "max": 2.15
+        },
+        {
+          "expr": "V('DUT.A', 'DUT.G')",
+          "min": 2.95,
+          "max": 3.25
+        },
+        {
+          "expr": "V('DUT.A', 'DUT.B')",
+          "min": 2.95,
+          "max": 3.25
+        },
+        {
+          "issue": "LED-RED-OVERCURRENT",
+          "present": false
+        },
+        {
+          "issue": "LED-GREEN-OVERCURRENT",
+          "present": false
+        },
+        {
+          "issue": "LED-BLUE-OVERCURRENT",
+          "present": false
+        },
+        {
+          "issue": "LED-REVERSE-VOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Only the red die lights when only red is wired",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "RR",
+            "primitive": "resistor",
+            "params": {
+              "r": 150
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.A"],
+          ["RR.2", "DUT.R"],
+          ["RR.1", "V1.-"]
+        ]
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "-I('DUT.R')",
+          "min": 0.017,
+          "max": 0.022
+        },
+        {
+          "expr": "abs(I('DUT.G')) + abs(I('DUT.B'))",
+          "max": 0.000001
+        }
+      ]
+    },
+    {
+      "name": "Red wired to 5 V with no resistor is reported, green on its resistor is not",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "RG",
+            "primitive": "resistor",
+            "params": {
+              "r": 91
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.A"],
+          ["RG.2", "DUT.G"],
+          ["DUT.R", "RG.1", "V1.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "expr": "-I('DUT.R')",
+          "min": 0.1
+        },
+        {
+          "expr": "-I('DUT.G')",
+          "min": 0.017,
+          "max": 0.022
+        },
+        {
+          "issue": "LED-RED-OVERCURRENT",
+          "present": true
+        },
+        {
+          "issue": "LED-GREEN-OVERCURRENT",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Green wired to 5 V with no resistor is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.A"],
+          ["DUT.G", "V1.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "expr": "-I('DUT.G')",
+          "min": 0.1
+        },
+        {
+          "issue": "LED-GREEN-OVERCURRENT",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "Blue wired to 5 V with no resistor is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.A"],
+          ["DUT.B", "V1.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "expr": "-I('DUT.B')",
+          "min": 0.1
+        },
+        {
+          "issue": "LED-BLUE-OVERCURRENT",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "Stays dark when reversed at 3.3 V",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 3.3
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "RR",
+            "primitive": "resistor",
+            "params": {
+              "r": 150
+            }
+          },
+          {
+            "ref": "RG",
+            "primitive": "resistor",
+            "params": {
+              "r": 150
+            }
+          },
+          {
+            "ref": "RB",
+            "primitive": "resistor",
+            "params": {
+              "r": 150
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "RR.1", "RG.1", "RB.1"],
+          ["RR.2", "DUT.R"],
+          ["RG.2", "DUT.G"],
+          ["RB.2", "DUT.B"],
+          ["DUT.A", "V1.-"]
+        ]
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "abs(I('DUT.A'))",
+          "max": 0.000001
+        },
+        {
+          "issue": "LED-REVERSE-VOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Flags 9 V in reverse",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 9
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "RR",
+            "primitive": "resistor",
+            "params": {
+              "r": 150
+            }
+          },
+          {
+            "ref": "RG",
+            "primitive": "resistor",
+            "params": {
+              "r": 150
+            }
+          },
+          {
+            "ref": "RB",
+            "primitive": "resistor",
+            "params": {
+              "r": 150
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "RR.1", "RG.1", "RB.1"],
+          ["RR.2", "DUT.R"],
+          ["RG.2", "DUT.G"],
+          ["RB.2", "DUT.B"],
+          ["DUT.A", "V1.-"]
+        ]
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "issue": "LED-REVERSE-VOLTAGE",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

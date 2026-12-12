@@ -895,7 +895,194 @@ describe('OpAmp', () => {
     circuit.add(new Resistor('RL', ['out', GROUND], { r: 1000 }));
     const solver = solveDc(circuit);
 
-    expect(Math.abs(solver.voltage('out'))).toBeLessThan(2e-3);
+    expect(Math.abs(solver.voltage('out'))).toBeLessThan(1e-6);
+  });
+
+  it('does not drag a supply pin that is wired to nothing', () => {
+    // A regulator whose input is left open: its amplifier is powered from that input, and
+    // its output is held near ground. The open input must stay at 0 V, not follow the output.
+    const circuit = new Circuit();
+    circuit.add(new VoltageSource('REF', ['ref', GROUND], { v: 5 }));
+    circuit.add(new OpAmp('U1', ['ref', 'out', 'drive', 'in', GROUND], { dropHigh: 1.1 }));
+    circuit.add(new Resistor('RD', ['drive', 'out'], { r: 100 }));
+    circuit.add(new Resistor('RL', ['out', GROUND], { r: 1e6 }));
+    const solver = solveDc(circuit);
+
+    expect(Math.abs(solver.voltage('in'))).toBeLessThan(1e-6);
+    expect(Math.abs(solver.voltage('out'))).toBeLessThan(1e-6);
+  });
+
+  it('stays between its supply pins when the supply is below its saturation drops', () => {
+    // 1 V supply, 1.5 V drop: the high and low limits cross. The output must not go below 0 V.
+    const circuit = new Circuit();
+    circuit.add(new VoltageSource('VCC', ['vcc', GROUND], { v: 1 }));
+    circuit.add(new VoltageSource('VIN', ['in', GROUND], { v: 0.5 }));
+    circuit.add(new OpAmp('U1', ['in', 'out', 'out', 'vcc', GROUND], { dropHigh: 1.5 }));
+    circuit.add(new Resistor('RL', ['out', GROUND], { r: 1000 }));
+    const solver = solveDc(circuit);
+
+    expect(solver.voltage('out')).toBeGreaterThanOrEqual(-1e-6);
+    expect(solver.voltage('out')).toBeLessThanOrEqual(1 + 1e-6);
+  });
+
+  it('with a gain-bandwidth: the same DC answer, reached in time like a real amplifier', () => {
+    const build = (gbw?: number) => {
+      const circuit = new Circuit();
+      circuit.add(new VoltageSource('VCC', ['vcc', GROUND], { v: 9 }));
+      circuit.add(new VoltageSource('VIN', ['in', GROUND], { v: 1 }));
+      // Non-inverting, gain 2.
+      circuit.add(
+        new OpAmp('U1', ['in', 'n', 'out', 'vcc', GROUND], {
+          dropHigh: 1.5,
+          ...(gbw === undefined ? {} : { gbw }),
+        }),
+      );
+      circuit.add(new Resistor('RF', ['out', 'n'], { r: 10_000 }));
+      circuit.add(new Resistor('RG', ['n', GROUND], { r: 10_000 }));
+      return circuit;
+    };
+    expectWithin(solveDc(build(1e6)).voltage('out'), solveDc(build()).voltage('out'), 1e-9);
+
+    // Closed-loop bandwidth gbw / 2 = 500 kHz: a time constant of 0.32 µs. Within a few
+    // microseconds of power-up the output has settled at 2 V.
+    const solver = new MnaSolver(build(1e6));
+    expect(solver.advanceTo(20e-6)).toBe(true);
+    expectWithin(solver.voltage('out'), 2, 1e-3);
+  });
+
+  /** An inverting Schmitt trigger on 5 V around 2.5 V, driven by a 50 Hz sine of 2 V. */
+  function schmitt(feedback: number, gbw?: number): Circuit {
+    const circuit = new Circuit();
+    circuit.add(new VoltageSource('VCC', ['vcc', GROUND], { v: 5 }));
+    circuit.add(
+      new VoltageSource('VIN', ['in', GROUND], {
+        waveform: { type: 'sine', offset: 2.5, amplitude: 2, frequency: 50 },
+      }),
+    );
+    circuit.add(new Resistor('RA', ['vcc', 'ref'], { r: 10_000 }));
+    circuit.add(new Resistor('RB', ['ref', GROUND], { r: 10_000 }));
+    circuit.add(new Resistor('R1', ['ref', 'p'], { r: 10_000 }));
+    circuit.add(new Resistor('R2', ['out', 'p'], { r: feedback }));
+    circuit.add(
+      new OpAmp('U1', ['p', 'in', 'out', 'vcc', GROUND], {
+        dropHigh: 1.5,
+        ...(gbw === undefined ? {} : { gbw }),
+      }),
+    );
+    circuit.add(new Resistor('RL', ['out', GROUND], { r: 10_000 }));
+    return circuit;
+  }
+
+  it('with a gain-bandwidth: positive feedback snaps between the rails with hysteresis', () => {
+    for (const feedback of [100_000, 10_000]) {
+      const solver = new MnaSolver(schmitt(feedback, 1e6));
+      const flips: { time: number; input: number }[] = [];
+      let high: boolean | undefined;
+      for (let time = 1e-5; time <= 0.04 + 1e-9; time += 1e-5) {
+        expect(solver.advanceTo(time), `R2 = ${feedback}`).toBe(true);
+        const now = solver.voltage('out') > 1.75;
+        if (high !== undefined && now !== high) flips.push({ time, input: solver.voltage('in') });
+        high = now;
+      }
+      // The output goes high when the input falls through the lower threshold and low
+      // when it rises through the upper one, each time it gets there.
+      expect(flips.length, JSON.stringify(flips)).toBeGreaterThanOrEqual(3);
+      const rising = flips.filter((flip) => flip.input > 2.5).map((flip) => flip.input);
+      const falling = flips.filter((flip) => flip.input < 2.5).map((flip) => flip.input);
+      expect(rising.length).toBeGreaterThan(0);
+      expect(falling.length).toBeGreaterThan(0);
+      // Thresholds: p = (2.5 * R2 + out * R1) / (R1 + R2) with out at 3.5 V or 0 V, where R1
+      // includes the 5 kOhm the 2.5 V reference divider has behind it.
+      const r1 = 15_000;
+      const upper = (2.5 * feedback + 3.5 * r1) / (r1 + feedback);
+      const lower = (2.5 * feedback) / (r1 + feedback);
+      // Coming out of saturation with a small overdrive takes the amplifier some tens of
+      // microseconds, as on a real one used as a comparator: the input has moved on a little.
+      for (const input of rising) expect(Math.abs(input - upper)).toBeLessThan(0.05);
+      for (const input of falling) expect(Math.abs(input - lower)).toBeLessThan(0.05);
+      expect(solver.voltage('out')).toBeGreaterThan(-1e-3);
+    }
+  });
+
+  it('with a gain-bandwidth: a relaxation oscillator oscillates at its RC period', () => {
+    const circuit = new Circuit();
+    circuit.add(new VoltageSource('VCC', ['vcc', 'vee'], { v: 10 }));
+    circuit.add(new VoltageSource('VMID', [GROUND, 'vee'], { v: 5 }));
+    // Symmetric rails at +-5 V, hysteresis a third of the output: T = 2 R C ln 2.
+    circuit.add(new Resistor('RA', ['out', 'p'], { r: 20_000 }));
+    circuit.add(new Resistor('RB', ['p', GROUND], { r: 10_000 }));
+    circuit.add(new Resistor('RT', ['out', 'n'], { r: 10_000 }));
+    // Perfectly balanced, it would rest at 0 V for ever, as in SPICE: a small charge starts it.
+    circuit.add(new Capacitor('CT', ['n', GROUND], { c: 100e-9, ic: 0.1 }));
+    circuit.add(new OpAmp('U1', ['p', 'n', 'out', 'vcc', 'vee'], { gbw: 1e6 }));
+    const solver = new MnaSolver(circuit);
+    const rises: number[] = [];
+    let high: boolean | undefined;
+    for (let time = 1e-6; time <= 10e-3 + 1e-12; time += 1e-6) {
+      expect(solver.advanceTo(time)).toBe(true);
+      const now = solver.voltage('out') > 0;
+      if (high === false && now) rises.push(time);
+      high = now;
+    }
+    expect(rises.length).toBeGreaterThanOrEqual(5);
+    const periods = rises.slice(1).map((time, index) => time - (rises[index] ?? 0));
+    for (const period of periods) expectWithin(period, 2 * 10_000 * 100e-9 * Math.log(2), 0.06);
+  });
+
+  it('with a slew rate: a large step comes out as a ramp at that rate', () => {
+    const circuit = new Circuit();
+    circuit.add(new VoltageSource('VCC', ['vcc', GROUND], { v: 9 }));
+    const input = circuit.add(new VoltageSource('VIN', ['in', GROUND], { v: 1 }));
+    circuit.add(
+      new OpAmp('U1', ['in', 'out', 'out', 'vcc', GROUND], {
+        dropHigh: 1.5,
+        gbw: 1e6,
+        slewRate: 0.5e6,
+      }),
+    );
+    circuit.add(new Resistor('RL', ['out', GROUND], { r: 10_000 }));
+    const solver = new MnaSolver(circuit);
+    const out = (time: number): number => {
+      expect(solver.advanceTo(time)).toBe(true);
+      return solver.voltage('out');
+    };
+    // Powered up, the output first slews from the middle of its swing down to 1 V.
+    expectWithin(out(2e-6), 2.75, 0.01);
+    expectWithin(out(30e-6), 1, 1e-3);
+    input.setVoltage(5);
+    // 0.5 V/us: 4 V take 8 us.
+    expectWithin(out(32e-6), 2, 0.01);
+    expectWithin(out(34e-6), 3, 0.01);
+    expectWithin(out(60e-6), 5, 1e-3);
+    expect(() => new OpAmp('U2', ['a', 'b', 'c', 'd', 'e'], { slewRate: 1e6 })).toThrow(/gbw/);
+  });
+
+  it('with a slew rate: positive feedback still snaps over', () => {
+    const circuit = schmitt(10_000, 1e6);
+    circuit.remove('U1');
+    circuit.add(
+      new OpAmp('U1', ['p', 'in', 'out', 'vcc', GROUND], {
+        dropHigh: 1.5,
+        gbw: 1e6,
+        slewRate: 0.3e6,
+      }),
+    );
+    const solver = new MnaSolver(circuit);
+    let flips = 0;
+    let high: boolean | undefined;
+    for (let time = 1e-5; time <= 0.04 + 1e-9; time += 1e-5) {
+      expect(solver.advanceTo(time)).toBe(true);
+      const now = solver.voltage('out') > 1.75;
+      if (high !== undefined && now !== high) flips += 1;
+      high = now;
+    }
+    expect(flips).toBeGreaterThanOrEqual(3);
+  });
+
+  it('without a gain-bandwidth, positive feedback is reported, not guessed', () => {
+    const solver = new MnaSolver(schmitt(10_000));
+    expect(solver.advanceTo(0.02)).toBe(false);
+    expect(solver.issues.map((issue) => issue.ruleId)).toEqual(['SOLVER-NOT-CONVERGING']);
   });
 });
 

@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- typed-array reads at indices this file allocates */
 import { GROUND } from '../constants.ts';
 import { SOLVER_RULES, createIssue, type Issue } from '../issues.ts';
-import { DenseLu, type LinearSolver } from '../linalg/dense-lu.ts';
+import type { LinearSolver } from '../linalg/dense-lu.ts';
+import { MatrixPattern, SparseLu } from '../linalg/sparse-lu.ts';
 import { DisjointSet } from '../netlist/disjoint-set.ts';
 import type { Circuit } from './circuit.ts';
 import { hasEvents, isReactive, isTimed, type CircuitElement } from './element.ts';
@@ -39,10 +40,20 @@ type SolveOutcome = 'converged' | 'failed' | 'singular';
 /** The time step is only lengthened when the error control allows at least this factor. */
 const STEP_GROWTH_THRESHOLD = 1.25;
 
+/**
+ * Two instants closer than this are the same breakpoint, s: a timer computed as 6 * 0.005
+ * and a source edge at 0.03 must not leave a step of 3e-18 s between them, which no
+ * circuit with a capacitor or an inductor can be solved over.
+ */
+function sameInstant(time: number): number {
+  return Math.max(1e-12, Math.abs(time) * 1e-14);
+}
+
 function resolveOptions(options: SolverOptions): ResolvedOptions {
   const dtMin = options.dtMin ?? 1e-6;
   const resolved: ResolvedOptions = {
     dtMin,
+    dtRetryMin: Math.min(dtMin, options.dtRetryMin ?? 1e-9),
     dtMax: options.dtMax ?? 1e-3,
     gmin: options.gmin ?? 1e-12,
     lteRelTol: options.lteRelTol ?? 1e-4,
@@ -58,6 +69,7 @@ function resolveOptions(options: SolverOptions): ResolvedOptions {
   };
   const positive: (keyof ResolvedOptions)[] = [
     'dtMin',
+    'dtRetryMin',
     'dtMax',
     'lteRelTol',
     'nrRelTol',
@@ -97,7 +109,8 @@ function formatSeconds(seconds: number): string {
   const magnitude = Math.abs(seconds);
   if (magnitude >= 1) return `${seconds.toPrecision(4)} s`;
   if (magnitude >= 1e-3) return `${(seconds * 1e3).toPrecision(4)} ms`;
-  return `${(seconds * 1e6).toPrecision(4)} µs`;
+  if (magnitude >= 1e-6) return `${(seconds * 1e6).toPrecision(4)} µs`;
+  return `${(seconds * 1e9).toPrecision(4)} ns`;
 }
 
 /**
@@ -111,7 +124,9 @@ function formatSeconds(seconds: number): string {
 export class MnaSolver implements Solver {
   private readonly circuit: Circuit;
   private readonly options: ResolvedOptions;
-  private readonly lu: LinearSolver = new DenseLu();
+  private readonly lu: LinearSolver = new SparseLu();
+  /** Where the matrices of this circuit can be nonzero, recorded as the elements stamp. */
+  private pattern = new MatrixPattern(0);
   private readonly stamper = new Stamper();
   private readonly host: ElementHost;
 
@@ -337,6 +352,8 @@ export class MnaSolver implements Solver {
 
     this.linearMatrix = new Float64Array(n * n);
     this.matrix = new Float64Array(n * n);
+    this.pattern = new MatrixPattern(n);
+    for (let i = 0; i < this.nodeUnknowns; i++) this.pattern.mark(i * n + i);
     this.stepRhs = new Float64Array(n);
     this.rhs = new Float64Array(n);
     this.x = new Float64Array(n);
@@ -373,7 +390,7 @@ export class MnaSolver implements Solver {
     const n = this.n;
     this.linearMatrix.fill(0);
     for (let i = 0; i < this.nodeUnknowns; i++) this.linearMatrix[i * n + i] = this.options.gmin;
-    this.stamper.target(this.linearMatrix, this.rhs, n);
+    this.stamper.target(this.linearMatrix, this.rhs, n, this.pattern);
     for (const element of this.elements) element.stampLinear(this.stamper, context);
     this.cachedDt = context.dt;
     this.cachedMethod = context.method;
@@ -386,14 +403,14 @@ export class MnaSolver implements Solver {
     const n = this.n;
     this.assembleLinear(context);
     this.stepRhs.fill(0);
-    this.stamper.target(this.matrix, this.stepRhs, n);
+    this.stamper.target(this.matrix, this.stepRhs, n, this.pattern);
     for (const element of this.elements) element.stampStep(this.stamper, context);
 
     if (this.nonlinear.length === 0) {
       // Linear circuit: one solve, and the factorisation is reused until something changes.
       if (!this.linearFactored) {
         this.counters.factorizations += 1;
-        const failedAt = this.lu.factor(this.linearMatrix, n);
+        const failedAt = this.lu.factor(this.linearMatrix, n, this.pattern);
         if (failedAt >= 0) {
           this.singularIndex = failedAt;
           return 'singular';
@@ -413,19 +430,19 @@ export class MnaSolver implements Solver {
     for (let iteration = 0; iteration < maxIterations; iteration++) {
       this.matrix.set(this.linearMatrix);
       this.rhs.set(this.stepRhs);
-      this.stamper.target(this.matrix, this.rhs, n);
+      this.stamper.target(this.matrix, this.rhs, n, this.pattern);
       let limited = false;
       for (const element of this.nonlinear) {
         if (element.stampIteration(this.stamper, this.x, context)) limited = true;
       }
       this.counters.factorizations += 1;
-      const failedAt = this.lu.factor(this.matrix, n);
+      const failedAt = this.lu.factor(this.matrix, n, this.pattern);
       if (failedAt >= 0) {
         // The circuit is only truly indeterminate if its linear part already is. Otherwise
         // a nonlinear element merely happened to be linearised at an unlucky point, and
         // that is a failure of this attempt, to be retried from elsewhere.
         this.counters.factorizations += 1;
-        const structural = this.lu.factor(this.linearMatrix, n);
+        const structural = this.lu.factor(this.linearMatrix, n, this.pattern);
         if (structural < 0) return 'failed';
         this.singularIndex = structural;
         return 'singular';
@@ -556,7 +573,7 @@ export class MnaSolver implements Solver {
 
   addBreakpoint(time: number): void {
     if (!Number.isFinite(time)) throw new RangeError('A breakpoint needs a finite time.');
-    if (time > this.now) this.userBreakpoints.push(time);
+    if (time > this.now + sameInstant(this.now)) this.userBreakpoints.push(time);
   }
 
   advanceTo(time: number): boolean {
@@ -580,8 +597,14 @@ export class MnaSolver implements Solver {
   step(until = Infinity): boolean {
     if (!this.prepare()) return false;
     if (!(until > this.now)) return true;
+    if (until - this.now <= sameInstant(this.now)) {
+      // A rounding error short of the target: nothing can happen in that time, and a step
+      // of 1e-17 s cannot be solved. The target counts as reached.
+      this.now = until;
+      return true;
+    }
 
-    const { dtMin, dtMax, eventTimeTol, maxIterations } = this.options;
+    const { dtMin, dtRetryMin, dtMax, eventTimeTol, maxIterations } = this.options;
     if (this.pendingDiscontinuity) {
       // Something changed abruptly: forget the slope history, damp the first step.
       this.pendingDiscontinuity = false;
@@ -605,7 +628,7 @@ export class MnaSolver implements Solver {
 
     for (;;) {
       // Land exactly on a stop that is within reach, rather than leave a sliver behind it.
-      end = this.now + h >= stop - 0.5 * dtMin ? stop : this.now + h;
+      end = this.now + h >= stop - 0.5 * Math.min(dtMin, h) ? stop : this.now + h;
       dt = end - this.now;
       method = this.backwardEulerSteps > 0 ? 'backward-euler' : 'trapezoidal';
       context = { time: end, dt, method, sourceScale: 1 };
@@ -615,8 +638,8 @@ export class MnaSolver implements Solver {
       const outcome = this.solve(context, maxIterations);
       if (outcome === 'singular') return this.halt(this.singularIssue());
       if (outcome === 'failed') {
-        if (atMinimum) return this.halt(this.notConvergingIssue(end));
-        h = Math.max(dtMin, dt / 8);
+        if (dt <= dtRetryMin * (1 + 1e-9)) return this.halt(this.notConvergingIssue(end));
+        h = Math.max(dtRetryMin, dt / 8);
         planned = h;
         this.backwardEulerSteps = Math.max(this.backwardEulerSteps, 1);
         this.counters.rejectedSteps += 1;
@@ -665,7 +688,8 @@ export class MnaSolver implements Solver {
     for (const element of this.eventful) element.commitEvent(end);
     if (end >= breakpoint) this.pendingDiscontinuity = true;
     if (this.userBreakpoints.length > 0) {
-      this.userBreakpoints = this.userBreakpoints.filter((time) => time > end);
+      const reached = end + sameInstant(end);
+      this.userBreakpoints = this.userBreakpoints.filter((time) => time > reached);
     }
     this.counters.steps += 1;
     return true;
@@ -678,13 +702,15 @@ export class MnaSolver implements Solver {
   }
 
   private nextBreakpoint(): number {
+    // A breakpoint a rounding error ahead counts as reached.
+    const after = this.now + sameInstant(this.now);
     let next = Infinity;
     for (const element of this.timed) {
-      const candidate = element.nextBreakpoint(this.now);
+      const candidate = element.nextBreakpoint(after);
       if (candidate < next) next = candidate;
     }
     for (const time of this.userBreakpoints) {
-      if (time > this.now && time < next) next = time;
+      if (time > after && time < next) next = time;
     }
     return next;
   }
@@ -821,7 +847,7 @@ export class MnaSolver implements Solver {
     const when =
       time === null
         ? 'The DC operating point'
-        : `At t = ${formatSeconds(time)}, even with the smallest time step (${formatSeconds(this.options.dtMin)}), the circuit`;
+        : `At t = ${formatSeconds(time)}, even with the smallest time step (${formatSeconds(this.options.dtRetryMin)}), the circuit`;
     return createIssue({
       ruleId: SOLVER_RULES.notConverging,
       severity: 'error',

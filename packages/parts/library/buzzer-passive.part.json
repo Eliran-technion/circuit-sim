@@ -1,0 +1,631 @@
+{
+  "schemaVersion": "1.4",
+  "id": "buzzer-passive",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Passive buzzer",
+    "manufacturer": "Generic",
+    "category": "actuators",
+    "tags": ["buzzer", "passive", "magnetic", "speaker", "tone", "sounder", "12mm", "inductive"],
+    "description": "Electromagnetic buzzer without an oscillator, 12 mm round, pins 7.6 mm apart: a 16 Ω coil that sounds at the frequency it is driven with (tone() on a pin, or a transistor switching it). DC makes it click once and then stay silent.",
+    "notes": "This version of the app plays no sound: the buzzer is silent and only shows, with sound-wave marks on its drawing, when it would sound, and keeps the measured drive frequency in its state (state.frequency, Hz). Electrically it is its coil: 16 Ω in series with 3 mH (both properties; the inductance is a typical value, datasheets do not give it). The current is solved with the circuit, including the kick when a transistor switches it off: give it a flyback diode. The frequency is measured from the rising edges on either lead, crossing 2 V and falling back below 1 V against circuit ground, so a drive that does not swing through that band (a small signal riding on a DC level) is not seen. Edges from 20 Hz to 20 kHz are a tone; a lone edge is a click, shown for 30 ms (state.click); the tone ends about 2.4 periods after the last edge. Loudness, the acoustic resonance near 2.7 kHz and the pitch of a sine against a square drive are not modelled. The leads are sensed through high-impedance inputs that draw no current. The + mark is the maker’s, but the coil works either way round. Because its leads are sensed as inputs, the generic check for a heavy load on a logic pin would pass over it; the part checks that itself, under the same rule id (LOAD-ON-GPIO). More than 0.5 W in the coil on a 1 s average (DC at 5 V puts 1.6 W in it) is taken to burn it open after 5 s; datasheets give no such limit, so that figure is an assumption. The 7.6 mm pin spacing is put on the 2.54 mm grid (7.62 mm)."
+  },
+  "properties": [
+    {
+      "id": "resistance",
+      "label": "Coil resistance",
+      "type": "number",
+      "default": 16,
+      "min": 4,
+      "max": 200,
+      "unit": "Ω"
+    },
+    {
+      "id": "inductance",
+      "label": "Coil inductance",
+      "type": "number",
+      "default": 0.003,
+      "min": 0.0001,
+      "max": 0.05,
+      "unit": "H"
+    }
+  ],
+  "pins": [
+    {
+      "id": "+",
+      "name": "Coil +",
+      "number": "1",
+      "type": "analog_in",
+      "position": {
+        "x": 2.19,
+        "y": 6
+      },
+      "required": true,
+      "logic": {
+        "family": "edge sensing of the model",
+        "vil": 1,
+        "vih": 2
+      }
+    },
+    {
+      "id": "-",
+      "name": "Coil -",
+      "number": "2",
+      "type": "analog_in",
+      "position": {
+        "x": 9.81,
+        "y": 6
+      },
+      "required": true,
+      "logic": {
+        "family": "edge sensing of the model",
+        "vil": 1,
+        "vih": 2
+      }
+    }
+  ],
+  "visual": {
+    "widthMm": 12,
+    "heightMm": 12,
+    "svg": "<svg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'><circle id='body' cx='60' cy='60' r='59' fill='#202020' stroke='#000000' stroke-width='1'/><circle cx='60' cy='60' r='44' fill='none' stroke='#2e2e2e' stroke-width='2'/><circle cx='60' cy='60' r='13' fill='#262626' stroke='#3a3a3a' stroke-width='2'/><circle cx='60' cy='60' r='7' fill='#050505'/><circle id='click' cx='60' cy='60' r='20' fill='none' stroke='#90caf9' stroke-width='3' opacity='0'/><text x='21' y='30' font-family='sans-serif' font-size='20' font-weight='700' fill='#d0d0d0'>+</text><g id='waves' fill='none' stroke='#80deea' stroke-width='3.5' stroke-linecap='round' opacity='0'><path d='M75.3 47.1 A20 20 0 0 1 75.3 72.9'/><path d='M44.7 47.1 A20 20 0 0 0 44.7 72.9'/><path d='M83.0 40.7 A30 30 0 0 1 83.0 79.3'/><path d='M37.0 40.7 A30 30 0 0 0 37.0 79.3'/><path d='M90.6 34.3 A40 40 0 0 1 90.6 85.7'/><path d='M29.4 34.3 A40 40 0 0 0 29.4 85.7'/></g></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#waves",
+        "attr": "opacity",
+        "expr": "state.sounding == 1 ? clamp(rms(I('+'), 0.01) / 0.05, 0.35, 1) : 0"
+      },
+      {
+        "selector": "#click",
+        "attr": "opacity",
+        "expr": "state.click == 1 ? 0.9 : 0"
+      }
+    ],
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "cylinder",
+          "center": [6, 6, 4.25],
+          "radius": 6,
+          "height": 8.5,
+          "color": "#202020",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [6, 6, 8.55],
+          "radius": 0.8,
+          "height": 0.1,
+          "color": "#050505",
+          "material": "plastic"
+        },
+        {
+          "id": "wave1",
+          "shape": "cylinder",
+          "center": [6, 6, 9.8],
+          "radius": 2.5,
+          "height": 0.15,
+          "color": "#80deea",
+          "material": "plastic",
+          "opacity": 0
+        },
+        {
+          "id": "wave2",
+          "shape": "cylinder",
+          "center": [6, 6, 10.8],
+          "radius": 4,
+          "height": 0.15,
+          "color": "#80deea",
+          "material": "plastic",
+          "opacity": 0
+        },
+        {
+          "id": "wave3",
+          "shape": "cylinder",
+          "center": [6, 6, 11.8],
+          "radius": 5.5,
+          "height": 0.15,
+          "color": "#80deea",
+          "material": "plastic",
+          "opacity": 0
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [2.19, 6, 0.5],
+            [2.19, 6, -4]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [9.81, 6, 0.5],
+            [9.81, 6, -3.5]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ],
+      "drawingZ": 8.6,
+      "bindings": [
+        {
+          "solid": "wave1",
+          "property": "opacity",
+          "expr": "state.sounding == 1 ? 0.6 : 0"
+        },
+        {
+          "solid": "wave2",
+          "property": "opacity",
+          "expr": "state.sounding == 1 ? 0.4 : 0"
+        },
+        {
+          "solid": "wave3",
+          "property": "opacity",
+          "expr": "state.sounding == 1 ? 0.25 : 0"
+        },
+        {
+          "solid": "wave1",
+          "property": "emissive",
+          "expr": "state.sounding == 1 || state.click == 1 ? 1 : 0"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "hybrid",
+    "elements": [
+      {
+        "id": "winding",
+        "type": "resistor",
+        "nodes": ["+", "w"],
+        "params": {
+          "r": "prop.resistance"
+        }
+      },
+      {
+        "id": "coil",
+        "type": "inductor",
+        "nodes": ["w", "-"],
+        "params": {
+          "l": "prop.inductance"
+        }
+      }
+    ],
+    "language": "js",
+    "source": "// Passive buzzer: a bare coil and a steel diaphragm, with no oscillator of its own. The\n// coil is the part's elements (resistance and inductance); the current it draws is solved\n// with the circuit. This script only measures the drive: the period between rising edges\n// on either lead (crossing 2 V, falling back below 1 V, against circuit ground), so that a\n// pin toggling + with - on ground and a transistor toggling - with + on the supply are both\n// seen. A train of edges at an audible rate is a tone of that frequency; a lone edge (DC\n// switched on or off) only clicks the diaphragm.\nconst LOWEST = 20; // Hz: slower edges are separate clicks, not a tone\nconst HIGHEST = 20000; // Hz\nconst CLICK = 0.0307; // s that a click is shown for\n// The tone has ended once no edge came for this many periods. Not a whole or half number,\n// so that the check never falls on the very instant of an edge of the drive.\nconst STALE = 2.4142;\n\nfunction silence(ctx) {\n  ctx.state.sounding = 0;\n  ctx.state.frequency = 0;\n  // This build of the app plays no sound: the tone is only recorded.\n  ctx.audio.tone(0, 0);\n}\n\n// Runs only while it sounds (no timer at all while it is silent or on DC).\nfunction check(ctx) {\n  ctx.state.checking = 0;\n  if (ctx.state.sounding !== 1) return;\n  const limit = STALE / ctx.state.frequency;\n  const since = ctx.time - ctx.state.lastEdge;\n  if (since >= limit - 1e-9) {\n    silence(ctx);\n    return;\n  }\n  ctx.state.checking = 1;\n  ctx.after(limit - since, check);\n}\n\nfunction unclick(ctx) {\n  if (ctx.time - ctx.state.clickAt >= CLICK - 1e-9) ctx.state.click = 0;\n}\n\nexport default {\n  init(ctx) {\n    for (const id of ['+', '-']) {\n      ctx.pin(id).mode('input');\n      ctx.pin(id).watch({ edge: 'rising' });\n    }\n    ctx.state.sounding = 0;\n    ctx.state.frequency = 0;\n    ctx.state.click = 0;\n    ctx.state.clickAt = -1;\n    ctx.state.lastEdge = -1;\n    ctx.state.checking = 0;\n  },\n  onPinChange(ctx, id) {\n    const frequency = ctx.pwm(id).frequency;\n    const gap = ctx.state.lastEdge < 0 ? Infinity : ctx.time - ctx.state.lastEdge;\n    ctx.state.lastEdge = ctx.time;\n    // The period just measured must end at this edge and follow the last one, or it\n    // belongs to an older train of edges.\n    if (frequency >= LOWEST && frequency <= HIGHEST && gap <= 1.5 / frequency) {\n      if (ctx.state.sounding !== 1 || Math.abs(frequency - ctx.state.frequency) > 0.001 * frequency) {\n        ctx.audio.tone(frequency, 1);\n      }\n      ctx.state.sounding = 1;\n      ctx.state.frequency = frequency;\n      ctx.state.click = 0;\n      if (ctx.state.checking !== 1) {\n        ctx.state.checking = 1;\n        ctx.after(STALE / frequency, check);\n      }\n      return;\n    }\n    if (ctx.state.sounding === 1) silence(ctx);\n    ctx.state.click = 1;\n    ctx.state.clickAt = ctx.time;\n    ctx.after(CLICK, unclick);\n  },\n};"
+  },
+  "rules": [
+    {
+      "id": "LOAD-ON-GPIO",
+      "severity": "error",
+      "phase": "static",
+      "when": "netHasType('+', 'bidirectional') || netHasType('+', 'output') || netHasType('+', 'tri_state') || netHasType('-', 'bidirectional') || netHasType('-', 'output') || netHasType('-', 'tri_state')",
+      "title": "Buzzer coil driven straight from a logic pin",
+      "explanation": "The passive buzzer is a coil of about 16 Ω wired directly to a logic pin. Each time the pin goes high it asks for far more current than a pin may give (at 5 V, over 100 mA through the pin’s own resistance), and the coil kicks back a voltage spike when the pin lets go.",
+      "suggestion": "Switch the buzzer with a transistor (an NPN such as the 2N2222 with 1 kΩ from the pin to its base), with a diode across the buzzer; or at least put 100 Ω or more in series with it."
+    },
+    {
+      "id": "BUZZER-COIL-OVERCURRENT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "rms(I('+'), 1) > sqrt(0.5 / prop.resistance)",
+      "title": "Buzzer coil current too high",
+      "explanation": "The buzzer coil carries {value} (RMS over 1 s); about {limit} already puts 0.5 W into it. A passive buzzer is made for a square wave around its tone, not for steady current: the thin coil overheats.",
+      "suggestion": "Drive it with a tone (tone() on the pin driving its transistor) rather than DC, and switch it off when it should be silent; add a resistor in series to make it quieter and cooler.",
+      "measure": {
+        "expr": "rms(I('+'), 1)",
+        "limit": "sqrt(0.5 / prop.resistance)",
+        "unit": "A"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 5
+      }
+    },
+    {
+      "id": "BUZZER-DC-ONLY",
+      "severity": "info",
+      "phase": "runtime",
+      "when": "t() > 0.2 && state.sounding != 1 && abs(avg(I('+'), 0.2)) > 0.005",
+      "title": "Passive buzzer on DC: it only clicks",
+      "explanation": "A steady {value} flows through the passive buzzer. It has no oscillator: DC pulls its diaphragm in once (a click) and then it is silent, while its coil keeps drawing current.",
+      "suggestion": "Drive it with a changing signal: tone(pin, frequency) on an Arduino pin (through a transistor), or use an active buzzer, which beeps on DC.",
+      "measure": {
+        "expr": "abs(avg(I('+'), 0.2))",
+        "limit": 0.005,
+        "unit": "A"
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "Driven with a 1 kHz square wave it measures 1 kHz and sounds",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "waveform": {
+                "type": "square",
+                "amplitude": 2.5,
+                "offset": 2.5,
+                "frequency": 1000,
+                "duty": 0.5
+              }
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 100
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.+"],
+          ["DUT.-", "V1.-"]
+        ]
+      },
+      "runFor": 0.02,
+      "expect": [
+        {
+          "expr": "state.frequency",
+          "min": 995,
+          "max": 1005
+        },
+        {
+          "expr": "state.sounding",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "expr": "rms(I('DUT.+'), 0.01)",
+          "min": 0.025,
+          "max": 0.031
+        },
+        {
+          "issue": "BUZZER-COIL-OVERCURRENT",
+          "present": false
+        },
+        {
+          "issue": "BUZZER-DC-ONLY",
+          "present": false
+        },
+        {
+          "issue": "LOAD-ON-GPIO",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Switched by an NPN transistor at 2 kHz on its - lead, with a flyback diode",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "waveform": {
+                "type": "square",
+                "amplitude": 2.5,
+                "offset": 2.5,
+                "frequency": 2000,
+                "duty": 0.5
+              }
+            }
+          },
+          {
+            "ref": "RB",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "Q1",
+            "primitive": "bjt",
+            "params": {
+              "type": "npn",
+              "is": 1.434e-14,
+              "bf": 255.9,
+              "br": 6.092
+            }
+          },
+          {
+            "ref": "D1",
+            "primitive": "diode",
+            "params": {
+              "is": 2.52e-9,
+              "n": 1.752,
+              "rs": 0.568
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.+", "D1.K"],
+          ["DUT.-", "D1.A", "Q1.C"],
+          ["V2.+", "RB.1"],
+          ["RB.2", "Q1.B"],
+          ["Q1.E", "V1.-", "V2.-", "G.gnd"]
+        ]
+      },
+      "runFor": 0.02,
+      "expect": [
+        {
+          "expr": "state.frequency",
+          "min": 1990,
+          "max": 2010
+        },
+        {
+          "expr": "state.sounding",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "issue": "LOAD-ON-GPIO",
+          "present": false
+        },
+        {
+          "issue": "BUZZER-COIL-OVERCURRENT",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "On a logic pin toggling at 440 Hz it sounds at 440 Hz, and the wiring is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["P"],
+              "source": "// A logic output toggling at 440 Hz, as Arduino tone() does.\nconst HALF = 0.0011363636363636363;\nfunction toggle(ctx) {\n  ctx.state.level = !ctx.state.level;\n  ctx.pin('P').write(ctx.state.level);\n  ctx.after(HALF, toggle);\n}\nexport default {\n  init(ctx) {\n    ctx.pin('P').mode('output');\n    ctx.state.level = false;\n    ctx.pin('P').write(false);\n    ctx.after(HALF, toggle);\n  },\n};"
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["M.P", "DUT.+"],
+          ["DUT.-", "G.gnd"]
+        ]
+      },
+      "runFor": 0.03,
+      "expect": [
+        {
+          "expr": "state.frequency",
+          "min": 438,
+          "max": 442
+        },
+        {
+          "expr": "state.sounding",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "issue": "LOAD-ON-GPIO",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "Falls silent once the drive stops",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "waveform": {
+                "type": "pwl",
+                "points": [
+                  [0, 0],
+                  [0.000001, 5],
+                  [0.0005, 5],
+                  [0.000501, 0],
+                  [0.001, 0],
+                  [0.001001, 5],
+                  [0.0015, 5],
+                  [0.0015010000000000002, 0],
+                  [0.002, 0],
+                  [0.002001, 5],
+                  [0.0025, 5],
+                  [0.002501, 0],
+                  [0.003, 0],
+                  [0.003001, 5],
+                  [0.0035, 5],
+                  [0.003501, 0],
+                  [0.004, 0],
+                  [0.004001, 5],
+                  [0.0045000000000000005, 5],
+                  [0.004501, 0],
+                  [0.005, 0],
+                  [0.005001, 5],
+                  [0.0055, 5],
+                  [0.005501, 0],
+                  [0.006, 0],
+                  [0.006001, 5],
+                  [0.006500000000000001, 5],
+                  [0.006501, 0],
+                  [0.007, 0],
+                  [0.007001, 5],
+                  [0.0075, 5],
+                  [0.007501, 0],
+                  [0.008, 0],
+                  [0.008001, 5],
+                  [0.0085, 5],
+                  [0.008501, 0],
+                  [0.009000000000000001, 0],
+                  [0.009001, 5],
+                  [0.009500000000000001, 5],
+                  [0.009501, 0],
+                  [0.0100005, 0]
+                ]
+              }
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 100
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.+"],
+          ["DUT.-", "V1.-"]
+        ]
+      },
+      "runFor": 0.03,
+      "expect": [
+        {
+          "expr": "state.sounding",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "expr": "state.frequency",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "name": "DC only clicks: silent, 43 mA through 100 Ω, and reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 100
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.+"],
+          ["DUT.-", "V1.-"]
+        ]
+      },
+      "runFor": 0.3,
+      "expect": [
+        {
+          "expr": "state.sounding",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "expr": "I('DUT.+')",
+          "min": 0.042,
+          "max": 0.044
+        },
+        {
+          "issue": "BUZZER-DC-ONLY",
+          "present": true
+        },
+        {
+          "issue": "BUZZER-COIL-OVERCURRENT",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "5 V DC straight across the coil is reported as overcurrent",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.+"],
+          ["DUT.-", "V1.-"]
+        ]
+      },
+      "runFor": 1.2,
+      "expect": [
+        {
+          "expr": "I('DUT.+')",
+          "min": 0.3,
+          "max": 0.32
+        },
+        {
+          "issue": "BUZZER-COIL-OVERCURRENT",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

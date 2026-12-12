@@ -274,6 +274,41 @@ describe('MnaSolver: time stepping', () => {
     }).toThrow(RangeError);
   });
 
+  it('treats breakpoints a rounding error apart as one instant', () => {
+    // A timer every 5 ms, as a scripted part sets one: 6 * 0.005 is 0.030000000000000002,
+    // while the square edge is at 0.03. A step of 3e-18 s between them is never taken.
+    const circuit = new Circuit();
+    circuit.add(
+      new VoltageSource('V1', ['in', GROUND], {
+        waveform: { type: 'square', offset: 2.5, amplitude: 2.5, frequency: 2000 },
+      }),
+    );
+    circuit.add(new Resistor('R1', ['in', 'a'], { r: 16 }));
+    circuit.add(new Inductor('L1', ['a', GROUND], { l: 3e-3 }));
+    const solver = new MnaSolver(circuit);
+    const times = [solver.time];
+    let tick = 0;
+    for (let k = 1; k <= 12; k++) {
+      tick += 0.005;
+      solver.addBreakpoint(tick);
+      // The caller asks for the round number, a rounding error away from the timer.
+      const target = Number((0.005 * k).toFixed(3));
+      while (solver.time < target) {
+        expect(solver.step(target)).toBe(true);
+        times.push(solver.time);
+      }
+    }
+    // The only moves shorter than a picosecond are onto the round targets themselves:
+    // the solver takes them as reached instead of solving over 1e-17 s.
+    const tiny = times
+      .slice(1)
+      .filter((time, i) => time - (times[i] ?? 0) <= 1e-12)
+      .filter((time) => time !== Number(time.toFixed(3)));
+    expect(tiny).toEqual([]);
+    expect(solver.stats.steps).toBeGreaterThan(100);
+    expect(solver.time).toBe(0.06);
+  });
+
   it('shortens its steps where the solution bends and lengthens them where it is flat', () => {
     const solver = new MnaSolver(rcCircuit(5, 1000, 100e-9));
     const times = record(solver, 5e-3, () => 0).map((sample) => sample.time);

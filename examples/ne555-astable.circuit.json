@@ -1,0 +1,429 @@
+{
+  "id": "example-ne555-astable",
+  "name": "555 timer blinking an LED",
+  "schemaVersion": 2,
+  "parts": [
+    {
+      "instanceId": "BAT1",
+      "partId": "battery-9v",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": -24.75,
+        "y": 30.25
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "BB1",
+      "partId": "breadboard-half",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 41.03,
+        "y": 28.76
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "U1",
+      "partId": "ne555",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 30.869999999999997,
+        "y": 30.03
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R1",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 29.6,
+        "y": 10.980000000000002
+      },
+      "rotation": 90,
+      "props": {
+        "resistance": 1000
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R2",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 34.68,
+        "y": 21.14
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 10000
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "C1",
+      "partId": "capacitor-electrolytic",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 20.71,
+        "y": 38.92
+      },
+      "rotation": 0,
+      "props": {
+        "capacitance": 0.000047,
+        "voltageRating": 16
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "C2",
+      "partId": "capacitor-ceramic",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 35.95,
+        "y": 18.6
+      },
+      "rotation": 0,
+      "props": {
+        "capacitance": 1e-8
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R3",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 37.22,
+        "y": 38.92
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 470
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "LED1",
+      "partId": "led-5mm-red",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 43.57,
+        "y": 36.38
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "OSC1",
+      "partId": "oscilloscope",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 65,
+        "y": 93
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "instanceId": "BAT1",
+        "pinId": "+"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "tp1"
+      },
+      "color": "#d32f2f",
+      "path": [
+        {
+          "x": -31.1,
+          "y": 5.900000000000002
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "from": {
+        "instanceId": "BAT1",
+        "pinId": "-"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "tn1"
+      },
+      "color": "#212121",
+      "path": [
+        {
+          "x": -18.4,
+          "y": 8.440000000000001
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "tp1"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "bp1"
+      },
+      "color": "#d32f2f",
+      "path": [
+        {
+          "x": 1.6,
+          "y": 5.900000000000002
+        },
+        {
+          "x": 1.6,
+          "y": 49.08
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "tn1"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "bn1"
+      },
+      "color": "#212121",
+      "path": [
+        {
+          "x": 0.9,
+          "y": 8.440000000000001
+        },
+        {
+          "x": 0.9,
+          "y": 51.62
+        }
+      ]
+    },
+    {
+      "id": "w5",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "a10"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "tp9"
+      },
+      "color": "#d32f2f",
+      "path": []
+    },
+    {
+      "id": "w6",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "j10"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "bn9"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w7",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "j13"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "bp11"
+      },
+      "color": "#d32f2f",
+      "path": []
+    },
+    {
+      "id": "w8",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "b15"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "b12"
+      },
+      "color": "#1565c0",
+      "path": [
+        {
+          "x": 39.76,
+          "y": 17.3
+        },
+        {
+          "x": 32.14,
+          "y": 17.3
+        }
+      ]
+    },
+    {
+      "id": "w9",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "d12"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "g11"
+      },
+      "color": "#2e7d32",
+      "path": []
+    },
+    {
+      "id": "w10",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "i7"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "i11"
+      },
+      "color": "#f9a825",
+      "path": []
+    },
+    {
+      "id": "w11",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "j8"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "bn7"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w12",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "a14"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "tn12"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w13",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "j17"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "bn15"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w14",
+      "from": {
+        "instanceId": "OSC1",
+        "pinId": "CH1"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "j11"
+      },
+      "color": "#ef6c00",
+      "path": [
+        {
+          "x": 32,
+          "y": 60
+        },
+        {
+          "x": 29.6,
+          "y": 60
+        }
+      ]
+    },
+    {
+      "id": "w15",
+      "from": {
+        "instanceId": "OSC1",
+        "pinId": "CH2"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "j12"
+      },
+      "color": "#6a1b9a",
+      "path": [
+        {
+          "x": 48,
+          "y": 58
+        },
+        {
+          "x": 32.14,
+          "y": 58
+        }
+      ]
+    },
+    {
+      "id": "w16",
+      "from": {
+        "instanceId": "OSC1",
+        "pinId": "GND"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "bn23"
+      },
+      "color": "#212121",
+      "path": [
+        {
+          "x": 98,
+          "y": 56
+        },
+        {
+          "x": 70.24,
+          "y": 56
+        }
+      ]
+    }
+  ],
+  "firmware": {
+    "files": []
+  },
+  "embeddedPartDefs": [],
+  "settings": {
+    "realisticDamage": true
+  }
+}

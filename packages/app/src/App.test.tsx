@@ -51,7 +51,7 @@ describe('part library panel', () => {
 
     const library = within(screen.getByRole('complementary', { name: 'Part library' }));
     // One entry per part, beside the Import part button.
-    expect(library.getAllByRole('listitem')).toHaveLength(36);
+    expect(library.getAllByRole('listitem')).toHaveLength(50);
     library.getByRole('button', { name: 'Import part' });
     const instruments = within(library.getByRole('list', { name: 'Instruments' }));
     expect(
@@ -82,7 +82,12 @@ describe('part library panel', () => {
       sensors
         .getAllByRole('button')
         .map((button) => button.querySelector('.library-item__name')?.textContent),
-    ).toEqual(['DHT22 temperature and humidity sensor', 'HC-SR04 ultrasonic distance sensor']);
+    ).toEqual([
+      'DHT22 temperature and humidity sensor',
+      'GL5528 photoresistor (LDR)',
+      'HC-SR04 ultrasonic distance sensor',
+      'NTC thermistor 10 kΩ (B 3950)',
+    ]);
     // Categories with nothing in them yet are not shown.
     expect(library.queryByRole('list', { name: 'Connectors' })).toBeNull();
     const boards = within(library.getByRole('list', { name: 'Microcontrollers' }));

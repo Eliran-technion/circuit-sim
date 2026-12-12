@@ -92,47 +92,73 @@ export class WindowState {
   failure: Error | undefined = undefined;
   private times: number[] = [];
   private values: number[] = [];
+  /** Index of the oldest sample still needed: one at or before the start of the window. */
+  private head = 0;
+  /** Area under the samples from `head` to the last one, kept as samples come and go. */
+  private area = 0;
 
   constructor(duration: number) {
     this.duration = duration;
   }
 
-  /** Records `value` at `time` and returns the windowed mean. */
+  /** Area of the straight piece between samples `i` and `i + 1`. */
+  private piece(i: number): number {
+    const t0 = this.times[i] ?? 0;
+    const t1 = this.times[i + 1] ?? 0;
+    return (((this.values[i] ?? 0) + (this.values[i + 1] ?? 0)) / 2) * (t1 - t0);
+  }
+
+  private clear(): void {
+    this.times = [];
+    this.values = [];
+    this.head = 0;
+    this.area = 0;
+  }
+
+  /**
+   * Records `value` at `time` and returns the windowed mean. Each call costs the same
+   * however many samples the window holds: the area is updated, not summed again.
+   */
   update(time: number, value: number): number {
-    const last = this.times.length - 1;
+    let last = this.times.length - 1;
     const lastTime = this.times[last];
     if (lastTime !== undefined && time < lastTime) {
       // Time went backwards: the simulation was reset.
-      this.times = [];
-      this.values = [];
+      this.clear();
+      last = -1;
     }
-    if (lastTime === time) {
+    if (last >= 0 && this.times[last] === time) {
+      if (last > this.head) this.area -= this.piece(last - 1);
       this.values[last] = value;
+      if (last > this.head) this.area += this.piece(last - 1);
     } else {
       this.times.push(time);
       this.values.push(value);
+      if (this.times.length - 1 > this.head) this.area += this.piece(this.times.length - 2);
     }
     const start = time - this.duration;
     // Drop samples that left the window, keeping one before its start for interpolation.
-    let firstNeeded = 0;
-    while (firstNeeded + 1 < this.times.length && (this.times[firstNeeded + 1] ?? 0) <= start) {
-      firstNeeded += 1;
+    while (this.head + 1 < this.times.length && (this.times[this.head + 1] ?? 0) <= start) {
+      this.area -= this.piece(this.head);
+      this.head += 1;
     }
-    if (firstNeeded > 0) {
-      this.times = this.times.slice(firstNeeded);
-      this.values = this.values.slice(firstNeeded);
+    if (this.head > 4096 && this.head * 2 > this.times.length) {
+      this.times = this.times.slice(this.head);
+      this.values = this.values.slice(this.head);
+      this.head = 0;
+      // Start again from an exact sum, so rounding does not build up over a long run.
+      this.area = 0;
+      for (let i = 0; i + 1 < this.times.length; i++) this.area += this.piece(i);
     }
-    let area = 0;
-    for (let i = 1; i < this.times.length; i++) {
-      let t0 = this.times[i - 1] ?? 0;
-      let v0 = this.values[i - 1] ?? 0;
-      const t1 = this.times[i] ?? 0;
-      const v1 = this.values[i] ?? 0;
-      if (t0 < start) {
-        v0 += ((v1 - v0) * (start - t0)) / (t1 - t0);
-        t0 = start;
-      }
-      area += ((v0 + v1) / 2) * (t1 - t0);
+    let area = this.area;
+    const t0 = this.times[this.head] ?? 0;
+    if (this.head + 1 < this.times.length && t0 < start) {
+      // The first piece starts before the window: count only its part inside.
+      const t1 = this.times[this.head + 1] ?? 0;
+      const v0 = this.values[this.head] ?? 0;
+      const v1 = this.values[this.head + 1] ?? 0;
+      const vStart = v0 + ((v1 - v0) * (start - t0)) / (t1 - t0);
+      area += ((vStart + v1) / 2) * (t1 - start) - this.piece(this.head);
     }
     return area / this.duration;
   }

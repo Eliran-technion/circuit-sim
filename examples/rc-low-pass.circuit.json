@@ -1,0 +1,208 @@
+{
+  "id": "example-rc-low-pass",
+  "name": "RC low-pass filter on the oscilloscope",
+  "schemaVersion": 2,
+  "parts": [
+    {
+      "instanceId": "FG1",
+      "partId": "signal-generator",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": -70,
+        "y": -30
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {
+        "frequency": 159,
+        "amplitude": 2
+      },
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R1",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": -5,
+        "y": 20
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 1000
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "C1",
+      "partId": "capacitor-ceramic",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 30,
+        "y": 30
+      },
+      "rotation": 90,
+      "props": {
+        "capacitance": 0.000001
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "OSC1",
+      "partId": "oscilloscope",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 70,
+        "y": -35
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "DMM1",
+      "partId": "multimeter",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 120,
+        "y": 55
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {
+        "mode": "vac"
+      },
+      "damageState": "ok"
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "instanceId": "FG1",
+        "pinId": "OUT"
+      },
+      "to": {
+        "instanceId": "R1",
+        "pinId": "1"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w2",
+      "from": {
+        "instanceId": "R1",
+        "pinId": "2"
+      },
+      "to": {
+        "instanceId": "C1",
+        "pinId": "1"
+      },
+      "color": "#2e7d32",
+      "path": []
+    },
+    {
+      "id": "w3",
+      "from": {
+        "instanceId": "C1",
+        "pinId": "2"
+      },
+      "to": {
+        "instanceId": "FG1",
+        "pinId": "GND"
+      },
+      "color": "#212121",
+      "path": [
+        {
+          "x": -20,
+          "y": 45
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "from": {
+        "instanceId": "OSC1",
+        "pinId": "CH1"
+      },
+      "to": {
+        "instanceId": "R1",
+        "pinId": "1"
+      },
+      "color": "#f9a825",
+      "path": []
+    },
+    {
+      "id": "w5",
+      "from": {
+        "instanceId": "OSC1",
+        "pinId": "CH2"
+      },
+      "to": {
+        "instanceId": "C1",
+        "pinId": "1"
+      },
+      "color": "#ef6c00",
+      "path": []
+    },
+    {
+      "id": "w6",
+      "from": {
+        "instanceId": "OSC1",
+        "pinId": "GND"
+      },
+      "to": {
+        "instanceId": "FG1",
+        "pinId": "GND"
+      },
+      "color": "#212121",
+      "path": [
+        {
+          "x": 78,
+          "y": 60
+        },
+        {
+          "x": -48.95,
+          "y": 60
+        }
+      ]
+    },
+    {
+      "id": "w7",
+      "from": {
+        "instanceId": "DMM1",
+        "pinId": "V"
+      },
+      "to": {
+        "instanceId": "C1",
+        "pinId": "1"
+      },
+      "color": "#6a1b9a",
+      "path": []
+    },
+    {
+      "id": "w8",
+      "from": {
+        "instanceId": "DMM1",
+        "pinId": "COM"
+      },
+      "to": {
+        "instanceId": "C1",
+        "pinId": "2"
+      },
+      "color": "#212121",
+      "path": []
+    }
+  ],
+  "firmware": {
+    "files": []
+  },
+  "embeddedPartDefs": [],
+  "settings": {
+    "realisticDamage": true
+  }
+}

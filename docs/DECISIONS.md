@@ -230,6 +230,8 @@ SPEC 6.5 target is therefore met for linear circuits and not yet for large nonli
 sparse solver is planned for the performance pass (M10), or earlier if the interactive run loop
 (M4) needs it.
 
+Superseded in M10 by the sparse solver (D116).
+
 ## Owner's amendments to the specification (2026-12-11)
 
 ### D30. No approval stops between milestones
@@ -1098,3 +1100,120 @@ board pin is right, and `LOAD-ON-GPIO` no longer looks at a load's logic inputs.
 Monaco is about 2.8 MB. It is a chunk of its own, fetched the first time the Code tab opens,
 with a plain text area until it is ready; start-up is unchanged. The build's chunk-size
 warning limit is raised to fit it and three.js (D103).
+
+## Milestone M10
+
+### D116. Sparse LU replaces the dense solver (supersedes D29)
+
+The matrix of a circuit is mostly zeros, and which entries can be non-zero is fixed by its
+topology. The stamper now records every entry it writes in a `MatrixPattern`, which only grows
+(a device that stamps a new entry later simply adds it). `SparseLu` factors along that pattern:
+partial pivoting by column in natural order, row and column adjacency lists that take the
+fill-in, and a `clear()` that resets only the entries in use. The interface is unchanged, so
+`DenseLu` stays for tests and cross-checks. Measured on the development machine with D29's
+150-node ladder and 30 diodes: 40 % of real time before, 191 % after; linear, 548 %. Small
+circuits gain little and lose nothing. SPEC 6.5's analog target is met.
+
+### D117. Op-amp bandwidth and slew rate; format version 1.4
+
+D23's op-amp answered instantly, so with positive feedback (a Schmitt trigger, a relaxation
+oscillator) its equations have two stable answers and Newton jumps between them: the solver
+halved its step to nothing and stopped. A real op-amp has a dominant pole; the five-node
+`opamp` now takes `gbw` (Hz), the gain-bandwidth product, which puts one there
+(`tau = gain / (2π·gbw)`, integrated with backward Euler, so it adds no unknown to the matrix),
+and `slewRate` (V/s, needs `gbw`), which limits how fast the output may move in one step. With
+either, positive feedback snaps over cleanly and the hysteresis thresholds match the hand
+calculation within 0.05 V; a relaxation oscillator's period matches 2RC·ln 2 within 6 %. Without
+`gbw` the element is exactly D23's. These two parameters are an addition to the part format
+(SPEC section 8), so `schemaVersion` goes to `"1.4"` and the loader refuses them in an older
+file; every built-in part and the reference examples are written as 1.4, and 1.0 to 1.3 still
+load unchanged. The LM358 uses 1 MHz and 0.3 V/µs (datasheet typicals) in place of the
+capacitors it used to fake its slew with.
+
+An op-amp with no supply now holds its output between its supply pins, not below the negative
+one.
+
+### D118. Retrying a failed step may go below the smallest time step
+
+`dtMin` stays the smallest step the solver plans; when a step fails to converge it may now be
+retried down to `dtRetryMin` (1 ns by default) before the circuit is reported as not converging.
+A comparator snapping over needs a few such steps; it costs nothing when nothing snaps.
+
+### D119. Breakpoints a rounding error apart are one instant
+
+Two waveforms whose edges fall at 0.03 s and 0.030000000000000002 s gave a step of 1e-18 s,
+which no circuit solves. Breakpoints, step ends and the caller's own target are now one instant
+when they are within `max(1e-12 s, 1e-14 · t)`; the solver lands exactly on the target.
+
+### D120. The gallery and My projects
+
+- The examples are ordinary `.circuit.json` files in `examples/`, bundled into the build
+  as a chunk loaded when one is opened; the app's list (`examples/gallery.ts`) adds a title, a summary, what to
+  try and tags. A test opens every example, checks that its wiring is clean (but for "What's
+  wrong with this circuit?"), runs it and checks the behaviour it promises.
+- Opening an example opens a copy with a new id, so changing it never changes the example and
+  each opening is a project of its own in My projects.
+- My projects lists every project saved in this browser, newest first, with when it was last
+  saved; the open one is marked and cannot be deleted. Deleting asks first.
+- The examples with a microcontroller carry their compiled program, so they run without the
+  build service.
+- The weather station uses the DHT22 and the I²C LCD, the parts the library has.
+
+### D121. Small performance changes
+
+- The run-time rules keep the set of a part's own rules instead of building it at every step.
+- A rule's averaging window keeps the area under its samples up to date as
+  samples come and go, instead of adding them all up at every step.
+- A microcontroller pin, whose direction the program decides, is not checked against the pin
+  type of what it is wired to by the static wiring check (`PIN-TYPE-CONFLICT` and the like).
+
+### D122. Remaining P0 parts
+
+BC547, BC557, 2N7000, IRLZ44N, both RGB LEDs, the active and passive buzzers, the 5 V relay
+module, the LM7805 and AMS1117-3.3 regulators, the LM358, the GL5528 photoresistor and the
+10 kΩ NTC thermistor are in the library, 50 parts in all. Each has the notes, datasheet
+figures and self-tests of section 17. Choices worth knowing:
+
+- The relay module is active low, as most are: a PNP driver with its emitter on VCC, the coil
+  (70 Ω, 150 mH) and its flyback diode are solved with the circuit.
+- The buzzers make no sound in this version; they show when they would sound, and the passive
+  one measures the frequency it is driven at. Audio is a P1 item (SPEC section 14).
+- The regulators are built from an op-amp error amplifier, a pass junction and a current
+  limiter, so dropout and the input current come out of the circuit.
+
+The Arduino Mega is listed as P0 in the table of SPEC section 3 but as P1 in section 14 and in
+milestone M11; it is left for M11.
+
+### D123. The speed shown is measured over the last second
+
+The run loop computes in whole 1 ms quanta and in slices of at most 12 ms, so one frame may
+be a little behind the wall clock and the next catch up. The speed used to be an average of
+each frame's own ratio, cut at 100 %: the frames that caught up were cut and the ones behind
+were not, so a circuit that kept up exactly (the shift register: 5.0 s simulated in 5.0 s)
+showed 86 to 99 %. The speed is now simulated time over wall time across the last second of
+frames, at most 100 %.
+
+### D124. An op-amp with no supply drives nothing
+
+D117's unpowered op-amp still held its output 1 mV (its minimum half swing) from its lowest
+supply pin. In a regulator whose input was wired to nothing, that pulled the open input to
+-1 mV, and the pin check reported the input below its 0 V minimum and the part damaged. Below
+the minimum swing the output's reach now shrinks with the supply, to nothing at none; the open
+input reads 0 V.
+
+### D125. Part scripts look at the circuit on whole milliseconds
+
+The relay module and the active buzzer looked at their supply every √2/700 s and √2/1000 s, so
+that the look would never fall on an edge elsewhere. Each look between the run loop's 1 ms
+steps is a solver step of its own for the whole circuit and a call into the script thread: 13
+unwired parts on the bench ran at 83 % of real time. They now look every 2 ms (13 parts:
+over 1000 %). A look that falls on an edge reads one side of it, the same side every run, and
+the next look 2 ms later sees the other. The format guide tells authors to use whole
+milliseconds.
+
+### D126. Every part alone on the bench, checked
+
+Every part of the library was run alone, wired to nothing, looking for issues it should not
+raise. Besides D124, the SG90 servo warned that its supply was too low (it "twitches and
+loses position") with no supply at all; like the relay and the buzzer, it now warns only
+when it has some supply, above 0.5 V and below its 4.5 V minimum (part version 1.0.1).

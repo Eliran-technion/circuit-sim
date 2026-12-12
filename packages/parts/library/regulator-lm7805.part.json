@@ -1,0 +1,605 @@
+{
+  "schemaVersion": "1.4",
+  "id": "regulator-lm7805",
+  "version": "1.0.0",
+  "meta": {
+    "name": "LM7805 regulator, 5 V 1.5 A",
+    "manufacturer": "Generic",
+    "mpn": "LM7805",
+    "category": "power",
+    "tags": ["regulator", "linear", "7805", "to-220", "5v"],
+    "description": "Fixed 5 V linear regulator in a TO-220 package: 7 to 25 V in, up to 1.5 A out. Pins from the left with the text facing you: IN, GND, OUT.",
+    "notes": "The error amplifier is an op-amp powered from IN and GND, wired as a follower of a 5 V reference; it drives the output through a junction (the emitter of the pass transistor, so the output can only source current, as on the real part) and a smooth current limiter. The load current therefore really comes from IN. The amplifier saturates 1.1 V below IN and the junction drops 0.65 V at 10 mA and 0.85 V at 1 A, so the regulator drops out about 1.8 V below IN at light load and 2.0 V at 1 A (datasheet typical: 2 V at 1 A; the curve between is fitted, not from the datasheet). The limiter (0.05 Ω for small currents) holds the output current below 2.2 A, the typical peak output current of the datasheet; the fall of that limit at high input voltage (safe-area protection, about 0.25 A short-circuit current at 35 V in) is not modelled. Quiescent current 5 mA (datasheet typical), drawn from IN once it is above 2 V, plus 5 µA through a 1 MΩ internal divider from OUT to GND. Line and load regulation are ideal (the output stays at 5.00 V; a real part moves by a few tens of millivolts), and the output tolerance (4.8 to 5.2 V) is not modelled. Not modelled: ripple rejection, noise, the need for input and output capacitors, reverse current from OUT to IN when the input is removed, and thermal shutdown: above about 2 W without a heatsink the REGULATOR-OVERHEAT rule reports it, but the simulated output keeps regulating. The drawing and the 3D model show the package lying flat with its leads bent down into the breadboard."
+  },
+  "pins": [
+    {
+      "id": "IN",
+      "name": "Input",
+      "number": "1",
+      "type": "power_in",
+      "position": {
+        "x": 2.66,
+        "y": 18
+      },
+      "required": true,
+      "limits": {
+        "vMin": 0,
+        "vMax": 35
+      },
+      "operating": {
+        "vMin": 7,
+        "vMax": 25
+      }
+    },
+    {
+      "id": "GND",
+      "name": "Ground",
+      "number": "2",
+      "type": "ground",
+      "position": {
+        "x": 5.2,
+        "y": 18
+      },
+      "required": true
+    },
+    {
+      "id": "OUT",
+      "name": "Output",
+      "number": "3",
+      "type": "power_out",
+      "position": {
+        "x": 7.74,
+        "y": 18
+      },
+      "required": true,
+      "limits": {
+        "iMaxSource": 1.5
+      }
+    }
+  ],
+  "visual": {
+    "widthMm": 10.4,
+    "heightMm": 19,
+    "svg": "<svg viewBox='0 0 104 190' xmlns='http://www.w3.org/2000/svg'><rect id='tab' x='2' y='2' width='100' height='70' rx='3' fill='#b0b4b8' stroke='#6d7378' stroke-width='1.5'/><circle cx='52' cy='30' r='18' fill='#e8eaed' stroke='#6d7378' stroke-width='1.5'/><rect x='19.6' y='152' width='14' height='12' fill='#b0b4b8'/><path d='M26.6 160 V180' stroke='#b0b4b8' stroke-width='8'/><circle cx='26.6' cy='180' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/><rect x='45' y='152' width='14' height='12' fill='#b0b4b8'/><path d='M52 160 V180' stroke='#b0b4b8' stroke-width='8'/><circle cx='52' cy='180' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/><rect x='70.4' y='152' width='14' height='12' fill='#b0b4b8'/><path d='M77.4 160 V180' stroke='#b0b4b8' stroke-width='8'/><circle cx='77.4' cy='180' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/><rect id='body' x='2' y='62' width='100' height='90' rx='2' fill='#2b2f36'/><text x='52' y='106' font-family='sans-serif' font-size='20' font-weight='700' text-anchor='middle' fill='#e8eaed'>7805</text><text x='52' y='130' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#9aa0a6'>+5 V</text></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "model3d": {
+      "solids": [
+        {
+          "id": "tab",
+          "shape": "box",
+          "center": [5.2, 7.7, 0.65],
+          "size": [10, 15, 1.3],
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "cylinder",
+          "center": [5.2, 3, 1.32],
+          "radius": 1.8,
+          "height": 0.04,
+          "color": "#3a3d42",
+          "material": "plastic"
+        },
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [5.2, 10.7, 2.9],
+          "size": [10, 9, 3.2],
+          "color": "#2b2f36",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [2.66, 15, 2],
+            [2.66, 17.4, 2],
+            [2.66, 18, 1.4],
+            [2.66, 18, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [5.2, 15, 2],
+            [5.2, 17.4, 2],
+            [5.2, 18, 1.4],
+            [5.2, 18, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [7.74, 15, 2],
+            [7.74, 17.4, 2],
+            [7.74, 18, 1.4],
+            [7.74, 18, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "ref",
+        "type": "vsource",
+        "nodes": ["ref", "GND"],
+        "params": {
+          "v": 5
+        }
+      },
+      {
+        "id": "pass",
+        "type": "opamp",
+        "nodes": ["ref", "OUT", "drive", "IN", "GND"],
+        "params": {
+          "gain": 100000,
+          "dropHigh": 1.1
+        }
+      },
+      {
+        "id": "passJunction",
+        "type": "diode",
+        "nodes": ["drive", "emitter"],
+        "params": {
+          "is": 3.16e-9,
+          "n": 1.68
+        }
+      },
+      {
+        "id": "currentLimit",
+        "type": "bsource",
+        "nodes": ["emitter", "OUT"],
+        "params": {
+          "mode": "current",
+          "expr": "2.2 * (V('emitter', 'OUT') / 0.11) / sqrt(1 + pow(V('emitter', 'OUT') / 0.11, 2))"
+        }
+      },
+      {
+        "id": "divider",
+        "type": "resistor",
+        "nodes": ["OUT", "GND"],
+        "params": {
+          "r": 1000000
+        }
+      },
+      {
+        "id": "quiescent",
+        "type": "bsource",
+        "nodes": ["IN", "GND"],
+        "params": {
+          "mode": "current",
+          "expr": "0.005 * clamp(V('IN', 'GND') / 2, 0, 1)"
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "REGULATOR-OVERHEAT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(V('IN', 'OUT') * (0 - I('OUT')), 1) > 2",
+      "title": "Regulator dissipating too much heat",
+      "explanation": "The regulator is turning {value} into heat (it drops the difference between input and output at the full load current). Without a heatsink a TO-220 regulator handles about {limit}; a real one gets too hot to touch and its thermal shutdown cuts the output (the simulation keeps the output on).",
+      "suggestion": "Lower the input voltage, reduce the load, fit a heatsink, or use a switching regulator.",
+      "measure": {
+        "expr": "avg(V('IN', 'OUT') * (0 - I('OUT')), 1)",
+        "limit": 2,
+        "unit": "W"
+      }
+    },
+    {
+      "id": "REGULATOR-DROPOUT",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "t() > 0.01 && avg(V('IN', 'GND'), 0.01) > 1 && avg(V('OUT', 'GND'), 0.01) < 4.8 && avg(V('IN', 'OUT'), 0.01) < 2.2",
+      "title": "Regulator out of regulation (input too low)",
+      "explanation": "Only {value} lies between input and output; a 7805 needs about {limit} of headroom to regulate, so its output has fallen below 5 V and follows the input.",
+      "suggestion": "Feed it at least 7 V, or use a low-dropout regulator.",
+      "measure": {
+        "expr": "avg(V('IN', 'OUT'), 0.01)",
+        "limit": 2,
+        "unit": "V"
+      }
+    },
+    {
+      "id": "REGULATOR-INPUT-OVERVOLTAGE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "V('IN', 'GND') > 35",
+      "title": "Regulator input above its absolute maximum",
+      "explanation": "The regulator has {value} on its input; its absolute maximum is {limit}.",
+      "suggestion": "Keep the input between 7 and 25 V.",
+      "measure": {
+        "expr": "V('IN', 'GND')",
+        "limit": 35,
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.01
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "5 V out from 9 V in, under a 100 mA load",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 9
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 50
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.IN"],
+          ["DUT.OUT", "RL.1"],
+          ["RL.2", "DUT.GND", "V1.-"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": 4.9,
+          "max": 5.1
+        },
+        {
+          "expr": "I('DUT.IN')",
+          "min": 0.104,
+          "max": 0.106
+        },
+        {
+          "issue": "REGULATOR-DROPOUT",
+          "present": false
+        },
+        {
+          "issue": "REGULATOR-OVERHEAT",
+          "present": false
+        },
+        {
+          "issue": "REGULATOR-INPUT-OVERVOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "5 V out from 9 V in, under a 50 mA load",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 9
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 100
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.IN"],
+          ["DUT.OUT", "RL.1"],
+          ["RL.2", "DUT.GND", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": 4.99,
+          "max": 5.01
+        },
+        {
+          "expr": "I('DUT.IN')",
+          "min": 0.0545,
+          "max": 0.0555
+        },
+        {
+          "issue": "REGULATOR-OVERHEAT",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Drops out about 1.8 V below its input from 6 V at 40 mA",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 6
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 100
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.IN"],
+          ["DUT.OUT", "RL.1"],
+          ["RL.2", "DUT.GND", "V1.-"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": 4.1,
+          "max": 4.25
+        },
+        {
+          "issue": "REGULATOR-DROPOUT",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "Drops 2 V at 1 A (datasheet typical dropout)",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 6.5
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 4.5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.IN"],
+          ["DUT.OUT", "RL.1"],
+          ["RL.2", "DUT.GND", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.IN', 'DUT.OUT')",
+          "min": 1.95,
+          "max": 2.05
+        },
+        {
+          "expr": "0 - I('DUT.OUT')",
+          "min": 0.98,
+          "max": 1.02
+        }
+      ]
+    },
+    {
+      "name": "Overheats dropping 15 V at half an ampere",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 20
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 10
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.IN"],
+          ["DUT.OUT", "RL.1"],
+          ["RL.2", "DUT.GND", "V1.-"]
+        ]
+      },
+      "runFor": 1.2,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": 4.99,
+          "max": 5.01
+        },
+        {
+          "issue": "REGULATOR-OVERHEAT",
+          "present": true
+        },
+        {
+          "issue": "REGULATOR-DROPOUT",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "A shorted output is held near 2.2 A",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 9
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 0.1
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.IN"],
+          ["DUT.OUT", "RL.1"],
+          ["RL.2", "DUT.GND", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "0 - I('DUT.OUT')",
+          "min": 2.15,
+          "max": 2.2
+        },
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": 0.2,
+          "max": 0.23
+        }
+      ]
+    },
+    {
+      "name": "With no input the output stays at 0 V",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 0
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 100
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.IN"],
+          ["DUT.OUT", "RL.1"],
+          ["RL.2", "DUT.GND", "V1.-"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": -0.001,
+          "max": 0.001
+        },
+        {
+          "expr": "abs(I('DUT.IN'))",
+          "max": 0.000001
+        }
+      ]
+    },
+    {
+      "name": "A 40 V input is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 40
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.IN"],
+          ["DUT.OUT", "RL.1"],
+          ["RL.2", "DUT.GND", "V1.-"]
+        ]
+      },
+      "runFor": 0.001,
+      "expect": [
+        {
+          "issue": "REGULATOR-INPUT-OVERVOLTAGE",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

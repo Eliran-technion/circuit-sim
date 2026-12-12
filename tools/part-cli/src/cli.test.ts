@@ -52,7 +52,7 @@ describe('part-cli: help and usage errors', () => {
       const result = await run([flag]);
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toBe(versionLine());
-      expect(result.stdout).toMatch(/^part-cli \d+\.\d+\.\d+ \(part format 1\.3\)\n$/);
+      expect(result.stdout).toMatch(/^part-cli \d+\.\d+\.\d+ \(part format 1\.4\)\n$/);
     }
   });
 
@@ -117,9 +117,9 @@ describe('part-cli validate', () => {
     const lines = result.stdout.trim().split('\n');
 
     expect(result.exitCode).toBe(0);
-    expect(lines.filter((line) => line.startsWith('ok    '))).toHaveLength(36);
+    expect(lines.filter((line) => line.startsWith('ok    '))).toHaveLength(50);
     expect(lines.filter((line) => line.startsWith('FAIL'))).toEqual([]);
-    expect(lines.at(-1)).toBe('36 parts are valid.');
+    expect(lines.at(-1)).toBe('50 parts are valid.');
   });
 
   it('reports a bad file with precise errors and exit code 1', async () => {

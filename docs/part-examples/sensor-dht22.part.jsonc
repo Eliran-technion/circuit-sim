@@ -4,7 +4,7 @@
 // Script-driven parts are simulated from app milestone M8 on; before that they load and
 // can be wired and checked, and are reported as "not simulated".
 {
-  "schemaVersion": "1.3",
+  "schemaVersion": "1.4",
   "id": "example-dht22",
   "version": "1.0.0",
   "meta": {

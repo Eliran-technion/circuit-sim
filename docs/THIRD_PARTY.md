@@ -73,7 +73,9 @@ them is shipped in the built site:
 
 ## GitHub Actions
 
-`actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7` — MIT, run only in CI.
+`actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7`, and for the Pages deploy
+`actions/configure-pages@v5`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v4` — MIT, run
+only in CI.
 
 ## Used, not distributed
 

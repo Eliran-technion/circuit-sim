@@ -1,0 +1,618 @@
+{
+  "schemaVersion": "1.4",
+  "id": "mosfet-irlz44n",
+  "version": "1.0.0",
+  "meta": {
+    "name": "IRLZ44N N-channel power MOSFET",
+    "manufacturer": "Generic",
+    "mpn": "IRLZ44N",
+    "category": "semiconductor",
+    "tags": ["transistor", "mosfet", "n-channel", "logic-level", "power", "to-220", "switch"],
+    "description": "Logic-level N-channel power MOSFET in a TO-220 package: 55 V, 47 A, 25 mΩ at 5 V gate drive. Switches motors, LED strips and other heavy loads from a 5 V logic pin. Pins from the front, left to right: gate, drain, source; the tab is the drain.",
+    "notes": "Square-law (level 1) MOSFET with the body tied to the source. Threshold 1.5 V, the middle of the datasheet range of 1 to 2 V. The transconductance parameter (11.43 A/V²) is fitted to the datasheet maxima of 25 mΩ at 5 V and 35 mΩ at 4 V gate drive; at 10 V the model gives about 10 mΩ, below the 22 mΩ maximum, as the square law does not flatten as the real part does. In saturation the current follows the square law (about 13 A at 3 V, 70 A at 5 V); no mobility reduction, no channel-length modulation, no subthreshold current, and no rise of resistance with temperature. Body diode about 0.8 V at 1 A and 1.0 V at 25 A (datasheet maximum 1.3 V at 25 A). The gate draws no current and has no capacitance: switching is instant and the gate charge (up to 48 nC) is not modelled. Absolute maximum ratings judged by the rules: VDS 55 V, VGS ±16 V, ID 47 A continuous (50 ms average). Dissipation is judged for free air without a heat sink: 2.4 W on the 1 s average, the part taken to fail after 10 s of it; the 110 W rating needs the case held at 25 °C. Avalanche is not modelled. A destroyed MOSFET is taken to fail short between all its pins, as MOSFETs usually do."
+  },
+  "pins": [
+    {
+      "id": "G",
+      "name": "Gate",
+      "number": "1",
+      "type": "passive",
+      "position": {
+        "x": 2.56,
+        "y": 2.95
+      },
+      "required": true
+    },
+    {
+      "id": "D",
+      "name": "Drain",
+      "number": "2",
+      "type": "passive",
+      "position": {
+        "x": 5.1,
+        "y": 2.95
+      },
+      "required": true
+    },
+    {
+      "id": "S",
+      "name": "Source",
+      "number": "3",
+      "type": "passive",
+      "position": {
+        "x": 7.64,
+        "y": 2.95
+      },
+      "required": true
+    }
+  ],
+  "visual": {
+    "widthMm": 10.2,
+    "heightMm": 4.6,
+    "svg": "<svg viewBox='0 0 102 46' xmlns='http://www.w3.org/2000/svg'><rect id='tab' x='1' y='0.5' width='100' height='13' rx='1' fill='#b8bcc0' stroke='#6d7378' stroke-width='1'/><rect id='body' x='1' y='12.5' width='100' height='33' rx='1.5' fill='#2b2b2b' stroke='#111111' stroke-width='1'/><path d='M6 41 H96' stroke='#5a5a5a' stroke-width='2' stroke-linecap='round'/><circle cx='25.6' cy='29.5' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/><circle cx='51' cy='29.5' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/><circle cx='76.4' cy='29.5' r='4.5' fill='#b0b4b8' stroke='#6d7378' stroke-width='1'/></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [5.1, 2.95, 7.6],
+          "size": [10, 3.3, 9.2],
+          "color": "#2b2b2b",
+          "material": "plastic"
+        },
+        {
+          "id": "tab",
+          "shape": "box",
+          "center": [5.1, 0.7, 10.8],
+          "size": [10, 1.3, 15.6],
+          "color": "#b8bcc0",
+          "material": "metal"
+        },
+        {
+          "shape": "cylinder",
+          "center": [5.1, 0.7, 15.4],
+          "radius": 1.8,
+          "height": 1.4,
+          "axis": "y",
+          "color": "#1a1a1a",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [2.56, 2.95, 3],
+            [2.56, 2.95, -3]
+          ],
+          "radius": 0.4,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [5.1, 2.95, 3],
+            [5.1, 2.95, -3]
+          ],
+          "radius": 0.4,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [7.64, 2.95, 3],
+            [7.64, 2.95, -3]
+          ],
+          "radius": 0.4,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "q",
+        "type": "mosfet",
+        "nodes": ["D", "G", "S"],
+        "params": {
+          "type": "nmos",
+          "vto": 1.5,
+          "kp": 11.43,
+          "lambda": 0,
+          "bodyDiode": {
+            "is": 1e-7,
+            "n": 2
+          }
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "MOSFET-DRAIN-OVERCURRENT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(abs(I('D')), 0.05) > 47",
+      "title": "Drain current above the absolute maximum",
+      "explanation": "The drain carries {value}; the IRLZ44N is rated for {limit} continuous. The die and its bond wires overheat.",
+      "suggestion": "Reduce the load current, or share it between several MOSFETs.",
+      "measure": {
+        "expr": "avg(abs(I('D')), 0.05)",
+        "limit": 47,
+        "unit": "A"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.5
+      }
+    },
+    {
+      "id": "MOSFET-OVERPOWER",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(P(), 1) > 2.4",
+      "title": "MOSFET dissipating more than its package allows",
+      "explanation": "The MOSFET is dissipating {value}; without a heat sink a TO-220 package reaches its 175 °C junction limit at about {limit} (62 °C/W to the air). It is either carrying a large current or being used half-on.",
+      "suggestion": "Drive the gate fully on (5 V from gate to source), reduce the load current, or bolt the tab to a heat sink (this check assumes none).",
+      "measure": {
+        "expr": "avg(P(), 1)",
+        "limit": 2.4,
+        "unit": "W"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 10
+      }
+    },
+    {
+      "id": "MOSFET-VDS-BREAKDOWN",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "V('D', 'S') > 55",
+      "title": "Drain-source voltage above the absolute maximum",
+      "explanation": "There are {value} between drain and source; the IRLZ44N is rated for {limit}. An inductive load switched off without a diode does this.",
+      "suggestion": "Use a lower supply voltage, and put a diode across a motor, relay or coil (cathode to the positive side).",
+      "measure": {
+        "expr": "V('D', 'S')",
+        "limit": 55,
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.01
+      }
+    },
+    {
+      "id": "MOSFET-GATE-OVERVOLTAGE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "abs(V('G', 'S')) > 16",
+      "title": "Gate-source voltage above the absolute maximum",
+      "explanation": "There are {value} between gate and source; the gate oxide of the IRLZ44N is rated for ±16 V and punctures above it.",
+      "suggestion": "Keep the gate drive within ±16 V of the source: drive it from the logic supply, or clamp it with a zener diode. A 12 V or higher supply must not drive the gate directly.",
+      "measure": {
+        "expr": "abs(V('G', 'S'))",
+        "limit": 16,
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.01
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "short",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "Switches a 2 A load at 12 V from a 5 V logic level, 25 mΩ on",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 6
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.D"],
+          ["V2.+", "DUT.G"],
+          ["DUT.S", "V1.-", "V2.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "I('DUT.D')",
+          "min": 1.99,
+          "max": 2
+        },
+        {
+          "expr": "V('DUT.D', 'DUT.S')",
+          "min": 0.045,
+          "max": 0.055
+        },
+        {
+          "expr": "V('DUT.D', 'DUT.S') / I('DUT.D')",
+          "min": 0.024,
+          "max": 0.026
+        },
+        {
+          "issue": "MOSFET-DRAIN-OVERCURRENT",
+          "present": false
+        },
+        {
+          "issue": "MOSFET-OVERPOWER",
+          "present": false
+        },
+        {
+          "issue": "MOSFET-VDS-BREAKDOWN",
+          "present": false
+        },
+        {
+          "issue": "MOSFET-GATE-OVERVOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "About 35 mΩ on-resistance at 4 V gate drive",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 6
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 4
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.D"],
+          ["V2.+", "DUT.G"],
+          ["DUT.S", "V1.-", "V2.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.D', 'DUT.S') / I('DUT.D')",
+          "min": 0.033,
+          "max": 0.037
+        }
+      ]
+    },
+    {
+      "name": "Is off with the gate at the source",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 6
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.D"],
+          ["DUT.G", "DUT.S", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "I('DUT.D')",
+          "min": 0,
+          "max": 0.000001
+        },
+        {
+          "expr": "V('DUT.D', 'DUT.S')",
+          "min": 11.99,
+          "max": 12
+        }
+      ]
+    },
+    {
+      "name": "Body diode conducts when the source is above the drain",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 4
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.S"],
+          ["DUT.G", "DUT.D", "V1.-"]
+        ]
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.S', 'DUT.D')",
+          "min": 0.7,
+          "max": 0.9
+        },
+        {
+          "expr": "I('DUT.S')",
+          "min": 1,
+          "max": 1.1
+        }
+      ]
+    },
+    {
+      "name": "Too much drain current is reported: 60 A through 0.2 Ω at 12 V",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 0.2
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 10
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.D"],
+          ["V2.+", "DUT.G"],
+          ["DUT.S", "V1.-", "V2.-"]
+        ]
+      },
+      "runFor": 0.2,
+      "expect": [
+        {
+          "expr": "I('DUT.D')",
+          "min": 55,
+          "max": 60
+        },
+        {
+          "issue": "MOSFET-DRAIN-OVERCURRENT",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "10 A without a heat sink is reported as overheating",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1.15
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.D"],
+          ["V2.+", "DUT.G"],
+          ["DUT.S", "V1.-", "V2.-"]
+        ]
+      },
+      "runFor": 1.5,
+      "expect": [
+        {
+          "expr": "I('DUT.D')",
+          "min": 10,
+          "max": 10.5
+        },
+        {
+          "expr": "P()",
+          "min": 2.5,
+          "max": 2.8
+        },
+        {
+          "issue": "MOSFET-OVERPOWER",
+          "present": true
+        },
+        {
+          "issue": "MOSFET-DRAIN-OVERCURRENT",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "More than 55 V across it is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 60
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.D"],
+          ["DUT.G", "DUT.S", "V1.-"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "issue": "MOSFET-VDS-BREAKDOWN",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "18 V on the gate is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 18
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.D"],
+          ["V2.+", "DUT.G"],
+          ["DUT.S", "V1.-", "V2.-"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "issue": "MOSFET-GATE-OVERVOLTAGE",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,12 @@ import type { NodeName } from './types.ts';
 export interface SolverOptions {
   /** Smallest time step, s. Default 1e-6 (SPEC 6.2). */
   readonly dtMin?: number;
+  /**
+   * Smallest time step tried when a step fails to converge, s. Default 1e-9. Below dtMin
+   * only for the step that failed: it lets the solver follow an output that snaps over
+   * in well under a microsecond, such as a comparator with positive feedback.
+   */
+  readonly dtRetryMin?: number;
   /** Largest time step, s. Default 1e-3 (SPEC 6.2). */
   readonly dtMax?: number;
   /** Conductance from every node to its reference, S. Default 1e-12. */

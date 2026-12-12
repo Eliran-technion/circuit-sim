@@ -1,0 +1,498 @@
+{
+  "schemaVersion": "1.4",
+  "id": "buzzer-active",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Active buzzer 5 V",
+    "manufacturer": "Generic",
+    "category": "actuators",
+    "tags": ["buzzer", "active", "beeper", "piezo", "sounder", "alarm", "12mm"],
+    "description": "Self-oscillating 5 V buzzer, 12 mm round, pins 7.6 mm apart. Put 3.5 to 5.5 V across it, + to the higher side, and it beeps at its own tone of about 2.3 kHz, drawing about 28 mA at 5 V.",
+    "notes": "This version of the app plays no sound: the buzzer is silent and only shows, with sound-wave marks on its drawing, when it would sound. It would sound while at least 3.5 V is across it (it stops again below 3.3 V; the 0.2 V hysteresis keeps it from chattering at the threshold and is an assumption), at the fixed tone of the frequency property (2.3 kHz nominal; typical 12 mm 5 V active buzzers such as the TMB12A05 give 2300 ± 300 Hz); the tone does not change with the voltage, and the loudness is not computed. The electrical side is a fit to the datasheet current, not the internal circuit: a junction for the + to - direction, a junction pair standing for the oscillator transistor and 99 Ω, giving about 28 mA at 5 V (typical datasheet maximum: 30 mA), 13 mA at 3.5 V and well under 1 mA below 2 V. It is the average current: the ripple at the tone frequency is not modelled. Connected backwards the junctions block and it draws nothing and stays silent. Above 7 V (the top of the typical rated range) it is taken to burn open after 1 s. The 7.6 mm pin spacing is put on the 2.54 mm grid (7.62 mm)."
+  },
+  "properties": [
+    {
+      "id": "frequency",
+      "label": "Tone frequency",
+      "type": "number",
+      "default": 2300,
+      "min": 1000,
+      "max": 5000,
+      "unit": "Hz"
+    }
+  ],
+  "pins": [
+    {
+      "id": "+",
+      "name": "Positive",
+      "number": "1",
+      "type": "passive",
+      "position": {
+        "x": 2.19,
+        "y": 6
+      },
+      "required": true,
+      "polarity": "positive"
+    },
+    {
+      "id": "-",
+      "name": "Negative",
+      "number": "2",
+      "type": "passive",
+      "position": {
+        "x": 9.81,
+        "y": 6
+      },
+      "required": true,
+      "polarity": "negative"
+    }
+  ],
+  "visual": {
+    "widthMm": 12,
+    "heightMm": 12,
+    "svg": "<svg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'><circle id='body' cx='60' cy='60' r='59' fill='#1b1b1b' stroke='#000000' stroke-width='1'/><circle cx='60' cy='60' r='50' fill='none' stroke='#2c2c2c' stroke-width='3'/><circle cx='60' cy='60' r='13' fill='#242424' stroke='#353535' stroke-width='2'/><circle cx='60' cy='60' r='7' fill='#050505'/><text x='21' y='30' font-family='sans-serif' font-size='20' font-weight='700' fill='#d0d0d0'>+</text><g id='waves' fill='none' stroke='#ffd54f' stroke-width='3.5' stroke-linecap='round' opacity='0'><path d='M75.3 47.1 A20 20 0 0 1 75.3 72.9'/><path d='M44.7 47.1 A20 20 0 0 0 44.7 72.9'/><path d='M83.0 40.7 A30 30 0 0 1 83.0 79.3'/><path d='M37.0 40.7 A30 30 0 0 0 37.0 79.3'/><path d='M90.6 34.3 A40 40 0 0 1 90.6 85.7'/><path d='M29.4 34.3 A40 40 0 0 0 29.4 85.7'/></g></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#waves",
+        "attr": "opacity",
+        "expr": "state.sounding == 1 ? clamp(I('+') / 0.028, 0.35, 1) : 0"
+      }
+    ],
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "cylinder",
+          "center": [6, 6, 4.75],
+          "radius": 6,
+          "height": 9.5,
+          "color": "#1b1b1b",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [6, 6, 9.55],
+          "radius": 0.8,
+          "height": 0.1,
+          "color": "#050505",
+          "material": "plastic"
+        },
+        {
+          "id": "wave1",
+          "shape": "cylinder",
+          "center": [6, 6, 10.8],
+          "radius": 2.5,
+          "height": 0.15,
+          "color": "#ffd54f",
+          "material": "plastic",
+          "opacity": 0
+        },
+        {
+          "id": "wave2",
+          "shape": "cylinder",
+          "center": [6, 6, 11.8],
+          "radius": 4,
+          "height": 0.15,
+          "color": "#ffd54f",
+          "material": "plastic",
+          "opacity": 0
+        },
+        {
+          "id": "wave3",
+          "shape": "cylinder",
+          "center": [6, 6, 12.8],
+          "radius": 5.5,
+          "height": 0.15,
+          "color": "#ffd54f",
+          "material": "plastic",
+          "opacity": 0
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [2.19, 6, 0.5],
+            [2.19, 6, -4]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [9.81, 6, 0.5],
+            [9.81, 6, -3]
+          ],
+          "radius": 0.3,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ],
+      "drawingZ": 9.6,
+      "bindings": [
+        {
+          "solid": "wave1",
+          "property": "opacity",
+          "expr": "state.sounding == 1 ? 0.6 : 0"
+        },
+        {
+          "solid": "wave2",
+          "property": "opacity",
+          "expr": "state.sounding == 1 ? 0.4 : 0"
+        },
+        {
+          "solid": "wave3",
+          "property": "opacity",
+          "expr": "state.sounding == 1 ? 0.25 : 0"
+        },
+        {
+          "solid": "wave1",
+          "property": "emissive",
+          "expr": "state.sounding == 1 ? 1 : 0"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "hybrid",
+    "elements": [
+      {
+        "id": "polarity",
+        "type": "diode",
+        "nodes": ["+", "osc"],
+        "params": {
+          "is": 1e-14,
+          "n": 1
+        }
+      },
+      {
+        "id": "oscillator",
+        "type": "diode",
+        "nodes": ["osc", "coil"],
+        "params": {
+          "is": 1e-14,
+          "n": 2
+        }
+      },
+      {
+        "id": "load",
+        "type": "resistor",
+        "nodes": ["coil", "-"],
+        "params": {
+          "r": 99
+        }
+      }
+    ],
+    "language": "js",
+    "source": "// Active buzzer: a piezo-magnetic sounder with its own oscillator. It needs only a DC\n// voltage: from about 3.5 V across it the oscillator runs and it sounds at its fixed tone.\n// The current it draws is the part's elements (a junction chain and a resistance, fitted to\n// the datasheet's current); this script only decides whether it would sound, from the\n// voltage across it, with a little hysteresis so that it does not chatter at the threshold.\nconst ON = 3.5; // V across it at which the oscillator starts\nconst OFF = 3.3; // V across it below which it stops\n// Looked at every 2 ms, on the run loop's own 1 ms steps where the circuit is solved\n// anyway: a look between them would cost a solver step of its own.\nconst TICK = 0.002;\n\nfunction update(ctx) {\n  const volts = ctx.pin('+').voltage - ctx.pin('-').voltage;\n  const was = ctx.state.sounding === 1;\n  const now = was ? volts >= OFF : volts >= ON;\n  if (now === was) return;\n  ctx.state.sounding = now ? 1 : 0;\n  ctx.state.frequency = now ? ctx.prop.frequency : 0;\n  // This build of the app plays no sound: the tone is only recorded.\n  ctx.audio.tone(ctx.state.frequency, now ? 1 : 0);\n}\n\nexport default {\n  init(ctx) {\n    ctx.state.sounding = 0;\n    ctx.state.frequency = 0;\n    ctx.setTickPeriod(TICK);\n  },\n  tick(ctx) {\n    update(ctx);\n  },\n};"
+  },
+  "rules": [
+    {
+      "id": "BUZZER-REVERSED",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "V('-', '+') > 1",
+      "title": "Buzzer connected backwards",
+      "explanation": "The buzzer has {value} across it the wrong way round. An active buzzer only works with + towards the higher voltage: backwards it stays silent.",
+      "suggestion": "Turn the buzzer round: the + lead (the longer one, marked + on top) goes to the higher voltage.",
+      "measure": {
+        "expr": "V('-', '+')",
+        "limit": 1,
+        "unit": "V"
+      }
+    },
+    {
+      "id": "BUZZER-UNDERVOLTAGE",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "t() > 0.05 && avg(V('+', '-'), 0.05) > 1 && avg(V('+', '-'), 0.05) < 3.5",
+      "title": "Buzzer voltage too low to sound",
+      "explanation": "The buzzer has {value} across it on average; its oscillator needs at least {limit} to start, so it stays silent or sounds only now and then.",
+      "suggestion": "Give it 5 V. If it is driven from a pin through a resistor or a transistor, check that the resistor is not too large and the transistor is fully on.",
+      "measure": {
+        "expr": "avg(V('+', '-'), 0.05)",
+        "limit": 3.5,
+        "unit": "V"
+      }
+    },
+    {
+      "id": "BUZZER-OVERVOLTAGE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(V('+', '-'), 0.05) > 7",
+      "title": "Buzzer voltage too high",
+      "explanation": "The buzzer has {value} across it; it is rated for at most {limit}. Its oscillator transistor and coil overheat.",
+      "suggestion": "Run it from 5 V, or use a buzzer rated for this voltage (12 V types exist).",
+      "measure": {
+        "expr": "avg(V('+', '-'), 0.05)",
+        "limit": 7,
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 1
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "At 5 V it draws about 28 mA and sounds at 2.3 kHz",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.+"],
+          ["DUT.-", "V1.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "expr": "I('DUT.+')",
+          "min": 0.025,
+          "max": 0.035
+        },
+        {
+          "expr": "state.sounding",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "expr": "state.frequency",
+          "min": 2300,
+          "max": 2300
+        },
+        {
+          "issue": "BUZZER-UNDERVOLTAGE",
+          "present": false
+        },
+        {
+          "issue": "BUZZER-OVERVOLTAGE",
+          "present": false
+        },
+        {
+          "issue": "BUZZER-REVERSED",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "At 3.6 V it still sounds, drawing about 14 mA",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 3.6
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.+"],
+          ["DUT.-", "V1.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "expr": "I('DUT.+')",
+          "min": 0.012,
+          "max": 0.016
+        },
+        {
+          "expr": "state.sounding",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "issue": "BUZZER-UNDERVOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "At 2 V it is silent, draws under 1 mA and is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 2
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.+"],
+          ["DUT.-", "V1.-"]
+        ]
+      },
+      "runFor": 0.15,
+      "expect": [
+        {
+          "expr": "I('DUT.+')",
+          "min": 0,
+          "max": 0.001
+        },
+        {
+          "expr": "state.sounding",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "expr": "state.frequency",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "issue": "BUZZER-UNDERVOLTAGE",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "Backwards it draws nothing, stays silent and is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.-"],
+          ["DUT.+", "V1.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "expr": "abs(I('DUT.+'))",
+          "max": 0.000001
+        },
+        {
+          "expr": "state.sounding",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "issue": "BUZZER-REVERSED",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "Falls silent when its supply is switched off",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "waveform": {
+                "type": "pwl",
+                "points": [
+                  [0, 0],
+                  [0.02, 0],
+                  [0.0201, 5],
+                  [0.05, 5],
+                  [0.0501, 0]
+                ]
+              }
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.+"],
+          ["DUT.-", "V1.-"]
+        ]
+      },
+      "runFor": 0.06,
+      "expect": [
+        {
+          "expr": "state.sounding",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "expr": "abs(I('DUT.+'))",
+          "max": 0.000001
+        }
+      ]
+    },
+    {
+      "name": "9 V is reported as too high",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 9
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.+"],
+          ["DUT.-", "V1.-"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "issue": "BUZZER-OVERVOLTAGE",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

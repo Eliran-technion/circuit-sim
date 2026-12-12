@@ -17,6 +17,7 @@ import { PinTooltip } from './PinTooltip.tsx';
 import { ProblemMarks } from './ProblemMarks.tsx';
 import { probeAnchor } from '../editor/readings.ts';
 import { ProbeLabels, WireTooltip } from './Readings.tsx';
+import { EmptyBench } from './EmptyBench.tsx';
 
 /** How the bench maps to the screen: screen = bench * scale + offset. */
 interface View {
@@ -191,7 +192,7 @@ export function Canvas() {
   /** Centres the project in the view at a comfortable zoom. */
   const fitView = useCallback(() => {
     const svg = svgRef.current;
-    const { parts } = useEditorStore.getState().project;
+    const { parts, wires } = useEditorStore.getState().project;
     if (svg === null) return;
     const { width, height } = svg.getBoundingClientRect();
     let minX = Infinity;
@@ -206,6 +207,15 @@ export function Canvas() {
       minY = Math.min(minY, bounds.minY);
       maxX = Math.max(maxX, bounds.maxX);
       maxY = Math.max(maxY, bounds.maxY);
+    }
+    // A wire routed around the parts is part of the picture too.
+    for (const wire of wires) {
+      for (const point of wire.path) {
+        minX = Math.min(minX, point.x);
+        minY = Math.min(minY, point.y);
+        maxX = Math.max(maxX, point.x);
+        maxY = Math.max(maxY, point.y);
+      }
     }
     if (!Number.isFinite(minX) || width === 0 || height === 0) {
       setView(DEFAULT_VIEW);
@@ -636,14 +646,7 @@ export function Canvas() {
         </g>
       </svg>
 
-      {project.parts.length === 0 && mode.kind === 'idle' && (
-        <div className="canvas__empty">
-          <p className="canvas__empty-title">The bench is empty</p>
-          <p className="canvas__empty-text">
-            Pick a part from the library on the left, then click here to put it down.
-          </p>
-        </div>
-      )}
+      {project.parts.length === 0 && mode.kind === 'idle' && <EmptyBench />}
 
       {hover.kind === 'pin' && (
         <PinTooltip

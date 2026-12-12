@@ -372,6 +372,8 @@ class TestHost implements SimulationHost {
   /** Wall time every look at the clock costs, ms: a slow machine. */
   costPerLook = 0;
   readonly frames: Frame[] = [];
+  /** The wall time of each frame, ms. */
+  readonly frameTimes: number[] = [];
   private queue: (() => void)[] = [];
 
   now(): number {
@@ -381,6 +383,7 @@ class TestHost implements SimulationHost {
 
   post(message: Frame): void {
     this.frames.push(message);
+    this.frameTimes.push(this.time);
   }
 
   defer(callback: () => void): void {
@@ -553,6 +556,41 @@ describe('the run loop', () => {
 
     expect(timeline(3)).toEqual(timeline(17));
   });
+
+  it.each([
+    ['keeps up', 0.5, 0.95],
+    ['falls behind', 1.05, 0.4],
+  ])(
+    'reports the speed it really runs at when it %s, however unevenly it gets its turns',
+    (_, cost, floor) => {
+      const { host, server } = serverWith(ledCircuit());
+      // Each look at the clock costs this much wall time, ms: about one per millisecond of
+      // circuit computed.
+      host.costPerLook = cost;
+
+      server.receive({ type: 'run' });
+      // A busy browser gives the loop its turns at uneven intervals.
+      for (let k = 0; k < 600; k++) {
+        const turn = [3, 11, 5, 17, 2, 9, 6][k % 7] ?? 4;
+        host.pass(turn, turn);
+      }
+
+      // Over the last two seconds: simulated time against wall time, and the readout.
+      const last = host.frames.length - 1;
+      const first = host.frameTimes.findIndex(
+        (time) => time >= (host.frameTimes[last] ?? 0) - 2000,
+      );
+      const simulated =
+        (host.frames[last]?.snapshot?.time ?? 0) - (host.frames[first]?.snapshot?.time ?? 0);
+      const wall = ((host.frameTimes[last] ?? 0) - (host.frameTimes[first] ?? 0)) / 1000;
+      const truth = Math.min(1, simulated / wall);
+      const shown = host.frames.slice(first + 1).map((frame) => frame.speed);
+      const mean = shown.reduce((sum, speed) => sum + speed, 0) / shown.length;
+      expect(truth).toBeGreaterThan(floor);
+      expect(Math.abs(mean - truth)).toBeLessThan(0.01);
+      expect(Math.max(...shown)).toBeLessThanOrEqual(1);
+    },
+  );
 
   it('runs slower than real time, and says so, on a machine that cannot keep up', () => {
     const { host, server } = serverWith(ledCircuit());

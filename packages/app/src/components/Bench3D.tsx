@@ -15,6 +15,7 @@ import { PinTooltip } from './PinTooltip.tsx';
 import { InstrumentTags } from './InstrumentTags.tsx';
 import { ProblemMarks } from './ProblemMarks.tsx';
 import { ProbeLabels, WireTooltip } from './Readings.tsx';
+import { EmptyBench } from './EmptyBench.tsx';
 
 interface Tooltip {
   readonly ref: PinRef;
@@ -413,14 +414,7 @@ export default function Bench3D() {
         </div>
       )}
 
-      {problem === null && empty && (
-        <div className="canvas__empty">
-          <p className="canvas__empty-title">The bench is empty</p>
-          <p className="canvas__empty-text">
-            Pick a part from the library on the left, then click here to put it down.
-          </p>
-        </div>
-      )}
+      {problem === null && empty && <EmptyBench />}
 
       {tooltip !== null && (
         <PinTooltip

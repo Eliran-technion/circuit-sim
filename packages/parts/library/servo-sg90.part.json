@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "1.3",
+  "schemaVersion": "1.4",
   "id": "servo-sg90",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "meta": {
     "name": "Micro servo SG90",
     "manufacturer": "TowerPro",
@@ -167,7 +167,7 @@
       "id": "SERVO-UNDERVOLTAGE",
       "severity": "warning",
       "phase": "runtime",
-      "when": "t() > 0.1 && avg(V('VCC', 'GND'), 0.1) < 4.5",
+      "when": "t() > 0.1 && avg(V('VCC', 'GND'), 0.1) > 0.5 && avg(V('VCC', 'GND'), 0.1) < 4.5",
       "title": "Servo supply too low",
       "explanation": "The servo is supplied {value}; below {limit} it twitches and loses position.",
       "suggestion": "Power the servo from 5 V that can deliver at least 500 mA, not from a logic pin.",
@@ -257,6 +257,35 @@
         {
           "issue": "SERVO-UNDERVOLTAGE",
           "present": true
+        }
+      ]
+    },
+    {
+      "name": "Says nothing about its supply when it has none",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 0
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["DUT.GND", "V1.-"]
+        ]
+      },
+      "runFor": 0.2,
+      "expect": [
+        {
+          "issue": "SERVO-UNDERVOLTAGE",
+          "present": false
         }
       ]
     },

@@ -8,28 +8,25 @@ The full product and technical specification is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Status
 
-Milestone **M9** — microcontrollers: an Arduino Uno, a Nano and an ESP32 DevKit on the
-bench. The Uno and the Nano run real compiled firmware on an emulated ATmega328P: write the
-sketch in the Code tab and Build it with the local build service, or upload a `.hex` file; its
-Serial output appears in the Serial Monitor. Every board can also run a JavaScript sketch in
-scripted mode, and a board with no code is driven pin by pin from the pin panel in the
-Inspector. The ESP32 board knows its 3.3 V pins, input-only pins and strapping pins. Before
-that, **M8** — parts with a script: a 555 timer, a shift register, a temperature and
-humidity sensor, an ultrasonic distance sensor, an OLED and two character LCDs, whose
-behaviour runs in a sandbox and talks I2C, SPI or its own protocol over real pin voltages;
-screens show in 2D and 3D. Before that, **M7** — parts of your own: import a `.part.json` (from the library or by dropping it
-on the window), see its pins, ratings, rules and self-test results before adding it, and manage
-it in the library. The format is documented for authors in
-[docs/COMPONENT_FORMAT.md](docs/COMPONENT_FORMAT.md), with a checklist and six commented
-reference parts. Before that, **M6** — instruments on the bench: a bench power supply with a current limit, a signal
-generator, a multimeter and a four-channel oscilloscope with trigger, cursors and measurements.
-Before that, **M5**: the circuit is checked, and mistakes have consequences. Build a circuit on
-the bench in the 2D or the 3D view and its wiring is checked as you draw it: an LED without a
-resistor, a part in backwards, a wire that leads nowhere are marked on the bench and explained
-under Problems, with numbers and a way to fix them. Press Run and the circuit is simulated in
-real time; a part that is overloaded for too long is destroyed, as a real one would be, and the
-panel says what did it. Still to come: the example gallery and polish (M10). Progress notes for each milestone are in
-[docs/progress/](docs/progress/).
+The first release is complete: milestones **M0 to M10** of the specification. Open
+**Projects and examples** (or "Or open an example" on an empty bench) for 13 ready circuits:
+blinking LEDs, a 555 timer, a night light with an op-amp comparator, a shift register, a
+servo, distance and temperature sensors, an OLED and an LCD, and a circuit full of mistakes
+to find. Or build your own from 50 parts in 2D or 3D:
+
+- **Simulation in real time** of analog circuits, digital chips and Arduino firmware: the Uno
+  and the Nano run real compiled programs on an emulated ATmega328P; every board can also run
+  a JavaScript sketch in scripted mode.
+- **Mistakes have consequences**: the wiring is checked as you draw it, and an overloaded
+  part is destroyed as a real one would be, with the numbers and a way to fix it.
+- **Instruments on the bench**: a power supply, a signal generator, a multimeter and a
+  four-channel oscilloscope.
+- **Parts of your own**: import a `.part.json`; the format is documented for authors in
+  [docs/COMPONENT_FORMAT.md](docs/COMPONENT_FORMAT.md).
+- **Projects** are kept in the browser (My projects) and can be saved as files.
+
+Progress notes for each milestone are in [docs/progress/](docs/progress/); the decisions
+taken along the way are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Start
 

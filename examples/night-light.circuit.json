@@ -1,0 +1,438 @@
+{
+  "id": "example-night-light",
+  "name": "Night light with an op-amp comparator",
+  "schemaVersion": 2,
+  "parts": [
+    {
+      "instanceId": "BAT1",
+      "partId": "battery-9v",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": -24.75,
+        "y": 30.25
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "BB1",
+      "partId": "breadboard-half",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 41.03,
+        "y": 28.76
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "U1",
+      "partId": "opamp-lm358",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 56.27,
+        "y": 30.03
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R1",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 16.9,
+        "y": 36.38
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 2200
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "U2",
+      "partId": "photoresistor-gl5528",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 23.25,
+        "y": 38.92
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {
+        "lux": 300
+      },
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R2",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 29.6,
+        "y": 36.38
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 10000
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R3",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 6.740000000000002,
+        "y": 10.980000000000002
+      },
+      "rotation": 90,
+      "props": {
+        "resistance": 10000
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R4",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 9.280000000000001,
+        "y": 13.520000000000001
+      },
+      "rotation": 90,
+      "props": {
+        "resistance": 10000
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R5",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 14.360000000000001,
+        "y": 23.68
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 10000
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R6",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 62.62,
+        "y": 36.38
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 100000
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R7",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 47.379999999999995,
+        "y": 38.92
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 1000
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "LED1",
+      "partId": "led-5mm-red",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 43.57000000000001,
+        "y": 41.46
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "instanceId": "BAT1",
+        "pinId": "+"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "tp1"
+      },
+      "color": "#d32f2f",
+      "path": [
+        {
+          "x": -31.1,
+          "y": 5.900000000000002
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "from": {
+        "instanceId": "BAT1",
+        "pinId": "-"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "tn1"
+      },
+      "color": "#212121",
+      "path": [
+        {
+          "x": -18.4,
+          "y": 8.440000000000001
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "tp1"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "bp1"
+      },
+      "color": "#d32f2f",
+      "path": [
+        {
+          "x": 1.6,
+          "y": 5.900000000000002
+        },
+        {
+          "x": 1.6,
+          "y": 49.08
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "tn1"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "bn1"
+      },
+      "color": "#212121",
+      "path": [
+        {
+          "x": 0.9,
+          "y": 8.440000000000001
+        },
+        {
+          "x": 0.9,
+          "y": 51.62
+        }
+      ]
+    },
+    {
+      "id": "w5",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "a20"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "tp17"
+      },
+      "color": "#d32f2f",
+      "path": []
+    },
+    {
+      "id": "w6",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "j23"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "bn20"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w7",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "a23"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "tn20"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w8",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "b21"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "b22"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w9",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "j4"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "bp4"
+      },
+      "color": "#d32f2f",
+      "path": []
+    },
+    {
+      "id": "w10",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "j13"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "bn11"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w11",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "i9"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "i21"
+      },
+      "color": "#2e7d32",
+      "path": [
+        {
+          "x": 24.52,
+          "y": 46.4
+        },
+        {
+          "x": 55,
+          "y": 46.4
+        }
+      ]
+    },
+    {
+      "id": "w12",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "c2"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "c3"
+      },
+      "color": "#f9a825",
+      "path": []
+    },
+    {
+      "id": "w13",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "e7"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "h22"
+      },
+      "color": "#ef6c00",
+      "path": [
+        {
+          "x": 19.44,
+          "y": 30.03
+        },
+        {
+          "x": 57.54,
+          "y": 30.03
+        }
+      ]
+    },
+    {
+      "id": "w14",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "j26"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "j20"
+      },
+      "color": "#6a1b9a",
+      "path": [
+        {
+          "x": 67.7,
+          "y": 47.6
+        },
+        {
+          "x": 52.46,
+          "y": 47.6
+        }
+      ]
+    },
+    {
+      "id": "w15",
+      "from": {
+        "instanceId": "BB1",
+        "pinId": "j17"
+      },
+      "to": {
+        "instanceId": "BB1",
+        "pinId": "bn15"
+      },
+      "color": "#212121",
+      "path": []
+    }
+  ],
+  "firmware": {
+    "files": []
+  },
+  "embeddedPartDefs": [],
+  "settings": {
+    "realisticDamage": true
+  }
+}

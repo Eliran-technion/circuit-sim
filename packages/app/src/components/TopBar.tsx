@@ -8,12 +8,14 @@ import { useEditorStore } from '../state/editor-store.ts';
 import { useSimStore } from '../state/sim-store.ts';
 import { useUiStore, type BenchView } from '../state/ui-store.ts';
 import { Dialog } from './Dialog.tsx';
+import { ProjectsDialog } from './ProjectsDialog.tsx';
 import {
   BrandMark,
   MoonIcon,
   NewIcon,
   OpenIcon,
   PauseIcon,
+  ProjectsIcon,
   RedoIcon,
   ResetIcon,
   RunIcon,
@@ -69,6 +71,8 @@ export function TopBar() {
   const status = useSimStore((state) => state.status);
   const fileInput = useRef<HTMLInputElement>(null);
   const [confirmingNew, setConfirmingNew] = useState(false);
+  const showingProjects = useUiStore((state) => state.projectsDialog);
+  const setProjectsDialog = useUiStore((state) => state.setProjectsDialog);
 
   const onNew = (): void => {
     const { project } = useEditorStore.getState();
@@ -94,6 +98,17 @@ export function TopBar() {
             onClick={onNew}
           >
             <NewIcon />
+          </button>
+          <button
+            type="button"
+            className="button button--icon"
+            aria-label="Projects and examples"
+            title="Examples, and the projects kept in this browser"
+            onClick={() => {
+              setProjectsDialog('examples');
+            }}
+          >
+            <ProjectsIcon />
           </button>
           <button
             type="button"
@@ -244,6 +259,14 @@ export function TopBar() {
         </button>
       </div>
 
+      {showingProjects !== null && (
+        <ProjectsDialog
+          initialTab={showingProjects}
+          onClose={() => {
+            setProjectsDialog(null);
+          }}
+        />
+      )}
       {confirmingNew && (
         <Dialog
           title="Start a new project?"
@@ -286,8 +309,8 @@ export function TopBar() {
           }
         >
           <p>
-            The bench is cleared. The project you have open now can only be brought back from a file
-            you saved.
+            The bench is cleared. The project you have open now stays in this browser: open it again
+            from Projects, under My projects.
           </p>
         </Dialog>
       )}

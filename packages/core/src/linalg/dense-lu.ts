@@ -1,12 +1,14 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- typed-array reads inside loops whose bounds are checked by construction */
 
+import type { MatrixPattern } from './sparse-lu.ts';
+
 /** Solves A x = b for the square systems of modified nodal analysis. */
 export interface LinearSolver {
   /**
    * Factors the n x n matrix given in row-major order. The input is not modified.
    * Returns -1 on success, or the index of the unknown whose pivot vanished.
    */
-  factor(matrix: Float64Array, n: number): number;
+  factor(matrix: Float64Array, n: number, pattern?: MatrixPattern): number;
   /** Solves with the last factorisation, overwriting `rhs` with the solution. */
   solve(rhs: Float64Array): void;
 }

@@ -38,6 +38,8 @@ export interface ParamSpec {
   readonly kind: 'number' | 'boolean' | 'enum' | 'waveform' | 'expression' | 'bodyDiode';
   readonly required?: boolean;
   readonly options?: readonly string[];
+  /** The `schemaVersion` that added this parameter, when it came after its element type. */
+  readonly since?: string;
 }
 
 /** Parameter values after every expression has been evaluated. */
@@ -365,9 +367,20 @@ const TYPES: readonly ElementType[] = [
     maxNodes: 5,
     nodeNames:
       'non-inverting input, inverting input, output; optionally followed by positive and negative supply',
-    params: { gain: NUMBER, rout: NUMBER, dropHigh: NUMBER, dropLow: NUMBER },
+    params: {
+      gain: NUMBER,
+      rout: NUMBER,
+      dropHigh: NUMBER,
+      dropLow: NUMBER,
+      gbw: { kind: 'number', since: '1.4' },
+      slewRate: { kind: 'number', since: '1.4' },
+    },
     create: (id, nodes, params) =>
-      new OpAmp(id, nodes, numbers(params, ['gain', 'rout', 'dropHigh', 'dropLow'])),
+      new OpAmp(
+        id,
+        nodes,
+        numbers(params, ['gain', 'rout', 'dropHigh', 'dropLow', 'gbw', 'slewRate']),
+      ),
   },
   {
     name: 'driver',

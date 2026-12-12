@@ -98,6 +98,18 @@ export function NewIcon() {
   );
 }
 
+/** Four tiles: the gallery of examples and projects. */
+export function ProjectsIcon() {
+  return (
+    <Icon>
+      <rect x="3" y="3" width="6" height="6" rx="1.2" />
+      <rect x="11" y="3" width="6" height="6" rx="1.2" />
+      <rect x="3" y="11" width="6" height="6" rx="1.2" />
+      <rect x="11" y="11" width="6" height="6" rx="1.2" />
+    </Icon>
+  );
+}
+
 export function OpenIcon() {
   return (
     <Icon>

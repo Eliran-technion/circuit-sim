@@ -2,7 +2,7 @@
 // Shows: a diode model fitted to a datasheet curve, polarity, the "led" tag the checks
 // read, a glow that follows the simulated current in 2D and 3D, two damaging rules.
 {
-  "schemaVersion": "1.3",
+  "schemaVersion": "1.4",
   "id": "example-led-red",
   "version": "1.0.0",
   "meta": {

@@ -1,0 +1,1730 @@
+{
+  "schemaVersion": "1.4",
+  "id": "relay-module-5v",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Relay module 5 V, 1 channel",
+    "manufacturer": "Generic",
+    "mpn": "SRD-05VDC-SL-C",
+    "category": "modules",
+    "tags": [
+      "relay-module",
+      "srd-05vdc-sl-c",
+      "songle",
+      "module",
+      "active-low",
+      "low-level-trigger",
+      "5v",
+      "switch",
+      "mains"
+    ],
+    "description": "The common blue 5 V one-channel relay module: an SRD-05VDC-SL-C relay with its driver transistor, flyback diode and two LEDs. Power it from 5 V on VCC and GND; pull IN low to energise the relay (active low), which connects COM to NO; with IN high, COM is connected to NC. Contacts rated 10 A at 250 VAC or 30 VDC.",
+    "notes": "Active low, as most of these modules: IN low switches the relay on. Driver: a PNP transistor (S8550 class, modelled as a generic PNP with IS 10 fA and gain 200) with its emitter on VCC and 1 kΩ from IN to its base; the red power LED and the green input LED (lit while IN is low) each have 1 kΩ, so IN sinks about 7 mA when low. All of that, the 70 Ω coil (71 mA at 5 V, datasheet 71.4 mA) with 150 mH (an estimate: the datasheet does not give it) and the 1N4007-type flyback diode across it are solved with the circuit, so the VCC current, the current out of IN and the coil turn-off are computed. The armature is the part’s script, which cannot see the coil current: it takes the coil voltage as VCC while the driver conducts (the transistor drops a few tens of millivolts in saturation), and the driver as conducting while IN reads low against VCC: it reads low below 79 % of VCC and high above 85 %, the levels at which the solved coil current crosses the pull-in and drop-out currents at VCC = 5 V; in between it keeps its state. Because IN must come within about 0.7 V of VCC to switch the driver off, a 3.3 V output cannot release the relay of a module powered from 5 V, as on the real module. The contacts close at the pull-in voltage (3.75 V, datasheet maximum) and open below the drop-out voltage (0.5 V, datasheet minimum) after the operate time (10 ms) and release time (5 ms), the datasheet maxima; there is no contact bounce, the changeover is instantaneous, the contacts are 100 mΩ (datasheet maximum) when closed and 1 GΩ open, and contact arcing is not modelled. More than 10 A through the NO or the NC contact on a 0.1 s average is reported, and after 1 s that contact welds shut (the module then keeps the driver but the script stops). VCC above 6.5 V (the coil’s 130 % maximum) and a reversed supply are reported. IN left open reads high (relay off), as on the module."
+  },
+  "properties": [
+    {
+      "id": "coilResistance",
+      "label": "Coil resistance",
+      "type": "number",
+      "default": 70,
+      "min": 50,
+      "max": 100,
+      "unit": "Ω"
+    },
+    {
+      "id": "coilInductance",
+      "label": "Coil inductance",
+      "type": "number",
+      "default": 0.15,
+      "min": 0.01,
+      "max": 1,
+      "unit": "H"
+    },
+    {
+      "id": "pullIn",
+      "label": "Pull-in voltage",
+      "type": "number",
+      "default": 3.75,
+      "min": 2,
+      "max": 5,
+      "unit": "V"
+    },
+    {
+      "id": "dropOut",
+      "label": "Drop-out voltage",
+      "type": "number",
+      "default": 0.5,
+      "min": 0.1,
+      "max": 2,
+      "unit": "V"
+    },
+    {
+      "id": "operateTime",
+      "label": "Operate time",
+      "type": "number",
+      "default": 0.01,
+      "min": 0.001,
+      "max": 0.05,
+      "unit": "s"
+    },
+    {
+      "id": "releaseTime",
+      "label": "Release time",
+      "type": "number",
+      "default": 0.005,
+      "min": 0.001,
+      "max": 0.05,
+      "unit": "s"
+    }
+  ],
+  "pins": [
+    {
+      "id": "VCC",
+      "name": "VCC (DC+)",
+      "number": "1",
+      "type": "power_in",
+      "position": {
+        "x": 1.27,
+        "y": 10.46
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 6.5
+      },
+      "operating": {
+        "vMin": 4.5,
+        "vMax": 5.5
+      }
+    },
+    {
+      "id": "GND",
+      "name": "GND (DC-)",
+      "number": "2",
+      "type": "ground",
+      "position": {
+        "x": 1.27,
+        "y": 13
+      },
+      "required": true
+    },
+    {
+      "id": "IN",
+      "name": "IN (low = relay on)",
+      "number": "3",
+      "type": "input",
+      "position": {
+        "x": 1.27,
+        "y": 15.54
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 6.5
+      },
+      "logic": {
+        "family": "PNP driver input, active low",
+        "vil": 0.79,
+        "vih": 0.85,
+        "relativeTo": "VCC"
+      }
+    },
+    {
+      "id": "NO",
+      "name": "NO (normally open)",
+      "number": "4",
+      "type": "passive",
+      "position": {
+        "x": 46.99,
+        "y": 7.92
+      }
+    },
+    {
+      "id": "COM",
+      "name": "COM (common)",
+      "number": "5",
+      "type": "passive",
+      "position": {
+        "x": 46.99,
+        "y": 13
+      }
+    },
+    {
+      "id": "NC",
+      "name": "NC (normally closed)",
+      "number": "6",
+      "type": "passive",
+      "position": {
+        "x": 46.99,
+        "y": 18.08
+      }
+    }
+  ],
+  "visual": {
+    "widthMm": 50,
+    "heightMm": 26,
+    "svg": "<svg viewBox='0 0 500 260' xmlns='http://www.w3.org/2000/svg'><rect id='board' x='1' y='1' width='498' height='258' rx='8' fill='#1d5aa6' stroke='#123e75' stroke-width='2'/><circle cx='30' cy='30' r='14' fill='#e8eaed' stroke='#9aa0a6' stroke-width='3'/><circle cx='30' cy='230' r='14' fill='#e8eaed' stroke='#9aa0a6' stroke-width='3'/><rect x='2' y='88' width='24' height='84' rx='2' fill='#1a1a1a'/><rect x='8' y='99' width='10' height='10' fill='#d4af37'/><rect x='8' y='125' width='10' height='10' fill='#d4af37'/><rect x='8' y='150' width='10' height='10' fill='#d4af37'/><g font-family='sans-serif' font-size='13' font-weight='700' fill='#f5f5f5'><text x='32' y='109'>VCC</text><text x='32' y='135'>GND</text><text x='32' y='160'>IN</text></g><rect x='76' y='40' width='18' height='10' rx='1' fill='#c62828'/><circle id='pwrGlow' cx='85' cy='45' r='15' fill='#ff1744' opacity='0'/><text x='100' y='50' font-family='sans-serif' font-size='12' fill='#f5f5f5'>PWR</text><rect x='76' y='210' width='18' height='10' rx='1' fill='#2e7d32'/><circle id='inGlow' cx='85' cy='215' r='15' fill='#00e676' opacity='0'/><text x='100' y='220' font-family='sans-serif' font-size='12' fill='#f5f5f5'>IN</text><rect x='110' y='70' width='22' height='10' fill='#26323a'/><rect x='110' y='180' width='22' height='10' fill='#26323a'/><rect x='110' y='112' width='22' height='10' fill='#26323a'/><path d='M140 118 h26 v20 a13 13 0 0 1 -26 0 z' fill='#151515'/><text x='137' y='170' font-family='sans-serif' font-size='10' fill='#f5f5f5'>Q1</text><rect x='160' y='190' width='28' height='12' fill='#151515'/><rect x='182' y='190' width='4' height='12' fill='#c0c4c8'/><text x='160' y='218' font-family='sans-serif' font-size='10' fill='#f5f5f5'>D1</text><rect id='relay' x='200' y='50' width='195' height='155' rx='4' fill='#2b7fd6' stroke='#1a5aa0' stroke-width='2'/><g font-family='sans-serif' fill='#f5f5f5'><text x='212' y='78' font-size='15' font-weight='700'>SRD-05VDC-SL-C</text><text x='212' y='98' font-size='12'>10A 250VAC  10A 125VAC</text><text x='212' y='114' font-size='12'>10A 30VDC  10A 28VDC</text></g><rect id='coilMark' x='214' y='150' width='34' height='40' rx='3' fill='#ffd54f' opacity='0'/><path d='M218 156 h26 M218 164 h26 M218 172 h26 M218 180 h26' stroke='#f5f5f5' stroke-width='2'/><circle cx='280' cy='170' r='4' fill='#f5f5f5'/><circle cx='352' cy='145' r='4' fill='#f5f5f5'/><circle cx='352' cy='190' r='4' fill='#f5f5f5'/><g font-family='sans-serif' font-size='11' fill='#f5f5f5'><text x='360' y='149'>NO</text><text x='360' y='194'>NC</text><text x='262' y='190'>COM</text></g><line id='blade' x1='280' y1='170' x2='350' y2='189' stroke='#ffe082' stroke-width='4' stroke-linecap='round'/><rect x='440' y='40' width='58' height='180' rx='3' fill='#2a6fc0' stroke='#174a85' stroke-width='2'/><circle cx='469.9' cy='79.2' r='17' fill='#c0c4c8' stroke='#7d848c' stroke-width='2'/><path d='M458 79.2 h24' stroke='#6d7378' stroke-width='4'/><circle cx='469.9' cy='130' r='17' fill='#c0c4c8' stroke='#7d848c' stroke-width='2'/><path d='M458 130 h24' stroke='#6d7378' stroke-width='4'/><circle cx='469.9' cy='180.79999999999998' r='17' fill='#c0c4c8' stroke='#7d848c' stroke-width='2'/><path d='M458 180.79999999999998 h24' stroke='#6d7378' stroke-width='4'/><g font-family='sans-serif' font-size='12' font-weight='700' fill='#f5f5f5'><text x='404' y='83.2'>NO</text><text x='400' y='134'>COM</text><text x='404' y='184.79999999999998'>NC</text></g></svg>",
+    "placement": {
+      "breadboard": false,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#blade",
+        "attr": "transform",
+        "expr": "rotate(state.energised == 1 ? -32 : 0, 280, 170)"
+      },
+      {
+        "selector": "#coilMark",
+        "attr": "opacity",
+        "expr": "state.energised == 1 ? 0.55 : 0"
+      },
+      {
+        "selector": "#pwrGlow",
+        "attr": "opacity",
+        "expr": "clamp(V('VCC', 'pl') / 1000 / 0.003, 0, 1) * 0.85"
+      },
+      {
+        "selector": "#inGlow",
+        "attr": "opacity",
+        "expr": "clamp(V('VCC', 'il') / 1000 / 0.003, 0, 1) * 0.85"
+      }
+    ],
+    "model3d": {
+      "solids": [
+        {
+          "id": "board",
+          "shape": "box",
+          "center": [25, 13, 0.8],
+          "size": [50, 26, 1.6],
+          "color": "#1d5aa6",
+          "material": "plastic"
+        },
+        {
+          "id": "relay",
+          "shape": "box",
+          "center": [29.75, 12.75, 9.25],
+          "size": [19.5, 15.5, 15.3],
+          "color": "#2b7fd6",
+          "material": "plastic",
+          "opacity": 0.8
+        },
+        {
+          "shape": "box",
+          "center": [26, 12.75, 6],
+          "size": [5, 6, 8],
+          "color": "#b87333",
+          "material": "metal"
+        },
+        {
+          "id": "armature",
+          "shape": "box",
+          "center": [33, 12.75, 11],
+          "size": [10, 4, 0.8],
+          "color": "#c0c4c8",
+          "material": "metal"
+        },
+        {
+          "shape": "box",
+          "center": [47, 13, 6.6],
+          "size": [6, 16, 10],
+          "color": "#2a6fc0",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [46.99, 7.92, 11.9],
+          "radius": 1.6,
+          "height": 0.6,
+          "color": "#c0c4c8",
+          "material": "metal"
+        },
+        {
+          "shape": "cylinder",
+          "center": [46.99, 13, 11.9],
+          "radius": 1.6,
+          "height": 0.6,
+          "color": "#c0c4c8",
+          "material": "metal"
+        },
+        {
+          "shape": "cylinder",
+          "center": [46.99, 18.08, 11.9],
+          "radius": 1.6,
+          "height": 0.6,
+          "color": "#c0c4c8",
+          "material": "metal"
+        },
+        {
+          "shape": "box",
+          "center": [1.27, 13, 2.85],
+          "size": [2.5, 7.62, 2.5],
+          "color": "#1a1a1a",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [1.27, 10.46, 0.4],
+            [1.27, 10.46, 10.1]
+          ],
+          "radius": 0.32,
+          "color": "#d4af37",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [1.27, 13, 0.4],
+            [1.27, 13, 10.1]
+          ],
+          "radius": 0.32,
+          "color": "#d4af37",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [1.27, 15.54, 0.4],
+            [1.27, 15.54, 10.1]
+          ],
+          "radius": 0.32,
+          "color": "#d4af37",
+          "material": "metal"
+        },
+        {
+          "id": "pwrLed",
+          "shape": "box",
+          "center": [8.5, 4.5, 1.95],
+          "size": [1.8, 1, 0.7],
+          "color": "#ff1744",
+          "material": "plastic"
+        },
+        {
+          "id": "inLed",
+          "shape": "box",
+          "center": [8.5, 21.5, 1.95],
+          "size": [1.8, 1, 0.7],
+          "color": "#00e676",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [15.3, 12.8, 4],
+          "radius": 1.4,
+          "height": 4.8,
+          "color": "#151515",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [17.4, 19.6, 2.2],
+          "size": [2.8, 1.2, 1.2],
+          "color": "#151515",
+          "material": "plastic"
+        }
+      ],
+      "drawingZ": 1.61,
+      "pinHeights": {
+        "VCC": 9.6,
+        "GND": 9.6,
+        "IN": 9.6,
+        "NO": 12.2,
+        "COM": 12.2,
+        "NC": 12.2
+      },
+      "bindings": [
+        {
+          "solid": "armature",
+          "property": "angle",
+          "axis": "y",
+          "about": [28, 12.75, 11],
+          "expr": "state.energised == 1 ? 8 : 0"
+        },
+        {
+          "solid": "pwrLed",
+          "property": "emissive",
+          "expr": "clamp(V('VCC', 'pl') / 1000 / 0.003, 0, 1)"
+        },
+        {
+          "solid": "inLed",
+          "property": "emissive",
+          "expr": "clamp(V('VCC', 'il') / 1000 / 0.003, 0, 1)"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "hybrid",
+    "elements": [
+      {
+        "id": "rPower",
+        "type": "resistor",
+        "nodes": ["VCC", "pl"],
+        "params": {
+          "r": 1000
+        }
+      },
+      {
+        "id": "ledPower",
+        "type": "diode",
+        "nodes": ["pl", "GND"],
+        "params": {
+          "is": 1e-18,
+          "n": 1.9,
+          "rs": 5
+        }
+      },
+      {
+        "id": "rIndicator",
+        "type": "resistor",
+        "nodes": ["VCC", "il"],
+        "params": {
+          "r": 1000
+        }
+      },
+      {
+        "id": "ledInput",
+        "type": "diode",
+        "nodes": ["il", "IN"],
+        "params": {
+          "is": 4.8e-19,
+          "n": 2,
+          "rs": 6
+        }
+      },
+      {
+        "id": "rBase",
+        "type": "resistor",
+        "nodes": ["IN", "b"],
+        "params": {
+          "r": 1000
+        }
+      },
+      {
+        "id": "q1",
+        "type": "bjt",
+        "nodes": ["c", "b", "VCC"],
+        "params": {
+          "type": "pnp",
+          "is": 1e-14,
+          "bf": 200,
+          "br": 4
+        }
+      },
+      {
+        "id": "coilR",
+        "type": "resistor",
+        "nodes": ["c", "cm"],
+        "params": {
+          "r": "prop.coilResistance"
+        }
+      },
+      {
+        "id": "coilL",
+        "type": "inductor",
+        "nodes": ["cm", "GND"],
+        "params": {
+          "l": "prop.coilInductance"
+        }
+      },
+      {
+        "id": "flyback",
+        "type": "diode",
+        "nodes": ["GND", "c"],
+        "params": {
+          "is": 7.03e-9,
+          "n": 1.808,
+          "rs": 0.0342,
+          "bv": 1000,
+          "ibv": 5e-8
+        }
+      },
+      {
+        "id": "contactNO",
+        "type": "switch",
+        "nodes": ["COM", "NO"],
+        "params": {
+          "closed": "state.energised == 1",
+          "ron": 0.1,
+          "roff": 1000000000
+        }
+      },
+      {
+        "id": "contactNC",
+        "type": "switch",
+        "nodes": ["COM", "NC"],
+        "params": {
+          "closed": "state.energised != 1",
+          "ron": 0.1,
+          "roff": 1000000000
+        }
+      }
+    ],
+    "language": "js",
+    "source": "// 5 V one-channel relay module, low-level trigger. The supply, the indicator LEDs, the PNP\n// driver with its base resistor, the 70 Ω coil and the flyback diode are elements of the\n// part, solved with the circuit. This script is the relay's armature: it moves the contacts.\n//\n// A script sees only the module's pins, not the coil, so it follows the coil voltage through\n// them: while the driver conducts (IN read low against VCC; the thresholds are where the\n// solved coil current crosses the pull-in and drop-out currents at VCC = 5 V), the coil has\n// VCC across it, less the transistor's saturation voltage of a few tens of millivolts. The\n// contacts pull in once that reaches the pull-in voltage and drop out below the drop-out\n// voltage (the hysteresis of a real relay), each after the operate or release time.\n// The supply is looked at every 2 ms, on the run loop's own 1 ms steps where the circuit\n// is solved anyway: a look between them would cost a solver step of its own.\nconst TICK = 0.002;\n\nfunction coilVolts(ctx) {\n  const level = ctx.pin('IN').read();\n  if (level === false) ctx.state.drive = 1;\n  else if (level === true) ctx.state.drive = 0;\n  // Between the thresholds the driver keeps doing what it did.\n  return ctx.state.drive === 1 ? Math.max(0, ctx.pin('VCC').voltage) : 0;\n}\n\nfunction wanted(ctx) {\n  const volts = coilVolts(ctx);\n  if (ctx.state.energised === 1) return volts > ctx.prop.dropOut ? 1 : 0;\n  return volts >= ctx.prop.pullIn ? 1 : 0;\n}\n\nfunction settle(ctx) {\n  const want = wanted(ctx);\n  if (want === ctx.state.energised || ctx.state.since < 0) return;\n  const delay = want === 1 ? ctx.prop.operateTime : ctx.prop.releaseTime;\n  if (ctx.time - ctx.state.since < delay - 1e-9) return;\n  ctx.state.energised = want;\n  ctx.state.since = -1;\n}\n\nfunction update(ctx) {\n  const want = wanted(ctx);\n  if (want === ctx.state.energised) {\n    ctx.state.since = -1;\n    return;\n  }\n  if (ctx.state.since >= 0) return;\n  ctx.state.since = ctx.time;\n  ctx.after(want === 1 ? ctx.prop.operateTime : ctx.prop.releaseTime, settle);\n}\n\nexport default {\n  init(ctx) {\n    ctx.state.energised = 0;\n    ctx.state.drive = 0;\n    ctx.state.since = -1;\n    ctx.pin('IN').mode('input');\n    ctx.pin('IN').watch({ edge: 'both' });\n    ctx.setTickPeriod(TICK);\n  },\n  onPinChange(ctx) {\n    update(ctx);\n  },\n  tick(ctx) {\n    update(ctx);\n  },\n};"
+  },
+  "rules": [
+    {
+      "id": "RELAY-NO-OVERCURRENT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(abs(I('NO')), 0.1) > 10",
+      "title": "Relay normally open (NO) contact carrying too much current",
+      "explanation": "The normally open (NO) contact of the relay carries {value}; it is rated for {limit}. It overheats, pits and can weld shut, so that the load can no longer be switched.",
+      "suggestion": "Switch a load this heavy with a contactor or a relay rated for it, and fuse the load circuit.",
+      "measure": {
+        "expr": "avg(abs(I('NO')), 0.1)",
+        "limit": 10,
+        "unit": "A"
+      },
+      "effect": {
+        "damage": "weldNO",
+        "afterSeconds": 1
+      }
+    },
+    {
+      "id": "RELAY-NC-OVERCURRENT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(abs(I('NC')), 0.1) > 10",
+      "title": "Relay normally closed (NC) contact carrying too much current",
+      "explanation": "The normally closed (NC) contact of the relay carries {value}; it is rated for {limit}. It overheats, pits and can weld shut, so that the load can no longer be switched.",
+      "suggestion": "Switch a load this heavy with a contactor or a relay rated for it, and fuse the load circuit.",
+      "measure": {
+        "expr": "avg(abs(I('NC')), 0.1)",
+        "limit": 10,
+        "unit": "A"
+      },
+      "effect": {
+        "damage": "weldNC",
+        "afterSeconds": 1
+      }
+    },
+    {
+      "id": "RELAY-UNDERVOLTAGE",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "t() > 0.1 && avg(V('VCC', 'GND'), 0.1) > 0.5 && avg(V('VCC', 'GND'), 0.1) < prop.pullIn",
+      "title": "Relay module supply too low",
+      "explanation": "The module is supplied {value}; below {limit} on its coil the relay cannot be relied on to pull in, however IN is driven.",
+      "suggestion": "Power VCC from 5 V (an Arduino 5V pin, or a 5 V supply), not from 3.3 V.",
+      "measure": {
+        "expr": "avg(V('VCC', 'GND'), 0.1)",
+        "limit": "prop.pullIn",
+        "unit": "V"
+      }
+    },
+    {
+      "id": "RELAY-SUPPLY-OVERVOLTAGE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(V('VCC', 'GND'), 0.05) > 6.5",
+      "title": "Relay module supply too high",
+      "explanation": "The module is supplied {value}; its 5 V relay coil takes at most {limit} (130 % of its rating) and overheats above it.",
+      "suggestion": "Power VCC from 5 V. A 12 V supply needs a 12 V relay module.",
+      "measure": {
+        "expr": "avg(V('VCC', 'GND'), 0.05)",
+        "limit": 6.5,
+        "unit": "V"
+      }
+    },
+    {
+      "id": "RELAY-SUPPLY-REVERSED",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "V('GND', 'VCC') > 0.5",
+      "title": "Relay module supply reversed",
+      "explanation": "GND is {value} above VCC. The module is connected backwards: the relay cannot work, and the flyback diode and the driver transistor conduct the wrong way.",
+      "suggestion": "Swap the wires on VCC and GND: VCC to +5 V, GND to ground.",
+      "measure": {
+        "expr": "V('GND', 'VCC')",
+        "limit": 0.5,
+        "unit": "V"
+      }
+    },
+    {
+      "id": "LOAD-ON-GPIO",
+      "severity": "error",
+      "phase": "static",
+      "when": "netHasType('VCC', 'bidirectional') || netHasType('VCC', 'output') || netHasType('VCC', 'tri_state')",
+      "title": "Relay module powered from a logic pin",
+      "explanation": "VCC of the relay module is wired to a logic pin. The module draws about 80 mA with the relay on, several times what a pin may give, and the coil kicks back when it is switched off.",
+      "suggestion": "Power VCC from the 5V pin of the board or from a 5 V supply, and wire the logic pin to IN: IN is made to be driven by a pin."
+    }
+  ],
+  "damage": {
+    "weldNO": {
+      "becomes": {
+        "elements": [
+          {
+            "id": "rPower",
+            "type": "resistor",
+            "nodes": ["VCC", "pl"],
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "id": "ledPower",
+            "type": "diode",
+            "nodes": ["pl", "GND"],
+            "params": {
+              "is": 1e-18,
+              "n": 1.9,
+              "rs": 5
+            }
+          },
+          {
+            "id": "rIndicator",
+            "type": "resistor",
+            "nodes": ["VCC", "il"],
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "id": "ledInput",
+            "type": "diode",
+            "nodes": ["il", "IN"],
+            "params": {
+              "is": 4.8e-19,
+              "n": 2,
+              "rs": 6
+            }
+          },
+          {
+            "id": "rBase",
+            "type": "resistor",
+            "nodes": ["IN", "b"],
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "id": "q1",
+            "type": "bjt",
+            "nodes": ["c", "b", "VCC"],
+            "params": {
+              "type": "pnp",
+              "is": 1e-14,
+              "bf": 200,
+              "br": 4
+            }
+          },
+          {
+            "id": "coilR",
+            "type": "resistor",
+            "nodes": ["c", "cm"],
+            "params": {
+              "r": 70
+            }
+          },
+          {
+            "id": "coilL",
+            "type": "inductor",
+            "nodes": ["cm", "GND"],
+            "params": {
+              "l": 0.15
+            }
+          },
+          {
+            "id": "flyback",
+            "type": "diode",
+            "nodes": ["GND", "c"],
+            "params": {
+              "is": 7.03e-9,
+              "n": 1.808,
+              "rs": 0.0342,
+              "bv": 1000,
+              "ibv": 5e-8
+            }
+          },
+          {
+            "id": "weldedNO",
+            "type": "resistor",
+            "nodes": ["COM", "NO"],
+            "params": {
+              "r": 0.1
+            }
+          },
+          {
+            "id": "openNC",
+            "type": "resistor",
+            "nodes": ["COM", "NC"],
+            "params": {
+              "r": 1000000000
+            }
+          }
+        ]
+      },
+      "visual": {
+        "selector": "#relay",
+        "class": "burned"
+      }
+    },
+    "weldNC": {
+      "becomes": {
+        "elements": [
+          {
+            "id": "rPower",
+            "type": "resistor",
+            "nodes": ["VCC", "pl"],
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "id": "ledPower",
+            "type": "diode",
+            "nodes": ["pl", "GND"],
+            "params": {
+              "is": 1e-18,
+              "n": 1.9,
+              "rs": 5
+            }
+          },
+          {
+            "id": "rIndicator",
+            "type": "resistor",
+            "nodes": ["VCC", "il"],
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "id": "ledInput",
+            "type": "diode",
+            "nodes": ["il", "IN"],
+            "params": {
+              "is": 4.8e-19,
+              "n": 2,
+              "rs": 6
+            }
+          },
+          {
+            "id": "rBase",
+            "type": "resistor",
+            "nodes": ["IN", "b"],
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "id": "q1",
+            "type": "bjt",
+            "nodes": ["c", "b", "VCC"],
+            "params": {
+              "type": "pnp",
+              "is": 1e-14,
+              "bf": 200,
+              "br": 4
+            }
+          },
+          {
+            "id": "coilR",
+            "type": "resistor",
+            "nodes": ["c", "cm"],
+            "params": {
+              "r": 70
+            }
+          },
+          {
+            "id": "coilL",
+            "type": "inductor",
+            "nodes": ["cm", "GND"],
+            "params": {
+              "l": 0.15
+            }
+          },
+          {
+            "id": "flyback",
+            "type": "diode",
+            "nodes": ["GND", "c"],
+            "params": {
+              "is": 7.03e-9,
+              "n": 1.808,
+              "rs": 0.0342,
+              "bv": 1000,
+              "ibv": 5e-8
+            }
+          },
+          {
+            "id": "openNO",
+            "type": "resistor",
+            "nodes": ["COM", "NO"],
+            "params": {
+              "r": 1000000000
+            }
+          },
+          {
+            "id": "weldedNC",
+            "type": "resistor",
+            "nodes": ["COM", "NC"],
+            "params": {
+              "r": 0.1
+            }
+          }
+        ]
+      },
+      "visual": {
+        "selector": "#relay",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "IN pulled low with 5 V on VCC: the relay closes NO and a 12 V, 100 mA load runs",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 120
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V2.+", "RL.1"],
+          ["RL.2", "DUT.COM"],
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "V2.-", "DUT.NO", "G.gnd", "DUT.IN"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "state.energised",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "expr": "I('RL.1')",
+          "min": 0.0995,
+          "max": 0.1
+        },
+        {
+          "expr": "I('DUT.VCC')",
+          "min": 0.075,
+          "max": 0.088
+        },
+        {
+          "expr": "-I('DUT.IN')",
+          "min": 0.006,
+          "max": 0.009
+        },
+        {
+          "issue": "RELAY-NO-OVERCURRENT",
+          "present": false
+        },
+        {
+          "issue": "LOAD-ON-GPIO",
+          "present": false
+        },
+        {
+          "issue": "RELAY-UNDERVOLTAGE",
+          "present": false
+        },
+        {
+          "issue": "RELAY-SUPPLY-OVERVOLTAGE",
+          "present": false
+        },
+        {
+          "issue": "RELAY-SUPPLY-REVERSED",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "IN high: the relay is released, NO is open, only the power LED draws",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 120
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V2.+", "RL.1"],
+          ["RL.2", "DUT.COM"],
+          ["V1.+", "DUT.VCC", "DUT.IN"],
+          ["V1.-", "DUT.GND", "V2.-", "DUT.NO", "G.gnd"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "state.energised",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "expr": "abs(I('RL.1'))",
+          "max": 0.000001
+        },
+        {
+          "expr": "I('DUT.VCC')",
+          "min": 0.0025,
+          "max": 0.0035
+        }
+      ]
+    },
+    {
+      "name": "IN high: the load on NC runs",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 120
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V2.+", "RL.1"],
+          ["RL.2", "DUT.COM"],
+          ["V1.+", "DUT.VCC", "DUT.IN"],
+          ["V1.-", "DUT.GND", "V2.-", "DUT.NC", "G.gnd"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "state.energised",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "expr": "I('RL.1')",
+          "min": 0.0995,
+          "max": 0.1
+        }
+      ]
+    },
+    {
+      "name": "IN pulled low: the load on NC stops",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 120
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V2.+", "RL.1"],
+          ["RL.2", "DUT.COM"],
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "V2.-", "DUT.NC", "G.gnd", "DUT.IN"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "abs(I('RL.1'))",
+          "max": 0.000001
+        }
+      ]
+    },
+    {
+      "name": "Release time: 3 ms after IN goes high the contacts are still closed",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 120
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "V3",
+            "primitive": "vsource",
+            "params": {
+              "waveform": {
+                "type": "pwl",
+                "points": [
+                  [0, 0],
+                  [0.03, 0],
+                  [0.0300001, 5]
+                ]
+              }
+            }
+          }
+        ],
+        "nets": [
+          ["V2.+", "RL.1"],
+          ["RL.2", "DUT.COM"],
+          ["V3.+", "DUT.IN"],
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "V2.-", "DUT.NO", "G.gnd", "V3.-"]
+        ]
+      },
+      "runFor": 0.033,
+      "expect": [
+        {
+          "expr": "state.energised",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "expr": "I('RL.1')",
+          "min": 0.0995,
+          "max": 0.1
+        }
+      ]
+    },
+    {
+      "name": "Release time: 7 ms after IN goes high the contacts are open",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 120
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "V3",
+            "primitive": "vsource",
+            "params": {
+              "waveform": {
+                "type": "pwl",
+                "points": [
+                  [0, 0],
+                  [0.03, 0],
+                  [0.0300001, 5]
+                ]
+              }
+            }
+          }
+        ],
+        "nets": [
+          ["V2.+", "RL.1"],
+          ["RL.2", "DUT.COM"],
+          ["V3.+", "DUT.IN"],
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "V2.-", "DUT.NO", "G.gnd", "V3.-"]
+        ]
+      },
+      "runFor": 0.037,
+      "expect": [
+        {
+          "expr": "state.energised",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "expr": "abs(I('RL.1'))",
+          "max": 0.000001
+        }
+      ]
+    },
+    {
+      "name": "IN left open: the relay stays off",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 120
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V2.+", "RL.1"],
+          ["RL.2", "DUT.COM"],
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "V2.-", "DUT.NO", "G.gnd"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "state.energised",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "expr": "abs(I('RL.1'))",
+          "max": 0.000001
+        }
+      ]
+    },
+    {
+      "name": "On 3.3 V the relay cannot pull in, and the supply is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 3.3
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 120
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V2.+", "RL.1"],
+          ["RL.2", "DUT.COM"],
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "V2.-", "DUT.NO", "G.gnd", "DUT.IN"]
+        ]
+      },
+      "runFor": 0.2,
+      "expect": [
+        {
+          "expr": "state.energised",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "expr": "abs(I('RL.1'))",
+          "max": 0.000001
+        },
+        {
+          "issue": "RELAY-UNDERVOLTAGE",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "A 12 A load through NO is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 1
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V2.+", "RL.1"],
+          ["RL.2", "DUT.COM"],
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "V2.-", "DUT.NO", "G.gnd", "DUT.IN"]
+        ]
+      },
+      "runFor": 0.2,
+      "expect": [
+        {
+          "expr": "state.energised",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "issue": "RELAY-NO-OVERCURRENT",
+          "present": true
+        },
+        {
+          "issue": "RELAY-NC-OVERCURRENT",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "A 12 A load through NC is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 1
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V2.+", "RL.1"],
+          ["RL.2", "DUT.COM"],
+          ["V1.+", "DUT.VCC", "DUT.IN"],
+          ["V1.-", "DUT.GND", "V2.-", "DUT.NC", "G.gnd"]
+        ]
+      },
+      "runFor": 0.2,
+      "expect": [
+        {
+          "expr": "state.energised",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "issue": "RELAY-NC-OVERCURRENT",
+          "present": true
+        },
+        {
+          "issue": "RELAY-NO-OVERCURRENT",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Driven from a 5 V logic pin written low: the relay closes, IN sinks about 7 mA",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 120
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["P"],
+              "volts": 5,
+              "source": "// A logic output that drives low from the start.\nexport default {\n  init(ctx) {\n    ctx.pin('P').mode('output');\n    ctx.pin('P').write(false);\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V2.+", "RL.1"],
+          ["RL.2", "DUT.COM"],
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "V2.-", "DUT.NO", "G.gnd"],
+          ["M.P", "DUT.IN"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "state.energised",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "expr": "I('RL.1')",
+          "min": 0.0995,
+          "max": 0.1
+        },
+        {
+          "expr": "-I('DUT.IN')",
+          "min": 0.006,
+          "max": 0.009
+        },
+        {
+          "issue": "LOAD-ON-GPIO",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "A 5 V logic high releases it",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 120
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["P"],
+              "volts": 5,
+              "source": "// A logic output that drives high from the start.\nexport default {\n  init(ctx) {\n    ctx.pin('P').mode('output');\n    ctx.pin('P').write(true);\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V2.+", "RL.1"],
+          ["RL.2", "DUT.COM"],
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "V2.-", "DUT.NO", "G.gnd"],
+          ["M.P", "DUT.IN"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "state.energised",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "expr": "abs(I('RL.1'))",
+          "max": 0.000001
+        }
+      ]
+    },
+    {
+      "name": "A 3.3 V logic high cannot release it on a 5 V supply, as on the real module",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 120
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["P"],
+              "volts": 3.3,
+              "source": "// A logic output that drives high from the start.\nexport default {\n  init(ctx) {\n    ctx.pin('P').mode('output');\n    ctx.pin('P').write(true);\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V2.+", "RL.1"],
+          ["RL.2", "DUT.COM"],
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "V2.-", "DUT.NO", "G.gnd"],
+          ["M.P", "DUT.IN"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "state.energised",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "expr": "I('RL.1')",
+          "min": 0.0995,
+          "max": 0.1
+        }
+      ]
+    },
+    {
+      "name": "VCC powered from a logic pin is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["P"],
+              "source": "// A logic output that drives high from the start.\nexport default {\n  init(ctx) {\n    ctx.pin('P').mode('output');\n    ctx.pin('P').write(true);\n  },\n};"
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["M.P", "DUT.VCC"],
+          ["DUT.GND", "DUT.IN", "G.gnd"]
+        ]
+      },
+      "runFor": 0.02,
+      "expect": [
+        {
+          "issue": "LOAD-ON-GPIO",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "9 V on VCC is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 9
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 120
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V2.+", "RL.1"],
+          ["RL.2", "DUT.COM"],
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "V2.-", "DUT.NO", "G.gnd", "DUT.IN"]
+        ]
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "issue": "RELAY-SUPPLY-OVERVOLTAGE",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "A reversed supply is reported and nothing switches",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": -5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 120
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V2.+", "RL.1"],
+          ["RL.2", "DUT.COM"],
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "V2.-", "DUT.NO", "G.gnd"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "state.energised",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "issue": "RELAY-SUPPLY-REVERSED",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

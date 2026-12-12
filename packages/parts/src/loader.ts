@@ -570,6 +570,9 @@ function loadElements(
         valid = false;
         continue;
       }
+      if (spec.since !== undefined) {
+        checker.since(spec.since, paramPath, `the ${type.name} parameter "${name}"`);
+      }
       switch (spec.kind) {
         case 'number':
         case 'boolean': {

@@ -17,7 +17,7 @@ afterAll(() => {
 });
 
 describe('built-in library', () => {
-  it('holds the parts of milestones M2 to M9', () => {
+  it('holds the parts of milestones M2 to M10', () => {
     expect(ids).toEqual([
       '74hc595',
       'arduino-nano',
@@ -27,6 +27,8 @@ describe('built-in library', () => {
       'breadboard-full',
       'breadboard-half',
       'breadboard-mini',
+      'buzzer-active',
+      'buzzer-passive',
       'capacitor-ceramic',
       'capacitor-electrolytic',
       'diode-1n4007',
@@ -41,19 +43,31 @@ describe('built-in library', () => {
       'led-5mm-red',
       'led-5mm-white',
       'led-5mm-yellow',
+      'led-rgb-ca',
+      'led-rgb-cc',
+      'mosfet-2n7000',
+      'mosfet-irlz44n',
       'motor-dc',
       'multimeter',
       'ne555',
+      'opamp-lm358',
       'oscilloscope',
+      'photoresistor-gl5528',
       'potentiometer',
       'push-button-6mm',
+      'regulator-ams1117-3v3',
+      'regulator-lm7805',
+      'relay-module-5v',
       'resistor',
       'sensor-dht22',
       'servo-sg90',
       'signal-generator',
       'slide-switch-spdt',
       'ssd1306-oled',
+      'thermistor-ntc-10k',
       'transistor-2n2222',
+      'transistor-bc547',
+      'transistor-bc557',
       'zener-bzx55c5v1',
     ]);
   });

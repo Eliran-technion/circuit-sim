@@ -38,6 +38,8 @@ interface UiState {
   lookAt: { readonly box: Bounds } | null;
   /** The problem the Problems panel is asked to point out, by issue id. */
   pointedIssue: string | null;
+  /** The Projects dialog, open at one of its tabs, or null when it is closed. */
+  projectsDialog: 'examples' | 'mine' | null;
   /** The user's explicit choice: applied and remembered. */
   toggleTheme: () => void;
   /** The operating system changed theme: followed only while the user has not chosen. */
@@ -48,6 +50,7 @@ interface UiState {
   showOnBench: (box: Bounds) => void;
   /** Opens the Problems panel at one problem; null stops pointing. */
   pointAtIssue: (issueId: string | null) => void;
+  setProjectsDialog: (tab: 'examples' | 'mine' | null) => void;
 }
 
 /** Layout and appearance state of the shell. Never holds electrical values. */
@@ -58,6 +61,11 @@ export const useUiStore = create<UiState>()((set, get) => ({
   saveState: 'pending',
   lookAt: null,
   pointedIssue: null,
+  projectsDialog: null,
+
+  setProjectsDialog: (projectsDialog) => {
+    set({ projectsDialog });
+  },
 
   showOnBench: (box) => {
     set({ lookAt: { box } });

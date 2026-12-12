@@ -218,6 +218,15 @@ const CASES: Record<StaticRuleId, Case> = {
         ]),
         /U1 NC is marked "do not connect"/,
       ],
+      [
+        // A plain bidirectional pin, not a microcontroller's, still gets the warning.
+        circuit([
+          battery('BAT1', 'vcc', 'gnd', 5),
+          chip('U1', 'vcc', 'gnd', [['IO', 'bidirectional', 'line']]),
+          chip('U2', 'vcc', 'gnd', [['Q', 'output', 'line']]),
+        ]),
+        /U1 IO is a bidirectional pin and U2 Q is a push-pull output/,
+      ],
     ],
     passes: [
       circuit([
@@ -228,6 +237,12 @@ const CASES: Record<StaticRuleId, Case> = {
         ]),
         chip('U2', 'vcc', 'gnd', [['D', 'input', 'sig']]),
         resistor('R1', 'sig', 'gnd', 10_000),
+      ]),
+      // A sensor's output on a microcontroller pin: the program makes the pin an input.
+      circuit([
+        battery('BAT1', 'vcc', 'gnd', 5),
+        chip('U1', 'vcc', 'gnd', [['D6', 'bidirectional', 'echo', { functions: ['GPIO'] }]]),
+        chip('U2', 'vcc', 'gnd', [['ECHO', 'output', 'echo']]),
       ]),
     ],
   },

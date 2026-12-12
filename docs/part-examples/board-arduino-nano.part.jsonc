@@ -4,7 +4,7 @@
 // board's own components (onBoard). Microcontroller boards are simulated from app
 // milestone M9 on.
 {
-  "schemaVersion": "1.3",
+  "schemaVersion": "1.4",
   "id": "example-arduino-nano",
   "version": "1.0.0",
   "meta": {

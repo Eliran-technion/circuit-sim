@@ -247,8 +247,9 @@ describe(SOLVER_RULES.notConverging, () => {
     expect(solver.advanceTo(1e-3)).toBe(false);
 
     expect(ruleIds(solver.issues)).toEqual([SOLVER_RULES.notConverging]);
-    expect(solver.issues[0]?.explanation).toContain('At t = 1.000 µs');
-    expect(solver.issues[0]?.explanation).toContain('smallest time step (1.000 µs)');
+    // The failed step is retried down to a nanosecond before the solver gives up.
+    expect(solver.issues[0]?.explanation).toContain('At t = 1.000 ns');
+    expect(solver.issues[0]?.explanation).toContain('smallest time step (1.000 ns)');
     const stoppedAt = solver.time;
     expect(solver.step()).toBe(false);
     expect(solver.time).toBe(stoppedAt);

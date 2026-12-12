@@ -141,7 +141,7 @@ describe('loadPart: schema errors', () => {
     [
       'an unsupported schema version',
       (p) => (p.schemaVersion = '2.0'),
-      ['schemaVersion: expected one of "1.0", "1.1", "1.2", "1.3", got "2.0"'],
+      ['schemaVersion: expected one of "1.0", "1.1", "1.2", "1.3", "1.4", got "2.0"'],
     ],
     [
       'a 3D model in a 1.0 file',
@@ -642,6 +642,35 @@ describe('loadPart: what format 1.2 added for instruments', () => {
     const errors = errorsOf({ ...part12(model), schemaVersion: '1.1' });
 
     expect(errors[0]).toBe(expected);
+  });
+
+  it('asks for schemaVersion 1.4 in a file that gives an op-amp a gain-bandwidth or a slew rate', () => {
+    const amplifier = (params: Record<string, number>): PartDefinition['model'] => ({
+      kind: 'subcircuit',
+      elements: [{ type: 'opamp', nodes: ['A', 'B', 'B'], params }],
+    });
+    expect(
+      errorsOf({ ...minimalPart(), schemaVersion: '1.3', model: amplifier({ gbw: 1e6 }) }),
+    ).toEqual([
+      'model.elements[0].params.gbw: the opamp parameter "gbw" needs schemaVersion "1.4"',
+    ]);
+    expect(
+      errorsOf({
+        ...minimalPart(),
+        schemaVersion: '1.3',
+        model: amplifier({ gbw: 1e6, slewRate: 3e5 }),
+      }),
+    ).toHaveLength(2);
+    expect(
+      errorsOf({
+        ...minimalPart(),
+        schemaVersion: '1.4',
+        model: amplifier({ gbw: 1e6, slewRate: 3e5 }),
+      }),
+    ).toEqual([]);
+    expect(
+      errorsOf({ ...minimalPart(), schemaVersion: '1.0', model: amplifier({ gain: 1e5 }) }),
+    ).toEqual([]);
   });
 });
 

@@ -1,0 +1,1246 @@
+{
+  "schemaVersion": "1.4",
+  "id": "opamp-lm358",
+  "version": "1.0.0",
+  "meta": {
+    "name": "LM358 dual op-amp",
+    "manufacturer": "Generic",
+    "mpn": "LM358N",
+    "category": "ics-analog",
+    "tags": ["op-amp", "opamp", "amplifier", "comparator", "lm358", "single supply", "dip-8"],
+    "description": "Two general-purpose op-amps in a DIP-8 package, made for a single supply from 3 to 32 V. The inputs work down to ground and the output swings down to ground, but neither gets closer than about 1.5 V to the positive supply.",
+    "notes": "Each half is built from primitives. A gain stage (op-amp primitive, open-loop gain 100 000 = the datasheet typical 100 V/mV, gain-bandwidth 1 MHz and slew rate 0.3 V/µs, both datasheet typical) drives a follower (op-amp primitive with five nodes, powered from VCC and GND, so the output current really comes from VCC) buffers it; two transistors with a fixed 3 V gate bias between the follower and OUT limit the output current to 40 mA sourcing and 20 mA sinking (datasheet typical short-circuit and sink currents) and add about 75 Ω of output resistance at small currents. Both stages saturate 1.5 V below VCC (datasheet VOH typically VCC − 1.5 V; with load the model drops a further 75 mV per mA) and 5 mV above GND (datasheet VOL 5 mV typical into 10 kΩ). Simplified: the real output stage sinks only about 50 µA within 0.2 V of ground and needs about 1 V to sink milliamps; this model sinks up to 20 mA right down to ground. So a large step comes out as a 0.3 V/µs ramp, small signals see a 1 MHz gain-bandwidth (a gain of 10 reaches about 100 kHz), and with positive feedback (a Schmitt trigger, a relaxation oscillator) the output snaps from one rail to the other at the slew rate. Coming out of saturation with a small overdrive takes some tens of microseconds, as on the real chip used as a comparator. Supply current is a fixed 0.7 mA for the package (datasheet typical at 5 V; it rises to about 1 mA at 30 V) once VCC is above 2 V, plus the output currents. Below about 2 V of supply the current-limit bias collapses (it is full from 3 V) and the outputs let go, as an unpowered chip does. The inputs draw no current and are ideal: input offset voltage (2 mV typical), bias current (20 nA), the common-mode limit and phase reversal are not modelled; an input above VCC − 1.5 V is reported by LM358-INPUT-COMMON-MODE but the simulated amplifier keeps working. Not modelled: noise, crossover distortion, temperature drift. LM358-OVERHEAT compares the package dissipation with 830 mW (DIP-8 at 25 °C)."
+  },
+  "pins": [
+    {
+      "id": "1OUT",
+      "name": "Output A",
+      "number": "1",
+      "type": "analog_out",
+      "position": {
+        "x": 1.27,
+        "y": 8.89
+      }
+    },
+    {
+      "id": "1IN-",
+      "name": "Inverting input A",
+      "number": "2",
+      "type": "analog_in",
+      "position": {
+        "x": 3.81,
+        "y": 8.89
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 32
+      }
+    },
+    {
+      "id": "1IN+",
+      "name": "Non-inverting input A",
+      "number": "3",
+      "type": "analog_in",
+      "position": {
+        "x": 6.35,
+        "y": 8.89
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 32
+      }
+    },
+    {
+      "id": "GND",
+      "name": "Ground (V−)",
+      "number": "4",
+      "type": "ground",
+      "position": {
+        "x": 8.89,
+        "y": 8.89
+      },
+      "required": true
+    },
+    {
+      "id": "2IN+",
+      "name": "Non-inverting input B",
+      "number": "5",
+      "type": "analog_in",
+      "position": {
+        "x": 8.89,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 32
+      }
+    },
+    {
+      "id": "2IN-",
+      "name": "Inverting input B",
+      "number": "6",
+      "type": "analog_in",
+      "position": {
+        "x": 6.35,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 32
+      }
+    },
+    {
+      "id": "2OUT",
+      "name": "Output B",
+      "number": "7",
+      "type": "analog_out",
+      "position": {
+        "x": 3.81,
+        "y": 1.27
+      }
+    },
+    {
+      "id": "VCC",
+      "name": "Supply (V+)",
+      "number": "8",
+      "type": "power_in",
+      "position": {
+        "x": 1.27,
+        "y": 1.27
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 32
+      },
+      "operating": {
+        "vMin": 3,
+        "vMax": 32
+      }
+    }
+  ],
+  "visual": {
+    "widthMm": 10.16,
+    "heightMm": 10.16,
+    "svg": "<svg viewBox='0 0 101.6 101.6' xmlns='http://www.w3.org/2000/svg'><rect x='6.7' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='32.1' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='57.5' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='82.9' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='6.7' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='32.1' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='57.5' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='82.9' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect id='body' x='3' y='22' width='95.6' height='58' rx='4' fill='#24262a' stroke='#0f1012' stroke-width='2'/><path d='M3 40 A11 11 0 0 1 3 62' fill='#0f1012'/><circle cx='12.7' cy='70' r='4' fill='#3c3f45'/><text x='50.8' y='49' font-family='sans-serif' font-weight='700' font-size='13' text-anchor='middle' fill='#d9dce0'>LM358</text><text x='50.8' y='68' font-family='sans-serif' font-size='9' text-anchor='middle' fill='#9aa0a6'>DUAL OP-AMP</text></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [5.08, 5.08, 2.15],
+          "size": [9.56, 5.8, 3.3],
+          "color": "#24262a",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [0.3, 5.08, 3.55],
+          "radius": 1.1,
+          "height": 0.5,
+          "color": "#0f1012",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [1.27, 7.2, 3.78],
+          "radius": 0.45,
+          "height": 0.1,
+          "color": "#3c3f45",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [1.27, 7.98, 2],
+            [1.27, 8.89, 2],
+            [1.27, 8.89, 0.6],
+            [1.27, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.81, 7.98, 2],
+            [3.81, 8.89, 2],
+            [3.81, 8.89, 0.6],
+            [3.81, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [6.35, 7.98, 2],
+            [6.35, 8.89, 2],
+            [6.35, 8.89, 0.6],
+            [6.35, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [8.89, 7.98, 2],
+            [8.89, 8.89, 2],
+            [8.89, 8.89, 0.6],
+            [8.89, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [8.89, 2.18, 2],
+            [8.89, 1.27, 2],
+            [8.89, 1.27, 0.6],
+            [8.89, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [6.35, 2.18, 2],
+            [6.35, 1.27, 2],
+            [6.35, 1.27, 0.6],
+            [6.35, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.81, 2.18, 2],
+            [3.81, 1.27, 2],
+            [3.81, 1.27, 0.6],
+            [3.81, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [1.27, 2.18, 2],
+            [1.27, 1.27, 2],
+            [1.27, 1.27, 0.6],
+            [1.27, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "gain1",
+        "type": "opamp",
+        "nodes": ["1IN+", "1IN-", "1slow", "VCC", "GND"],
+        "params": {
+          "gain": 100000,
+          "dropHigh": 1.5,
+          "dropLow": 0.005,
+          "gbw": 1000000,
+          "slewRate": 300000
+        }
+      },
+      {
+        "id": "buffer1",
+        "type": "opamp",
+        "nodes": ["1slow", "1drive", "1drive", "VCC", "GND"],
+        "params": {
+          "gain": 100000,
+          "dropHigh": 1.5,
+          "dropLow": 0.005
+        }
+      },
+      {
+        "id": "sourceLimit1",
+        "type": "mosfet",
+        "nodes": ["1drive", "1gn", "1mid"],
+        "params": {
+          "type": "nmos",
+          "vto": 1,
+          "kp": 0.02,
+          "bodyDiode": false
+        }
+      },
+      {
+        "id": "sourceBias1",
+        "type": "bsource",
+        "nodes": ["1gn", "1mid"],
+        "params": {
+          "mode": "voltage",
+          "expr": "clamp(2 * (V('VCC', 'GND') - 1.5), 0, 3)"
+        }
+      },
+      {
+        "id": "sinkLimit1",
+        "type": "mosfet",
+        "nodes": ["1mid", "1gp", "1OUT"],
+        "params": {
+          "type": "pmos",
+          "vto": 1,
+          "kp": 0.01,
+          "bodyDiode": false
+        }
+      },
+      {
+        "id": "sinkBias1",
+        "type": "bsource",
+        "nodes": ["1OUT", "1gp"],
+        "params": {
+          "mode": "voltage",
+          "expr": "clamp(2 * (V('VCC', 'GND') - 1.5), 0, 3)"
+        }
+      },
+      {
+        "id": "gain2",
+        "type": "opamp",
+        "nodes": ["2IN+", "2IN-", "2slow", "VCC", "GND"],
+        "params": {
+          "gain": 100000,
+          "dropHigh": 1.5,
+          "dropLow": 0.005,
+          "gbw": 1000000,
+          "slewRate": 300000
+        }
+      },
+      {
+        "id": "buffer2",
+        "type": "opamp",
+        "nodes": ["2slow", "2drive", "2drive", "VCC", "GND"],
+        "params": {
+          "gain": 100000,
+          "dropHigh": 1.5,
+          "dropLow": 0.005
+        }
+      },
+      {
+        "id": "sourceLimit2",
+        "type": "mosfet",
+        "nodes": ["2drive", "2gn", "2mid"],
+        "params": {
+          "type": "nmos",
+          "vto": 1,
+          "kp": 0.02,
+          "bodyDiode": false
+        }
+      },
+      {
+        "id": "sourceBias2",
+        "type": "bsource",
+        "nodes": ["2gn", "2mid"],
+        "params": {
+          "mode": "voltage",
+          "expr": "clamp(2 * (V('VCC', 'GND') - 1.5), 0, 3)"
+        }
+      },
+      {
+        "id": "sinkLimit2",
+        "type": "mosfet",
+        "nodes": ["2mid", "2gp", "2OUT"],
+        "params": {
+          "type": "pmos",
+          "vto": 1,
+          "kp": 0.01,
+          "bodyDiode": false
+        }
+      },
+      {
+        "id": "sinkBias2",
+        "type": "bsource",
+        "nodes": ["2OUT", "2gp"],
+        "params": {
+          "mode": "voltage",
+          "expr": "clamp(2 * (V('VCC', 'GND') - 1.5), 0, 3)"
+        }
+      },
+      {
+        "id": "quiescent",
+        "type": "bsource",
+        "nodes": ["VCC", "GND"],
+        "params": {
+          "mode": "current",
+          "expr": "0.0007 * clamp(V('VCC', 'GND') / 2, 0, 1)"
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "LM358-SUPPLY-OVERVOLTAGE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "V('VCC', 'GND') > 32",
+      "title": "Op-amp supply above its absolute maximum",
+      "explanation": "The LM358 has {value} across its supply; its absolute maximum is {limit}.",
+      "suggestion": "Run it from 3 to 32 V (or ±1.5 to ±16 V).",
+      "measure": {
+        "expr": "V('VCC', 'GND')",
+        "limit": 32,
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.01
+      }
+    },
+    {
+      "id": "LM358-OVERHEAT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(P(), 1) > 0.83",
+      "title": "Op-amp dissipating too much heat",
+      "explanation": "The LM358 is turning {value} into heat; a DIP-8 package handles about {limit}. An output shorted while the supply is high (above 15 V) is the usual cause: the current limit holds the current, but the whole supply voltage then lies across the output transistor.",
+      "suggestion": "Remove the short or the heavy load from the output, or lower the supply voltage.",
+      "measure": {
+        "expr": "avg(P(), 1)",
+        "limit": 0.83,
+        "unit": "W"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 2
+      }
+    },
+    {
+      "id": "LM358-OUTPUT-SOURCE-LIMIT",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "max(avg(0 - I('1OUT'), 0.01), avg(0 - I('2OUT'), 0.01)) > 0.03",
+      "title": "Op-amp output in current limit (sourcing)",
+      "explanation": "An output is delivering {value}. Above about {limit} the LM358 output is in its internal current limit (about 40 mA into a short), so its voltage is no longer what the feedback asks for.",
+      "suggestion": "Drive a heavy load (a motor, a lamp, several LEDs) through a transistor, or increase the load resistance.",
+      "measure": {
+        "expr": "max(avg(0 - I('1OUT'), 0.01), avg(0 - I('2OUT'), 0.01))",
+        "limit": 0.03,
+        "unit": "A"
+      }
+    },
+    {
+      "id": "LM358-OUTPUT-SINK-LIMIT",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "max(avg(I('1OUT'), 0.01), avg(I('2OUT'), 0.01)) > 0.015",
+      "title": "Op-amp output in current limit (sinking)",
+      "explanation": "An output is sinking {value}. Above about {limit} the LM358 output is in its internal current limit (about 20 mA), so it cannot pull its load down to the voltage the feedback asks for.",
+      "suggestion": "Increase the resistance of the load, or switch it through a transistor.",
+      "measure": {
+        "expr": "max(avg(I('1OUT'), 0.01), avg(I('2OUT'), 0.01))",
+        "limit": 0.015,
+        "unit": "A"
+      }
+    },
+    {
+      "id": "LM358-INPUT-COMMON-MODE",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "V('VCC', 'GND') > 3 && max((connected('1IN+') ? V('1IN+', 'GND') : 0), (connected('1IN-') ? V('1IN-', 'GND') : 0), (connected('2IN+') ? V('2IN+', 'GND') : 0), (connected('2IN-') ? V('2IN-', 'GND') : 0)) > V('VCC', 'GND') - 1.5",
+      "title": "Op-amp input above its common-mode range",
+      "explanation": "An input is {value} above VCC − 1.5 V, the top of the LM358 input common-mode range. A real LM358 no longer amplifies correctly there (the simulation does).",
+      "suggestion": "Keep both inputs between 0 V and VCC − 1.5 V: divide the signal down, or raise the supply. For inputs up to the positive rail use a rail-to-rail op-amp.",
+      "measure": {
+        "expr": "max((connected('1IN+') ? V('1IN+', 'GND') : 0), (connected('1IN-') ? V('1IN-', 'GND') : 0), (connected('2IN+') ? V('2IN+', 'GND') : 0), (connected('2IN-') ? V('2IN-', 'GND') : 0)) - (V('VCC', 'GND') - 1.5)",
+        "limit": 0,
+        "unit": "V"
+      }
+    },
+    {
+      "id": "LM358-OUTPUT-SATURATED",
+      "severity": "info",
+      "phase": "runtime",
+      "when": "t() > 0.01 && V('VCC', 'GND') > 3 && max((connected('1IN+') && connected('1IN-') && connected('1OUT') ? avg(abs(V('1IN+', '1IN-')), 0.01) : 0), (connected('2IN+') && connected('2IN-') && connected('2OUT') ? avg(abs(V('2IN+', '2IN-')), 0.01) : 0)) > 0.005",
+      "title": "Op-amp output at its limit",
+      "explanation": "The two inputs of an amplifier differ by {value}, so its output is as far as it can go (near 0 V, or about 1.5 V below VCC). That is right for a comparator; in an amplifier, the signal is being clipped.",
+      "suggestion": "If this is meant to be an amplifier, reduce the gain or the input signal, or raise the supply.",
+      "measure": {
+        "expr": "max((connected('1IN+') && connected('1IN-') && connected('1OUT') ? avg(abs(V('1IN+', '1IN-')), 0.01) : 0), (connected('2IN+') && connected('2IN-') && connected('2OUT') ? avg(abs(V('2IN+', '2IN-')), 0.01) : 0))",
+        "limit": 0.005,
+        "unit": "V"
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "Non-inverting amplifier: 2 V in, 4.00 V out (gain 2) on 9 V",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 9
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 2
+            }
+          },
+          {
+            "ref": "RF",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "RG",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V2.+", "DUT.1IN+"],
+          ["DUT.1OUT", "RF.1", "RL.1"],
+          ["RF.2", "RG.1", "DUT.1IN-"],
+          ["V1.-", "V2.-", "RG.2", "RL.2", "DUT.GND", "G.gnd"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "V('DUT.1OUT', 'DUT.GND')",
+          "min": 3.99,
+          "max": 4.01
+        },
+        {
+          "expr": "I('DUT.VCC')",
+          "min": 0.00125,
+          "max": 0.00135
+        },
+        {
+          "issue": "LM358-OUTPUT-SATURATED",
+          "present": false
+        },
+        {
+          "issue": "LM358-INPUT-COMMON-MODE",
+          "present": false
+        },
+        {
+          "issue": "LM358-OUTPUT-SOURCE-LIMIT",
+          "present": false
+        },
+        {
+          "issue": "LM358-SUPPLY-OVERVOLTAGE",
+          "present": false
+        },
+        {
+          "issue": "LM358-OUTPUT-SINK-LIMIT",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Clips about 1.6 V below the 9 V supply (1.1 mA load)",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 9
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 4
+            }
+          },
+          {
+            "ref": "RF",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "RG",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V2.+", "DUT.1IN+"],
+          ["DUT.1OUT", "RF.1", "RL.1"],
+          ["RF.2", "RG.1", "DUT.1IN-"],
+          ["V1.-", "V2.-", "RG.2", "RL.2", "DUT.GND", "G.gnd"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "V('DUT.1OUT', 'DUT.GND')",
+          "min": 7.35,
+          "max": 7.5
+        },
+        {
+          "issue": "LM358-OUTPUT-SATURATED",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "Output goes to within 20 mV of ground into 10 kΩ",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 1
+            }
+          },
+          {
+            "ref": "V3",
+            "primitive": "vsource",
+            "params": {
+              "v": 2
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V2.+", "DUT.1IN+"],
+          ["V3.+", "DUT.1IN-"],
+          ["DUT.1OUT", "RL.1"],
+          ["V1.-", "V2.-", "V3.-", "RL.2", "DUT.GND", "G.gnd"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "V('DUT.1OUT', 'DUT.GND')",
+          "min": -0.001,
+          "max": 0.02
+        },
+        {
+          "issue": "LM358-OUTPUT-SATURATED",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "Input near ground: a follower of 0.1 V gives 0.1 V",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 0.1
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V2.+", "DUT.1IN+"],
+          ["DUT.1OUT", "DUT.1IN-", "RL.1"],
+          ["V1.-", "V2.-", "RL.2", "DUT.GND", "G.gnd"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "V('DUT.1OUT', 'DUT.GND')",
+          "min": 0.099,
+          "max": 0.101
+        },
+        {
+          "issue": "LM358-INPUT-COMMON-MODE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Input above VCC − 1.5 V is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 9
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 8
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V2.+", "DUT.1IN+"],
+          ["DUT.1OUT", "DUT.1IN-", "RL.1"],
+          ["V1.-", "V2.-", "RL.2", "DUT.GND", "G.gnd"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "V('DUT.1IN+', 'DUT.GND')",
+          "min": 7.99,
+          "max": 8.01
+        },
+        {
+          "issue": "LM358-INPUT-COMMON-MODE",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "Output shorted to ground on 15 V: held near 40 mA, no overheating",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 15
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 1
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V2.+", "DUT.1IN+"],
+          ["DUT.1OUT", "DUT.1IN-", "RL.1"],
+          ["V1.-", "V2.-", "RL.2", "DUT.GND", "G.gnd"]
+        ]
+      },
+      "runFor": 1.2,
+      "expect": [
+        {
+          "expr": "0 - I('DUT.1OUT')",
+          "min": 0.038,
+          "max": 0.0401
+        },
+        {
+          "issue": "LM358-OUTPUT-SOURCE-LIMIT",
+          "present": true
+        },
+        {
+          "issue": "LM358-OVERHEAT",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Output pulled up through 100 Ω: sinks about 20 mA at most",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 15
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 1
+            }
+          },
+          {
+            "ref": "V3",
+            "primitive": "vsource",
+            "params": {
+              "v": 2
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 100
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC", "RL.1"],
+          ["V2.+", "DUT.1IN+"],
+          ["V3.+", "DUT.1IN-"],
+          ["DUT.1OUT", "RL.2"],
+          ["V1.-", "V2.-", "V3.-", "DUT.GND", "G.gnd"]
+        ]
+      },
+      "runFor": 0.05,
+      "expect": [
+        {
+          "expr": "I('DUT.1OUT')",
+          "min": 0.019,
+          "max": 0.0201
+        },
+        {
+          "issue": "LM358-OUTPUT-SINK-LIMIT",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "Both outputs shorted on 30 V: overheats",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 30
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1
+            }
+          },
+          {
+            "ref": "R2",
+            "primitive": "resistor",
+            "params": {
+              "r": 1
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V2.+", "DUT.1IN+", "DUT.2IN+"],
+          ["DUT.1OUT", "DUT.1IN-", "R1.1"],
+          ["DUT.2OUT", "DUT.2IN-", "R2.1"],
+          ["V1.-", "V2.-", "R1.2", "R2.2", "DUT.GND", "G.gnd"]
+        ]
+      },
+      "runFor": 1.2,
+      "expect": [
+        {
+          "expr": "P()",
+          "min": 2.3,
+          "max": 2.5
+        },
+        {
+          "issue": "LM358-OVERHEAT",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "Slew rate 0.3 V/µs: 5 µs into a 3 V step the follower output is half-way",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "waveform": {
+                "type": "pwl",
+                "points": [
+                  [0, 0],
+                  [0.00005, 0],
+                  [0.000051, 3]
+                ]
+              }
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V2.+", "DUT.1IN+"],
+          ["DUT.1OUT", "DUT.1IN-", "RL.1"],
+          ["V1.-", "V2.-", "RL.2", "DUT.GND", "G.gnd"]
+        ]
+      },
+      "runFor": 0.000055,
+      "expect": [
+        {
+          "expr": "V('DUT.1OUT', 'DUT.GND')",
+          "min": 1.3,
+          "max": 1.7
+        }
+      ]
+    },
+    {
+      "name": "Schmitt trigger: positive feedback snaps over and remembers (thresholds 2.75 V and 2.4 V)",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "VREF",
+            "primitive": "vsource",
+            "params": {
+              "v": 2.5
+            }
+          },
+          {
+            "ref": "VIN",
+            "primitive": "vsource",
+            "params": {
+              "waveform": {
+                "type": "pwl",
+                "points": [
+                  [0, 0],
+                  [0.004, 4],
+                  [0.008, 2.45]
+                ]
+              }
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "R2",
+            "primitive": "resistor",
+            "params": {
+              "r": 100000
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["VREF.+", "DUT.1IN-"],
+          ["VIN.+", "R1.1"],
+          ["R1.2", "R2.1", "DUT.1IN+"],
+          ["R2.2", "DUT.1OUT", "RL.1"],
+          ["V1.-", "VREF.-", "VIN.-", "RL.2", "DUT.GND", "G.gnd"]
+        ]
+      },
+      "runFor": 0.009,
+      "expect": [
+        {
+          "expr": "V('DUT.1OUT', 'DUT.GND')",
+          "min": 3.3,
+          "max": 3.55
+        }
+      ]
+    },
+    {
+      "name": "Unpowered: the output lets go and stays at 0 V",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 0
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 2
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V2.+", "DUT.1IN+"],
+          ["DUT.1OUT", "DUT.1IN-", "RL.1"],
+          ["V1.-", "V2.-", "RL.2", "DUT.GND", "G.gnd"]
+        ]
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "V('DUT.1OUT', 'DUT.GND')",
+          "min": -0.001,
+          "max": 0.001
+        }
+      ]
+    },
+    {
+      "name": "A 35 V supply is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 35
+            }
+          },
+          {
+            "ref": "V2",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V2.+", "DUT.1IN+"],
+          ["DUT.1OUT", "DUT.1IN-", "RL.1"],
+          ["V1.-", "V2.-", "RL.2", "DUT.GND", "G.gnd"]
+        ]
+      },
+      "runFor": 0.001,
+      "expect": [
+        {
+          "issue": "LM358-SUPPLY-OVERVOLTAGE",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

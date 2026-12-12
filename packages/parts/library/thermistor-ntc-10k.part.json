@@ -1,0 +1,434 @@
+{
+  "schemaVersion": "1.4",
+  "id": "thermistor-ntc-10k",
+  "version": "1.0.0",
+  "meta": {
+    "name": "NTC thermistor 10 kΩ (B 3950)",
+    "manufacturer": "Generic",
+    "mpn": "MF52A103F3950",
+    "category": "sensors",
+    "tags": ["thermistor", "ntc", "temperature", "sensor", "10k", "3950"],
+    "description": "Epoxy-bead NTC thermistor: 10 kΩ at 25 °C, falling as it warms (about 3.6 kΩ at 50 °C, 33.6 kΩ at 0 °C). Set its temperature while the circuit runs.",
+    "notes": "Resistance from the B equation R = R25 · exp(B · (1/T − 1/298.15 K)) with R25 = 10 kΩ and B25/50 = 3950 K, the values of the common MF52-type 10 kΩ 3950 bead (tolerances of ±1 % on R25 and B are not modelled; edit r25 and beta to explore them). The B equation is exact at 25 °C and 50 °C by definition of B25/50; away from that range a real part departs from it by a few per cent (at −40 °C and 125 °C the error in temperature is a few kelvin), which a Steinhart-Hart fit would remove. The temperature is a control, −40 to 125 °C (the usual rated range of these beads). Self-heating is not modelled: the bead has a dissipation constant of about 2 mW/°C in still air, so the current through it would warm it by about 1 °C for every 2 mW and make it read high; the simulated resistance depends only on the temperature control. NTC-SELF-HEATING warns when the power is high enough for that error to exceed about 1 °C. The thermal time constant (about 10 to 20 s) is not modelled either. Maximum power 50 mW at 25 °C (MF52 datasheets) is the powerRating property, judged on a 1 s average by NTC-OVERPOWER; the bead is assumed to fail open after 2 s above it."
+  },
+  "properties": [
+    {
+      "id": "r25",
+      "label": "Resistance at 25 °C",
+      "type": "number",
+      "default": 10000,
+      "min": 100,
+      "max": 1000000,
+      "unit": "Ω"
+    },
+    {
+      "id": "beta",
+      "label": "B constant (25/50 °C)",
+      "type": "number",
+      "default": 3950,
+      "min": 2000,
+      "max": 6000
+    },
+    {
+      "id": "powerRating",
+      "label": "Power rating",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.005,
+      "max": 1,
+      "unit": "W"
+    }
+  ],
+  "controls": [
+    {
+      "id": "temperature",
+      "label": "Temperature",
+      "type": "slider",
+      "min": -40,
+      "max": 125,
+      "step": 0.1,
+      "default": 25,
+      "unit": "°C"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "name": "Lead 1",
+      "number": "1",
+      "type": "passive",
+      "position": {
+        "x": 0.53,
+        "y": 1.8
+      },
+      "required": true
+    },
+    {
+      "id": "2",
+      "name": "Lead 2",
+      "number": "2",
+      "type": "passive",
+      "position": {
+        "x": 3.07,
+        "y": 1.8
+      },
+      "required": true
+    }
+  ],
+  "visual": {
+    "widthMm": 3.6,
+    "heightMm": 3.6,
+    "svg": "<svg viewBox='0 0 36 36' xmlns='http://www.w3.org/2000/svg'><circle id='body' cx='18' cy='18' r='16' fill='#1d1f22' stroke='#000000' stroke-width='1'/><circle id='heat' cx='18' cy='18' r='16' fill='#e53935' opacity='0'/><circle cx='13' cy='12' r='4' fill='#ffffff' opacity='0.15'/><circle cx='5.3' cy='18' r='2.6' fill='#b0b4b8' stroke='#6d7378' stroke-width='0.6'/><circle cx='30.7' cy='18' r='2.6' fill='#b0b4b8' stroke='#6d7378' stroke-width='0.6'/></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#heat",
+        "attr": "opacity",
+        "expr": "0.6 * clamp((ctl.temperature - 30) / 90, 0, 1)"
+      }
+    ],
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "sphere",
+          "center": [1.8, 1.8, 4.6],
+          "radius": 1.5,
+          "color": "#1d1f22",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [0.53, 1.8, 4.2],
+            [0.53, 1.8, -3]
+          ],
+          "radius": 0.22,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.07, 1.8, 4.2],
+            [3.07, 1.8, -3]
+          ],
+          "radius": 0.22,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ],
+      "bindings": [
+        {
+          "solid": "body",
+          "property": "emissive",
+          "expr": "0.5 * clamp((ctl.temperature - 30) / 90, 0, 1)"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "ntc",
+        "type": "resistor",
+        "nodes": ["1", "2"],
+        "params": {
+          "r": "prop.r25 * exp(prop.beta * (1 / (ctl.temperature + 273.15) - 1 / 298.15))"
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "NTC-OVERPOWER",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(P(), 1) > prop.powerRating",
+      "title": "Thermistor dissipating more than its rating",
+      "explanation": "The thermistor is dissipating {value}; it is rated for {limit}. It heats itself far above the temperature it is meant to measure and can crack or fail.",
+      "suggestion": "Put it in a divider with a resistor of about its own value (10 kΩ) from 3.3 or 5 V.",
+      "measure": {
+        "expr": "avg(P(), 1)",
+        "limit": "prop.powerRating",
+        "unit": "W"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 2
+      }
+    },
+    {
+      "id": "NTC-SELF-HEATING",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "avg(P(), 1) > 0.002",
+      "title": "Thermistor heating itself (reading too warm)",
+      "explanation": "The thermistor is dissipating {value}. With a dissipation constant of about 2 mW/°C, above {limit} a real one warms itself by more than 1 °C and reads that much too hot. The simulation does not include this error.",
+      "suggestion": "Use a larger divider resistor or a lower supply voltage, or power the divider only while you take a reading.",
+      "measure": {
+        "expr": "avg(P(), 1)",
+        "limit": 0.002,
+        "unit": "W"
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "10 kΩ at 25 °C: 2.50 V in a divider with 10 kΩ from 5 V",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "controls": {
+        "temperature": 25
+      },
+      "runFor": 1.2,
+      "expect": [
+        {
+          "expr": "V('DUT.1', 'DUT.2')",
+          "min": 2.49,
+          "max": 2.51
+        },
+        {
+          "issue": "NTC-SELF-HEATING",
+          "present": false
+        },
+        {
+          "issue": "NTC-OVERPOWER",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "3.59 kΩ at 50 °C (B 3950): 1.32 V in the same divider",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "controls": {
+        "temperature": 50
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.1', 'DUT.2')",
+          "min": 1.31,
+          "max": 1.33
+        }
+      ]
+    },
+    {
+      "name": "33.6 kΩ at 0 °C: 3.85 V in the same divider",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "controls": {
+        "temperature": 0
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.1', 'DUT.2')",
+          "min": 3.84,
+          "max": 3.87
+        }
+      ]
+    },
+    {
+      "name": "698 Ω at 100 °C",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 1
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "controls": {
+        "temperature": 100
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "I('DUT.1')",
+          "min": 0.0014265,
+          "max": 0.0014409
+        }
+      ]
+    },
+    {
+      "name": "Warns about self-heating at 2.5 mW (5 V straight across it at 25 °C)",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "controls": {
+        "temperature": 25
+      },
+      "runFor": 1.2,
+      "expect": [
+        {
+          "expr": "P()",
+          "min": 0.0024,
+          "max": 0.0026
+        },
+        {
+          "issue": "NTC-SELF-HEATING",
+          "present": true
+        },
+        {
+          "issue": "NTC-OVERPOWER",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Overpower: 15 V straight across it at 50 °C (63 mW)",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 15
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "controls": {
+        "temperature": 50
+      },
+      "runFor": 1.2,
+      "expect": [
+        {
+          "expr": "P()",
+          "min": 0.06,
+          "max": 0.065
+        },
+        {
+          "issue": "NTC-OVERPOWER",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

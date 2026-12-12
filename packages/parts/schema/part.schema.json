@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:circuit-sim:part-schema:1.3",
+  "$id": "urn:circuit-sim:part-schema:1.4",
   "title": "Circuit Sim part package (.part.json)",
   "description": "One self-contained electronic part: pins, drawing, electrical model, rules and self-tests. SI base units everywhere (V, A, ohm, F, H, s, W, Hz, degC). Geometry in millimetres.",
   "type": "object",
@@ -8,8 +8,8 @@
   "additionalProperties": false,
   "properties": {
     "schemaVersion": {
-      "description": "Version of this file format. Write \"1.3\".",
-      "enum": ["1.0", "1.1", "1.2", "1.3"]
+      "description": "Version of this file format. Write \"1.4\".",
+      "enum": ["1.0", "1.1", "1.2", "1.3", "1.4"]
     },
     "id": {
       "description": "Globally unique, kebab-case, stable forever.",

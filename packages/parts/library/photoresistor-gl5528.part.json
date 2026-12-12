@@ -1,0 +1,475 @@
+{
+  "schemaVersion": "1.4",
+  "id": "photoresistor-gl5528",
+  "version": "1.0.0",
+  "meta": {
+    "name": "GL5528 photoresistor (LDR)",
+    "manufacturer": "Senba Optical",
+    "mpn": "GL5528",
+    "category": "sensors",
+    "tags": ["ldr", "photoresistor", "light", "cds", "sensor"],
+    "description": "5 mm CdS light-dependent resistor: about 12 kΩ at 10 lux, about 2.4 kΩ at 100 lux, over 1 MΩ in the dark. 150 V and 100 mW maximum. Set the light level on it while the circuit runs.",
+    "notes": "Resistance follows R = R10 · (lux / 10)^−γ with R10 = 12 kΩ (middle of the datasheet 8 to 20 kΩ range) and γ = 0.7 (the datasheet value between 10 and 100 lux). The same law is used at all light levels, also above 100 lux and below 10 lux, where a real cell departs from a straight line on log-log axes. To keep the resistance finite at 0 lux, the light conductance is added in parallel with a dark conductance 1/rDark; rDark is 2 MΩ (the datasheet only says at least 1 MΩ after 10 s in the dark; 2 MΩ is an assumed typical value), so at 10 lux the resistance is 11.93 kΩ, 0.6 % below R10. The light level is a control in lux, 0 to 10 000 on the slider (a lit room is 100 to 500 lux, an overcast day outside about 10 000); the inspector takes typed values. Not modelled: the response time (20 ms rise, 30 ms decay: the resistance follows the light control at once), the spread of R10 between parts (edit the r10 and gamma properties to explore it), temperature drift, light history, spectral response (peak 540 nm) and noise. The 100 mW maximum is the powerRating property, judged on a 50 ms average by LDR-OVERPOWER; the cell is assumed to burn open after 1 s above it (the datasheet does not say how it fails). The 150 V maximum is judged by LDR-OVERVOLTAGE on the voltage between the leads. The leads are 2.54 mm apart; the 3D model shows the disc face up on its leads 3 mm above the board."
+  },
+  "properties": [
+    {
+      "id": "r10",
+      "label": "Resistance at 10 lux",
+      "type": "number",
+      "default": 12000,
+      "min": 1000,
+      "max": 200000,
+      "unit": "Ω"
+    },
+    {
+      "id": "gamma",
+      "label": "Gamma",
+      "type": "number",
+      "default": 0.7,
+      "min": 0.1,
+      "max": 1.5
+    },
+    {
+      "id": "rDark",
+      "label": "Dark resistance",
+      "type": "number",
+      "default": 2000000,
+      "min": 1000000,
+      "max": 100000000,
+      "unit": "Ω"
+    },
+    {
+      "id": "powerRating",
+      "label": "Power rating",
+      "type": "number",
+      "default": 0.1,
+      "min": 0.01,
+      "max": 1,
+      "unit": "W"
+    }
+  ],
+  "controls": [
+    {
+      "id": "lux",
+      "label": "Light level",
+      "type": "slider",
+      "min": 0,
+      "max": 10000,
+      "step": 1,
+      "default": 300,
+      "unit": "lx"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "name": "Lead 1",
+      "number": "1",
+      "type": "passive",
+      "position": {
+        "x": 1.23,
+        "y": 2.5
+      },
+      "required": true
+    },
+    {
+      "id": "2",
+      "name": "Lead 2",
+      "number": "2",
+      "type": "passive",
+      "position": {
+        "x": 3.77,
+        "y": 2.5
+      },
+      "required": true
+    }
+  ],
+  "visual": {
+    "widthMm": 5,
+    "heightMm": 5,
+    "svg": "<svg viewBox='0 0 50 50' xmlns='http://www.w3.org/2000/svg'><circle id='body' cx='25' cy='25' r='24' fill='#c9a46a' stroke='#8d6e3f' stroke-width='1'/><circle cx='25' cy='25' r='19' fill='#a1303a' stroke='#6d1f27' stroke-width='0.5'/><path d='M10 18 H40 M40 18 V22 H10 V26 H40 V30 H10 V34 H40' fill='none' stroke='#e6c27a' stroke-width='2'/><circle id='shade' cx='25' cy='25' r='24' fill='#000000' opacity='0.5'/><circle cx='12.3' cy='25' r='3' fill='#b0b4b8' stroke='#6d7378' stroke-width='0.6'/><circle cx='37.7' cy='25' r='3' fill='#b0b4b8' stroke='#6d7378' stroke-width='0.6'/></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#shade",
+        "attr": "opacity",
+        "expr": "0.5 * (1 - clamp(ctl.lux / 1000, 0, 1))"
+      }
+    ],
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "cylinder",
+          "center": [2.5, 2.5, 4],
+          "radius": 2.5,
+          "height": 2,
+          "color": "#c9a46a",
+          "material": "ceramic"
+        },
+        {
+          "id": "window",
+          "shape": "cylinder",
+          "center": [2.5, 2.5, 5],
+          "radius": 1.95,
+          "height": 0.05,
+          "color": "#a1303a",
+          "material": "ceramic"
+        },
+        {
+          "shape": "box",
+          "center": [2.5, 1.8, 5.03],
+          "size": [2.8, 0.22, 0.04],
+          "color": "#e6c27a",
+          "material": "metal"
+        },
+        {
+          "shape": "box",
+          "center": [2.5, 2.5, 5.03],
+          "size": [2.8, 0.22, 0.04],
+          "color": "#e6c27a",
+          "material": "metal"
+        },
+        {
+          "shape": "box",
+          "center": [2.5, 3.2, 5.03],
+          "size": [2.8, 0.22, 0.04],
+          "color": "#e6c27a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [1.23, 2.5, 3.2],
+            [1.23, 2.5, -3]
+          ],
+          "radius": 0.25,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.77, 2.5, 3.2],
+            [3.77, 2.5, -3]
+          ],
+          "radius": 0.25,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "subcircuit",
+    "elements": [
+      {
+        "id": "ldr",
+        "type": "resistor",
+        "nodes": ["1", "2"],
+        "params": {
+          "r": "1 / (pow(max(ctl.lux, 0) / 10, prop.gamma) / prop.r10 + 1 / prop.rDark)"
+        }
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "LDR-OVERPOWER",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(P(), 0.05) > prop.powerRating",
+      "title": "Photoresistor dissipating more than its rating",
+      "explanation": "The photoresistor is dissipating {value}, but it is rated for {limit}. The CdS film overheats and the cell is destroyed.",
+      "suggestion": "Add a series resistor to limit the current, or lower the supply voltage.",
+      "measure": {
+        "expr": "avg(P(), 0.05)",
+        "limit": "prop.powerRating",
+        "unit": "W"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 1
+      }
+    },
+    {
+      "id": "LDR-OVERVOLTAGE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "abs(V('1', '2')) > 150",
+      "title": "Photoresistor voltage above its maximum",
+      "explanation": "There are {value} across the photoresistor; its maximum is {limit}. The film can arc over between its tracks.",
+      "suggestion": "Use it at low voltage, in a divider with a fixed resistor from a 3.3 or 5 V supply.",
+      "measure": {
+        "expr": "abs(V('1', '2'))",
+        "limit": 150,
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.1
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "About 12 kΩ at 10 lux: 2.72 V in a divider with 10 kΩ from 5 V",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "controls": {
+        "lux": 10
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.1', 'DUT.2')",
+          "min": 2.68,
+          "max": 2.76
+        },
+        {
+          "issue": "LDR-OVERPOWER",
+          "present": false
+        },
+        {
+          "issue": "LDR-OVERVOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "About 2.4 kΩ at 100 lux: 0.97 V in the same divider",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "R1.1"],
+          ["R1.2", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "controls": {
+        "lux": 100
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "V('DUT.1', 'DUT.2')",
+          "min": 0.94,
+          "max": 0.99
+        },
+        {
+          "issue": "LDR-OVERPOWER",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "At least 1 MΩ in the dark",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "controls": {
+        "lux": 0
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "abs(I('DUT.1'))",
+          "min": 1e-7,
+          "max": 0.000005
+        },
+        {
+          "issue": "LDR-OVERPOWER",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "About 477 Ω at 1000 lux",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "controls": {
+        "lux": 1000
+      },
+      "runFor": 0,
+      "expect": [
+        {
+          "expr": "I('DUT.1')",
+          "min": 0.0103,
+          "max": 0.0107
+        },
+        {
+          "issue": "LDR-OVERPOWER",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Overpower: 12 V straight across it at 1000 lux",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 12
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "controls": {
+        "lux": 1000
+      },
+      "runFor": 0.1,
+      "expect": [
+        {
+          "expr": "P()",
+          "min": 0.28,
+          "max": 0.32
+        },
+        {
+          "issue": "LDR-OVERPOWER",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "Overvoltage: 200 V across it in the dark (only 20 mW)",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 200
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.1"],
+          ["DUT.2", "V1.-"]
+        ]
+      },
+      "controls": {
+        "lux": 0
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "P()",
+          "min": 0.019,
+          "max": 0.021
+        },
+        {
+          "issue": "LDR-OVERVOLTAGE",
+          "present": true
+        },
+        {
+          "issue": "LDR-OVERPOWER",
+          "present": false
+        }
+      ]
+    }
+  ]
+}

@@ -81,6 +81,11 @@ interface Located {
   readonly part: ErcPart;
 }
 
+/** True for a microcontroller's general-purpose pin, whose direction the program sets. */
+function isMcuPin({ pin }: Located): boolean {
+  return pin.functions?.some((f) => MCU_PIN_FUNCTIONS.has(f)) ?? false;
+}
+
 interface Rail {
   /** Volts above the supply's own ground pin. */
   readonly voltage: number;
@@ -377,6 +382,10 @@ const RULES: Record<StaticRuleId, Rule> = {
           // These pairs have rules of their own, with better things to say.
           if (types === 'output|output' || types === 'ground|power_out') continue;
           if (types === 'power_out|power_out') continue;
+          // A microcontroller's pin is an input or an output as the program sets it, so a
+          // sensor's output on it is the normal way to read the sensor. If the program
+          // drives the pin against it, the run reports that from the currents.
+          if (types === 'bidirectional|output' && [a, b].some(isMcuPin)) continue;
           const verdict = pinPairVerdict(a.pin.type, b.pin.type);
           if (verdict === 'ok') continue;
           if (worst === undefined || (verdict === 'error' && worst.verdict === 'warning')) {

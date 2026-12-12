@@ -65,6 +65,8 @@ interface WatchedPin {
   readonly pin: ErcPin;
   readonly part: ErcPart;
   readonly ground: PinRef | undefined;
+  /** The rules the part checks itself, which the generic ones leave alone. */
+  readonly own: ReadonlySet<string>;
   readonly voltage: Smoothed;
   readonly current: Smoothed;
   /** Since when the pin has sat between its logic thresholds, or null. */
@@ -76,6 +78,7 @@ interface WatchedCapacitor {
   readonly positive: ErcPin;
   readonly negative: ErcPin;
   readonly polarised: boolean;
+  readonly own: ReadonlySet<string>;
   readonly across: Smoothed;
 }
 
@@ -100,6 +103,7 @@ export class RuntimeRules {
           pin,
           part,
           ground: pin.type === 'ground' ? undefined : ground,
+          own,
           voltage: new Smoothed(),
           current: new Smoothed(),
           undefinedSince: null,
@@ -131,6 +135,7 @@ export class RuntimeRules {
           positive,
           negative,
           polarised: positive.polarity === 'positive' && negative.polarity === 'negative',
+          own,
           across: new Smoothed(),
         });
       }
@@ -182,12 +187,11 @@ export class RuntimeRules {
   }
 
   private checkPin(time: number, watched: WatchedPin, readings: RuntimeReadings): void {
-    const { pin, part, ground } = watched;
+    const { pin, part, ground, own } = watched;
     const reference = ground === undefined ? 0 : readings.voltage(ground);
     const instant = readings.voltage(pin.ref) - reference;
     const voltage = watched.voltage.update(time, instant);
     const into = watched.current.update(time, readings.current(pin.ref));
-    const own = new Set(part.ownRules ?? []);
     const where = `${part.instanceId} ${pin.name}`;
     const base = { phase: 'runtime' as const, pins: [pin.ref], parts: [part.instanceId] };
 
@@ -301,8 +305,7 @@ export class RuntimeRules {
   }
 
   private checkCapacitor(time: number, watched: WatchedCapacitor, readings: RuntimeReadings): void {
-    const { part, positive, negative, polarised } = watched;
-    const own = new Set(part.ownRules ?? []);
+    const { part, positive, negative, polarised, own } = watched;
     const across = watched.across.update(
       time,
       readings.voltage(positive.ref) - readings.voltage(negative.ref),
