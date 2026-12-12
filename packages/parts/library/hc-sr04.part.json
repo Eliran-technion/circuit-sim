@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.3",
+  "id": "hc-sr04",
+  "version": "1.0.0",
+  "meta": {
+    "name": "HC-SR04 ultrasonic distance sensor",
+    "manufacturer": "Generic",
+    "mpn": "HC-SR04",
+    "category": "sensors",
+    "tags": ["sensor", "ultrasonic", "distance", "hc-sr04", "sonar", "range"],
+    "description": "Ultrasonic ranging module, 2 cm to 4 m. A 10 µs pulse on TRIG starts a measurement; ECHO then stays high for the time the sound takes to return. Set the distance with its control.",
+    "notes": "After a TRIG pulse of at least 8 µs ends, the module waits 250 µs (its 40 kHz burst) and then holds ECHO high for 2 × distance / 343 m/s: 58.3 µs per centimetre, sound in air at 20 °C. The object is ideal: always found, no beam angle, no noise, no 38 ms time-out when nothing is in range. A trigger during a measurement is ignored. Below 4.5 V of supply it does not answer, which is reported. TRIG switches at 0.8 and 2.0 V, so a 3.3 V microcontroller can trigger it; ECHO swings to the module supply (5 V), too much for a 3.3 V input without a divider. The supply draws its working current, 15 mA, as a 333 Ω load."
+  },
+  "controls": [
+    {
+      "id": "distance",
+      "label": "Distance to the object",
+      "type": "slider",
+      "min": 2,
+      "max": 400,
+      "step": 1,
+      "default": 100,
+      "unit": "cm"
+    }
+  ],
+  "pins": [
+    {
+      "id": "VCC",
+      "name": "VCC",
+      "number": "1",
+      "type": "power_in",
+      "position": {
+        "x": 18.69,
+        "y": 18.73
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 6
+      },
+      "operating": {
+        "vMin": 4.5,
+        "vMax": 5.5
+      }
+    },
+    {
+      "id": "TRIG",
+      "name": "Trigger",
+      "number": "2",
+      "type": "input",
+      "position": {
+        "x": 21.23,
+        "y": 18.73
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 6
+      },
+      "logic": {
+        "family": "TTL",
+        "vil": 0.8,
+        "vih": 2
+      }
+    },
+    {
+      "id": "ECHO",
+      "name": "Echo",
+      "number": "3",
+      "type": "output",
+      "position": {
+        "x": 23.77,
+        "y": 18.73
+      },
+      "logic": {
+        "family": "TTL",
+        "rOut": 50
+      }
+    },
+    {
+      "id": "GND",
+      "name": "Ground",
+      "number": "4",
+      "type": "ground",
+      "position": {
+        "x": 26.31,
+        "y": 18.73
+      },
+      "required": true
+    }
+  ],
+  "visual": {
+    "widthMm": 45,
+    "heightMm": 20,
+    "svg": "<svg viewBox='0 0 450 200' xmlns='http://www.w3.org/2000/svg'><rect id='body' x='2' y='2' width='446' height='196' rx='10' fill='#1f5f9e' stroke='#123d66' stroke-width='3'/><circle cx='14' cy='14' r='7' fill='#123d66'/><circle cx='436' cy='14' r='7' fill='#123d66'/><circle cx='14' cy='186' r='7' fill='#123d66'/><circle cx='436' cy='186' r='7' fill='#123d66'/><circle cx='105' cy='95' r='82' fill='#c9ccd0' stroke='#7d838a' stroke-width='4'/><circle cx='105' cy='95' r='64' fill='#2b2e33'/><circle cx='105' cy='95' r='58' fill='none' stroke='#4a4e55' stroke-width='3' stroke-dasharray='4 5'/><circle cx='345' cy='95' r='82' fill='#c9ccd0' stroke='#7d838a' stroke-width='4'/><circle cx='345' cy='95' r='64' fill='#2b2e33'/><circle cx='345' cy='95' r='58' fill='none' stroke='#4a4e55' stroke-width='3' stroke-dasharray='4 5'/><rect x='197' y='22' width='56' height='22' rx='10' fill='#c9ccd0' stroke='#7d838a' stroke-width='2'/><text x='225' y='105' font-family='sans-serif' font-weight='700' font-size='22' text-anchor='middle' fill='#e8eaed'>HC-SR04</text><text x='105' y='192' font-family='sans-serif' font-weight='700' font-size='13' text-anchor='middle' fill='#e8eaed'>T</text><text x='345' y='192' font-family='sans-serif' font-weight='700' font-size='13' text-anchor='middle' fill='#e8eaed'>R</text><rect x='177.9' y='178.3' width='18' height='18' fill='#d4b44a'/><text x='186.9' y='173.3' font-family='sans-serif' font-weight='700' font-size='10' text-anchor='middle' fill='#e8eaed'>Vcc</text><rect x='203.3' y='178.3' width='18' height='18' fill='#d4b44a'/><text x='212.3' y='173.3' font-family='sans-serif' font-weight='700' font-size='10' text-anchor='middle' fill='#e8eaed'>Trig</text><rect x='228.7' y='178.3' width='18' height='18' fill='#d4b44a'/><text x='237.7' y='173.3' font-family='sans-serif' font-weight='700' font-size='10' text-anchor='middle' fill='#e8eaed'>Echo</text><rect x='254.10000000000002' y='178.3' width='18' height='18' fill='#d4b44a'/><text x='263.1' y='173.3' font-family='sans-serif' font-weight='700' font-size='10' text-anchor='middle' fill='#e8eaed'>Gnd</text></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [22.5, 19.6, 12.5],
+          "size": [45, 1.6, 20],
+          "color": "#1f5f9e",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "axis": "y",
+          "center": [10.5, 12.8, 13],
+          "radius": 8,
+          "height": 12,
+          "color": "#c9ccd0",
+          "material": "metal"
+        },
+        {
+          "shape": "cylinder",
+          "axis": "y",
+          "center": [10.5, 6.75, 13],
+          "radius": 6.4,
+          "height": 0.2,
+          "color": "#2b2e33",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "axis": "y",
+          "center": [34.5, 12.8, 13],
+          "radius": 8,
+          "height": 12,
+          "color": "#c9ccd0",
+          "material": "metal"
+        },
+        {
+          "shape": "cylinder",
+          "axis": "y",
+          "center": [34.5, 6.75, 13],
+          "radius": 6.4,
+          "height": 0.2,
+          "color": "#2b2e33",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [22.5, 18.73, 1.25],
+          "size": [10.16, 2.5, 2.5],
+          "color": "#1d1f22",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [18.69, 18.73, 4.5],
+            [18.69, 18.73, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [21.23, 18.73, 4.5],
+            [21.23, 18.73, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [23.77, 18.73, 4.5],
+            [23.77, 18.73, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [26.31, 18.73, 4.5],
+            [26.31, 18.73, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "hybrid",
+    "elements": [
+      {
+        "id": "working",
+        "type": "resistor",
+        "nodes": ["VCC", "GND"],
+        "params": {
+          "r": 333
+        }
+      }
+    ],
+    "language": "js",
+    "source": "// HC-SR04 ultrasonic ranger. A pulse of at least 10 us on TRIG starts a measurement:\n// the module sends its burst (8 cycles of 40 kHz) and then holds ECHO high for as long\n// as the sound takes to reach the object and come back, 58.3 us per centimetre at\n// 343 m/s (air at 20 degrees C). The distance is the \"distance\" control.\nconst SPEED_OF_SOUND = 343; // m/s\nconst BURST = 250e-6; // from the end of the trigger to the rise of ECHO, s\n\nexport default {\n  init(ctx) {\n    const echo = ctx.pin('ECHO');\n    echo.mode('output');\n    echo.write(false);\n    ctx.pin('TRIG').watch({ edge: 'both' });\n    ctx.state.busy = false;\n    ctx.state.risen = null;\n    ctx.state.measurements = 0;\n  },\n  onPinChange(ctx) {\n    const level = ctx.pin('TRIG').read();\n    if (level === true) {\n      ctx.state.risen = ctx.time;\n      return;\n    }\n    if (level !== false || ctx.state.risen === null) return;\n    const width = ctx.time - ctx.state.risen;\n    ctx.state.risen = null;\n    // Too short a trigger, or one during a measurement, is ignored.\n    if (width < 8e-6 || ctx.state.busy) return;\n    // The module needs 5 V: below 4.5 V its transmitter is too weak to range.\n    if (ctx.pin('VCC').voltage < 4.5) return;\n    ctx.state.busy = true;\n    const echo = (2 * ctx.ctl.distance) / 100 / SPEED_OF_SOUND;\n    ctx.after(BURST, (c) => c.pin('ECHO').write(true));\n    ctx.after(BURST + echo, (c) => {\n      c.pin('ECHO').write(false);\n      c.state.busy = false;\n      c.state.measurements += 1;\n    });\n  },\n};"
+  },
+  "rules": [
+    {
+      "id": "SR04-SUPPLY-LOW",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "V('VCC', 'GND') > 1 && V('VCC', 'GND') < 4.5",
+      "title": "Supply too low for the ultrasonic sensor to range",
+      "explanation": "The HC-SR04 has {value} across its supply; below {limit} its transmitter is too weak and it does not answer a trigger.",
+      "suggestion": "Power it from 5 V. With a 3.3 V microcontroller, keep the module on 5 V and divide ECHO down.",
+      "measure": {
+        "expr": "V('VCC', 'GND')",
+        "limit": 4.5,
+        "unit": "V"
+      }
+    },
+    {
+      "id": "SR04-SUPPLY-OVERVOLTAGE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "V('VCC', 'GND') > 6",
+      "title": "Ultrasonic sensor supply above its rating",
+      "explanation": "The HC-SR04 has {value} across its supply; it is built for 5 V and takes {limit} at most.",
+      "suggestion": "Power it from 5 V.",
+      "measure": {
+        "expr": "V('VCC', 'GND')",
+        "limit": 6,
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.01
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "An object at 100 cm gives a 5.83 ms echo, 250 µs after the trigger",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["TRIG", "ECHO"],
+              "source": "// Sends a 15 us trigger pulse at 1 ms and measures the echo pulse that comes back.\nexport default {\n  init(ctx) {\n    const trig = ctx.pin('TRIG');\n    trig.mode('output');\n    trig.write(false);\n    ctx.pin('ECHO').watch({ edge: 'both' });\n    ctx.state.width = 0;\n    ctx.state.delay = 0;\n    ctx.state.rise = null;\n    ctx.after(0.001, (c) => c.pin('TRIG').write(true));\n    ctx.after(0.001015, (c) => {\n      c.pin('TRIG').write(false);\n      c.state.sent = c.time;\n    });\n  },\n  onPinChange(ctx) {\n    const level = ctx.pin('ECHO').read();\n    if (level === true) {\n      ctx.state.rise = ctx.time;\n      ctx.state.delay = ctx.time - ctx.state.sent;\n    } else if (level === false && ctx.state.rise !== null) {\n      ctx.state.width = ctx.time - ctx.state.rise;\n    }\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "G.gnd"],
+          ["DUT.TRIG", "M.TRIG"],
+          ["DUT.ECHO", "M.ECHO"]
+        ]
+      },
+      "runFor": 0.008,
+      "expect": [
+        {
+          "expr": "master.width",
+          "min": 0.00577,
+          "max": 0.00589
+        },
+        {
+          "expr": "master.delay",
+          "min": 0.000245,
+          "max": 0.000255
+        },
+        {
+          "expr": "I('DUT.VCC')",
+          "min": 0.0145,
+          "max": 0.0155
+        },
+        {
+          "issue": "SR04-SUPPLY-LOW",
+          "present": false
+        },
+        {
+          "issue": "SR04-SUPPLY-OVERVOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "An object at 25 cm gives a 1.46 ms echo",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["TRIG", "ECHO"],
+              "source": "// Sends a 15 us trigger pulse at 1 ms and measures the echo pulse that comes back.\nexport default {\n  init(ctx) {\n    const trig = ctx.pin('TRIG');\n    trig.mode('output');\n    trig.write(false);\n    ctx.pin('ECHO').watch({ edge: 'both' });\n    ctx.state.width = 0;\n    ctx.state.delay = 0;\n    ctx.state.rise = null;\n    ctx.after(0.001, (c) => c.pin('TRIG').write(true));\n    ctx.after(0.001015, (c) => {\n      c.pin('TRIG').write(false);\n      c.state.sent = c.time;\n    });\n  },\n  onPinChange(ctx) {\n    const level = ctx.pin('ECHO').read();\n    if (level === true) {\n      ctx.state.rise = ctx.time;\n      ctx.state.delay = ctx.time - ctx.state.sent;\n    } else if (level === false && ctx.state.rise !== null) {\n      ctx.state.width = ctx.time - ctx.state.rise;\n    }\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "G.gnd"],
+          ["DUT.TRIG", "M.TRIG"],
+          ["DUT.ECHO", "M.ECHO"]
+        ]
+      },
+      "controls": {
+        "distance": 25
+      },
+      "runFor": 0.004,
+      "expect": [
+        {
+          "expr": "master.width",
+          "min": 0.00144,
+          "max": 0.00148
+        }
+      ]
+    },
+    {
+      "name": "On a 4 V supply it does not answer, and says why",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 4
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["TRIG", "ECHO"],
+              "source": "// Sends a 15 us trigger pulse at 1 ms and measures the echo pulse that comes back.\nexport default {\n  init(ctx) {\n    const trig = ctx.pin('TRIG');\n    trig.mode('output');\n    trig.write(false);\n    ctx.pin('ECHO').watch({ edge: 'both' });\n    ctx.state.width = 0;\n    ctx.state.delay = 0;\n    ctx.state.rise = null;\n    ctx.after(0.001, (c) => c.pin('TRIG').write(true));\n    ctx.after(0.001015, (c) => {\n      c.pin('TRIG').write(false);\n      c.state.sent = c.time;\n    });\n  },\n  onPinChange(ctx) {\n    const level = ctx.pin('ECHO').read();\n    if (level === true) {\n      ctx.state.rise = ctx.time;\n      ctx.state.delay = ctx.time - ctx.state.sent;\n    } else if (level === false && ctx.state.rise !== null) {\n      ctx.state.width = ctx.time - ctx.state.rise;\n    }\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "G.gnd"],
+          ["DUT.TRIG", "M.TRIG"],
+          ["DUT.ECHO", "M.ECHO"]
+        ]
+      },
+      "runFor": 0.008,
+      "expect": [
+        {
+          "expr": "master.width",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "issue": "SR04-SUPPLY-LOW",
+          "present": true
+        },
+        {
+          "issue": "SR04-SUPPLY-OVERVOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "A 7 V supply is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 7
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["TRIG", "ECHO"],
+              "source": "// Sends a 15 us trigger pulse at 1 ms and measures the echo pulse that comes back.\nexport default {\n  init(ctx) {\n    const trig = ctx.pin('TRIG');\n    trig.mode('output');\n    trig.write(false);\n    ctx.pin('ECHO').watch({ edge: 'both' });\n    ctx.state.width = 0;\n    ctx.state.delay = 0;\n    ctx.state.rise = null;\n    ctx.after(0.001, (c) => c.pin('TRIG').write(true));\n    ctx.after(0.001015, (c) => {\n      c.pin('TRIG').write(false);\n      c.state.sent = c.time;\n    });\n  },\n  onPinChange(ctx) {\n    const level = ctx.pin('ECHO').read();\n    if (level === true) {\n      ctx.state.rise = ctx.time;\n      ctx.state.delay = ctx.time - ctx.state.sent;\n    } else if (level === false && ctx.state.rise !== null) {\n      ctx.state.width = ctx.time - ctx.state.rise;\n    }\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "G.gnd"],
+          ["DUT.TRIG", "M.TRIG"],
+          ["DUT.ECHO", "M.ECHO"]
+        ]
+      },
+      "runFor": 0.001,
+      "expect": [
+        {
+          "issue": "SR04-SUPPLY-OVERVOLTAGE",
+          "present": true
+        },
+        {
+          "issue": "SR04-SUPPLY-LOW",
+          "present": false
+        }
+      ]
+    }
+  ]
+}

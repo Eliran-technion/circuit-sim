@@ -3,16 +3,23 @@
  * with its own self-tests (SPEC 14: "each with self-tests"; SPEC 17: CI validates and
  * self-tests every library part).
  */
-import { describe, expect, it } from 'vitest';
-import { PART_SCHEMA_VERSION, loadPart, runSelfTests } from '../src/index.ts';
+import { afterAll, describe, expect, it } from 'vitest';
+import { PART_SCHEMA_VERSION, loadPart, runSelfTestsAsync } from '../src/index.ts';
 import { libraryFiles, readLibraryPart } from './support/library.ts';
+import { createTestSandbox } from './support/node-sandbox.ts';
 
 const files = libraryFiles();
 const ids = files.map((file) => file.replace('.part.json', ''));
+// One sandbox for every script of the library, as the app has one per simulation.
+const sandbox = createTestSandbox({ callbackBudgetMs: 5000 });
+afterAll(() => {
+  sandbox.dispose();
+});
 
 describe('built-in library', () => {
-  it('holds the parts of milestones M2 to M6', () => {
+  it('holds the parts of milestones M2 to M8', () => {
     expect(ids).toEqual([
+      '74hc595',
       'battery-9v',
       'bench-supply',
       'breadboard-full',
@@ -22,7 +29,10 @@ describe('built-in library', () => {
       'capacitor-electrolytic',
       'diode-1n4007',
       'diode-1n4148',
+      'hc-sr04',
       'inductor',
+      'lcd1602-i2c',
+      'lcd1602',
       'led-5mm-blue',
       'led-5mm-green',
       'led-5mm-red',
@@ -30,12 +40,15 @@ describe('built-in library', () => {
       'led-5mm-yellow',
       'motor-dc',
       'multimeter',
+      'ne555',
       'oscilloscope',
       'potentiometer',
       'push-button-6mm',
       'resistor',
+      'sensor-dht22',
       'signal-generator',
       'slide-switch-spdt',
+      'ssd1306-oled',
       'transistor-2n2222',
       'zener-bzx55c5v1',
     ]);
@@ -60,9 +73,9 @@ describe('built-in library', () => {
       expect(definition.version).toMatch(/^\d+\.\d+\.\d+$/);
     });
 
-    it('passes every one of its self-tests', () => {
+    it('passes every one of its self-tests', { timeout: 60000 }, async () => {
       if (!result.ok) throw new Error('the part did not load');
-      const tests = runSelfTests(result.part);
+      const tests = await runSelfTestsAsync(result.part, sandbox);
       const failures = tests
         .filter((test) => test.status !== 'passed')
         .map(

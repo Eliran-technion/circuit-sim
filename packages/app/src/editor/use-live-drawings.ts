@@ -5,6 +5,7 @@ import { lookupPart } from '../library/catalog.ts';
 import { useEditorStore } from '../state/editor-store.ts';
 import { useSimStore } from '../state/sim-store.ts';
 import { handleIdOf, restingBindings, scopedSelector } from './live.ts';
+import { showScreen } from './screen.ts';
 
 /**
  * Keeps the 2D drawings of the parts showing what their part files say they should
@@ -26,11 +27,13 @@ export function useLiveDrawings(surface: RefObject<SVGSVGElement | null>, projec
         const { controls = [] } = part.definition;
         const modes = Object.entries(part.damage);
         const instrument = part.definition.model.kind === 'instrument';
+        const screen = part.definition.visual.display;
         if (
           part.bindings.length === 0 &&
           controls.length === 0 &&
           modes.length === 0 &&
-          !instrument
+          !instrument &&
+          screen === undefined
         ) {
           continue;
         }
@@ -48,6 +51,15 @@ export function useLiveDrawings(surface: RefObject<SVGSVGElement | null>, projec
           const element = drawing.querySelector(`[id="${instance.instanceId}-${line.id}"]`);
           if (element !== null && element.textContent !== line.text) {
             element.textContent = line.text;
+          }
+        }
+
+        // A part's screen shows what its script drew (SPEC 8.5, `visual.display`).
+        if (screen !== undefined) {
+          const selector = scopedSelector(screen.selector, instance.instanceId);
+          const rect = selector === undefined ? null : drawing.querySelector(selector);
+          if (rect !== null) {
+            showScreen(rect, instance.instanceId, snapshot?.parts[instance.instanceId]?.screen);
           }
         }
 

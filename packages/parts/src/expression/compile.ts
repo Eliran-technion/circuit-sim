@@ -18,6 +18,8 @@ export type Capability =
   | 'controls'
   /** `state.*` */
   | 'state'
+  /** `master.*`: the state of a self-test's scripted test master */
+  | 'master'
   /** `V()`, `I()`, `P()` */
   | 'electrical'
   /** `connected()`, `floating()`, `driven()`, `netHasType()` */
@@ -34,6 +36,8 @@ export interface ExpressionScope {
   readonly prop: Readonly<Record<string, Scalar>>;
   readonly ctl: Readonly<Record<string, Scalar>>;
   readonly state: unknown;
+  /** The `ctx.state` of a self-test's test master. */
+  readonly master: unknown;
   /** Voltage of a pin, relative to `reference` when given, else to its island's 0 V. */
   voltage(pin: string, reference?: string): number;
   /** Current flowing into the part at a pin. */
@@ -82,6 +86,10 @@ export class ExpressionEvaluationError extends Error {
  */
 export class WindowState {
   readonly duration: number;
+  /** The mean after the last sample, as the expression reads it. */
+  mean = 0;
+  /** Why the last sample could not be taken; reported if the expression reads the mean. */
+  failure: Error | undefined = undefined;
   private times: number[] = [];
   private values: number[] = [];
 
@@ -214,6 +222,7 @@ const CAPABILITY_NAMES: Readonly<Record<Capability, string>> = {
   props: 'prop.* values',
   controls: 'ctl.* values',
   state: 'state.* values',
+  master: 'master.* values (only in a self-test with a test master)',
   electrical: 'V(), I() and P()',
   topology: 'connected(), floating(), driven() and netHasType()',
   time: 't()',
@@ -227,6 +236,15 @@ class Compiler {
   readonly controls = new Set<string>();
   readonly uses = new Set<Capability>();
   readonly windowDurations: number[] = [];
+  /**
+   * One per `avg()` / `rms()` call, by slot: takes its sample. All of them run on every
+   * evaluation, before the expression itself, so that a window keeps its history even
+   * while a condition (`&&`, `||`, `? :`) skips the branch it is in.
+   */
+  readonly windowSamplers: ((
+    scope: Partial<ExpressionScope>,
+    windows: readonly WindowState[],
+  ) => void)[] = [];
   private readonly options: CompileOptions;
 
   constructor(options: CompileOptions) {
@@ -289,11 +307,12 @@ class Compiler {
 
   private reference(node: Extract<ExpressionNode, { type: 'reference' }>): Evaluator {
     const [first = '', ...rest] = node.path;
-    if (node.namespace === 'state') {
-      this.use('state', node.column);
+    if (node.namespace === 'state' || node.namespace === 'master') {
+      const namespace = node.namespace;
+      this.use(namespace, node.column);
       const path = node.path;
       return (scope) => {
-        let value: unknown = scope.state;
+        let value: unknown = namespace === 'state' ? scope.state : scope.master;
         for (const key of path) {
           value =
             typeof value === 'object' && value !== null
@@ -475,21 +494,36 @@ class Compiler {
         node.column,
       );
     }
+    // A window takes its slot before the calls inside it, so that sampling in reverse slot
+    // order brings an inner window up to date before an outer one reads it.
     const slot = this.windowDurations.length;
     this.windowDurations.push(durationNode.value);
     const value = this.compile(inner);
     const squared = name === 'rms';
-    return (scope, windows) => {
+    const stateOf = (windows: readonly WindowState[]): WindowState => {
       const state = windows[slot];
       if (state === undefined) {
         throw new ExpressionEvaluationError(`${name}() needs its history, which was not provided`);
       }
-      const sample = toNumber(value(scope, windows), `the first argument of ${name}()`);
-      const mean = state.update(
-        need(scope, 'time', `${name}()`)(),
-        squared ? sample * sample : sample,
-      );
-      return squared ? Math.sqrt(mean) : mean;
+      return state;
+    };
+    this.windowSamplers[slot] = (scope, windows) => {
+      const state = stateOf(windows);
+      try {
+        const sample = toNumber(value(scope, windows), `the first argument of ${name}()`);
+        state.mean = state.update(
+          need(scope, 'time', `${name}()`)(),
+          squared ? sample * sample : sample,
+        );
+        state.failure = undefined;
+      } catch (error) {
+        state.failure = error instanceof Error ? error : new Error(String(error));
+      }
+    };
+    return (_scope, windows) => {
+      const state = stateOf(windows);
+      if (state.failure !== undefined) throw state.failure;
+      return squared ? Math.sqrt(state.mean) : state.mean;
     };
   }
 }
@@ -504,7 +538,16 @@ export class CompiledExpression {
   constructor(source: string, options: CompileOptions) {
     const compiler = new Compiler(options);
     this.source = source;
-    this.evaluator = compiler.compile(parseExpression(source));
+    const tree = compiler.compile(parseExpression(source));
+    const samplers = compiler.windowSamplers;
+    this.evaluator =
+      samplers.length === 0
+        ? tree
+        : (scope, windows) => {
+            for (let slot = samplers.length - 1; slot >= 0; slot--)
+              samplers[slot]?.(scope, windows);
+            return tree(scope, windows);
+          };
     this.windowDurations = compiler.windowDurations;
     this.analysis = {
       pins: compiler.pins,

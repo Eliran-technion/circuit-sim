@@ -2,6 +2,8 @@ import {
   loadPart,
   loadPartFromText,
   runSelfTests,
+  runSelfTestsAsync,
+  type BehaviorSandbox,
   type LoadedPart,
   type PartDefinition,
   type PartError,
@@ -11,6 +13,7 @@ import { create } from 'zustand';
 import { downloadFile } from '../persistence/project-io.ts';
 import { deleteStoredPart, storePart, storedParts } from '../persistence/storage.ts';
 import { zipFiles } from '../persistence/zip.ts';
+import { createScriptSandbox } from '../sim/script-sandbox.ts';
 import { useEditorStore } from '../state/editor-store.ts';
 import {
   catalogEntry,
@@ -66,8 +69,16 @@ function compareVersions(a: string, b: string): number {
 const sameDefinition = (a: PartDefinition, b: PartDefinition): boolean =>
   JSON.stringify(a) === JSON.stringify(b);
 
-/** Checks a part file and works out what adding it would mean. Changes nothing. */
-export function prepareImport(fileName: string, text: string): ImportCandidate {
+/**
+ * Checks a part file and works out what adding it would mean. Changes nothing. With a
+ * sandbox the self-tests of a part with a script run too; without one they are reported
+ * as not run.
+ */
+export async function prepareImport(
+  fileName: string,
+  text: string,
+  sandbox?: BehaviorSandbox,
+): Promise<ImportCandidate> {
   const result = loadPartFromText(text);
   if (!result.ok) {
     return {
@@ -79,7 +90,8 @@ export function prepareImport(fileName: string, text: string): ImportCandidate {
     };
   }
   const { part } = result;
-  const selfTests = runSelfTests(part);
+  const selfTests =
+    sandbox === undefined ? runSelfTests(part) : await runSelfTestsAsync(part, sandbox);
   const failing = selfTests.filter((test) => test.status === 'failed' || test.status === 'error');
   const existing = catalogEntry(part.definition.id);
   let conflict: Conflict | undefined;
@@ -295,6 +307,21 @@ export const useImportStore = create<ImportState>()((set, get) => ({
 /** Reads files the user chose or dropped, and puts what they hold in front of the user. */
 export async function importFiles(files: Iterable<File>): Promise<void> {
   const candidates: ImportCandidate[] = [];
+  // One script thread for the self-tests of the whole batch, gone when they are done.
+  const sandbox = createScriptSandbox();
+  try {
+    await prepareAll(files, candidates, sandbox);
+  } finally {
+    sandbox?.dispose();
+  }
+  if (candidates.length > 0) useImportStore.getState().enqueue(candidates);
+}
+
+async function prepareAll(
+  files: Iterable<File>,
+  candidates: ImportCandidate[],
+  sandbox: BehaviorSandbox | undefined,
+): Promise<void> {
   for (const file of files) {
     let text: string;
     try {
@@ -315,7 +342,6 @@ export async function importFiles(files: Iterable<File>): Promise<void> {
       });
       continue;
     }
-    candidates.push(prepareImport(file.name, text));
+    candidates.push(await prepareImport(file.name, text, sandbox));
   }
-  if (candidates.length > 0) useImportStore.getState().enqueue(candidates);
 }

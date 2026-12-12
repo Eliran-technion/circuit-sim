@@ -15,7 +15,7 @@ export class ExpressionSyntaxError extends Error {
   }
 }
 
-export type Namespace = 'prop' | 'ctl' | 'state';
+export type Namespace = 'prop' | 'ctl' | 'state' | 'master';
 export type UnaryOperator = '-' | '+' | '!';
 export type BinaryOperator =
   '+' | '-' | '*' | '/' | '%' | '<' | '<=' | '>' | '>=' | '==' | '!=' | '&&' | '||';
@@ -134,7 +134,7 @@ const PRECEDENCE: readonly (readonly BinaryOperator[])[] = [
   ['*', '/', '%'],
 ];
 
-const NAMESPACES: readonly string[] = ['prop', 'ctl', 'state'];
+const NAMESPACES: readonly string[] = ['prop', 'ctl', 'state', 'master'];
 
 class Parser {
   private readonly tokens: Token[];

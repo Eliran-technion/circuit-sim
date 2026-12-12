@@ -264,7 +264,20 @@ export interface DamageMode {
 
 export type SelfTestPart =
   | { ref: string; primitive: string; params?: Record<string, ParamValue> }
-  | { ref: string; self: true; props?: Record<string, Scalar> };
+  | { ref: string; self: true; props?: Record<string, Scalar> }
+  | { ref: string; master: SelfTestMaster };
+
+/**
+ * A scripted test master (since 1.3): drives and reads the part under test through its
+ * pins, as a microcontroller would. Its pins are logic pins on a supply of `volts`
+ * (default 5 V), thresholds 0.3 and 0.7 of it, 25 Ω output resistance. Its `ctx.state`
+ * is read in expectations as `master.*`.
+ */
+export interface SelfTestMaster {
+  pins: string[];
+  volts?: number;
+  source: string;
+}
 
 export type SelfTestExpectation =
   { expr: string; min?: number; max?: number } | { issue: string; present: boolean };

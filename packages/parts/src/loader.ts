@@ -29,7 +29,13 @@ import { childPath, didYouMean, quotedList, type PartError } from './validation/
 import { SchemaValidator, type JsonSchema } from './validation/json-schema.ts';
 import { stripJsonComments } from './validation/comments.ts';
 import { findJsonSyntaxProblem } from './validation/json-syntax.ts';
-import { parseSvg, selectorProblem, type SvgDocument } from './validation/svg.ts';
+import {
+  parseSelector,
+  parseSvg,
+  selectElements,
+  selectorProblem,
+  type SvgDocument,
+} from './validation/svg.ts';
 
 /** One primitive of a part's model, checked and with its expressions compiled. */
 export interface LoadedElement {
@@ -88,18 +94,26 @@ export interface LoadedPart {
   readonly traces: readonly Measurement[];
   /** The behavior script, when the part has one. */
   readonly script: string | undefined;
+  /** Where `visual.display` is drawn, for a part with a screen. */
+  readonly screen?: ScreenArea;
+}
+
+/** A part's screen: its rectangle in the drawing, in millimetres from the top-left corner. */
+export interface ScreenArea {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
 }
 
 /**
- * Why a part cannot be simulated by this build, or undefined when it can. A part whose
- * model is primitives only can: a sub-circuit, or an instrument without a script.
+ * Why a part cannot be simulated by this build, or undefined when it can: every kind but
+ * a microcontroller board (milestone M9). A part with a script needs a sandbox to run it.
  */
 export function unsupportedReason(part: LoadedPart): string | undefined {
-  const { kind } = part.definition.model;
-  if (kind === 'subcircuit' || kind === 'breadboard') return undefined;
-  if (kind === 'instrument' && part.script === undefined) return undefined;
-  if (kind === 'mcu') return 'Microcontroller boards are not simulated in this build yet.';
-  return 'Parts driven by a script are not simulated in this build yet.';
+  return part.definition.model.kind === 'mcu'
+    ? 'Microcontroller boards are not simulated in this build yet.'
+    : undefined;
 }
 
 export type LoadResult =
@@ -148,6 +162,8 @@ const LIMIT: readonly Capability[] = ['props', 'controls'];
 export const SELF_TEST_CAPABILITIES: readonly Capability[] = [
   'props',
   'controls',
+  'state',
+  'master',
   'electrical',
   'time',
   'window',
@@ -793,9 +809,61 @@ function loadModel(checker: Checker): {
 
 // ----- drawing -----------------------------------------------------------------------------
 
+/**
+ * The rectangle a screen is drawn in: `visual.display.selector` must pick one `<rect>` of
+ * the drawing, with a size and without a transform, so that the picture can be placed
+ * on it in 2D and in 3D alike.
+ */
+function screenArea(checker: Checker, selector: string): ScreenArea | undefined {
+  const path = 'visual.display.selector';
+  const svg = checker.svg;
+  if (svg === undefined) return undefined;
+  const problem = selectorProblem(svg, selector);
+  if (problem !== undefined) {
+    checker.error(path, problem);
+    return undefined;
+  }
+  const parsed = parseSelector(selector);
+  const picked = parsed === undefined ? [] : selectElements(svg, parsed);
+  const [rect] = picked;
+  if (picked.length !== 1 || rect?.tag !== 'rect') {
+    checker.error(
+      path,
+      `must pick exactly one <rect> of the drawing, the area the screen is drawn in; it picks ${picked.length === 1 ? `a <${rect?.tag ?? ''}>` : `${String(picked.length)} elements`}`,
+    );
+    return undefined;
+  }
+  const number = (name: string, fallback: number): number => {
+    const text = rect.attributes[name];
+    return text === undefined ? fallback : Number(text);
+  };
+  const [minX, minY, viewWidth, viewHeight] = svg.viewBox;
+  const x = number('x', 0);
+  const y = number('y', 0);
+  const width = number('width', Number.NaN);
+  const height = number('height', Number.NaN);
+  if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
+    checker.error(path, 'the <rect> of the screen needs x, y, width and height as plain numbers');
+    return undefined;
+  }
+  if (rect.attributes.transform !== undefined) {
+    checker.error(path, 'the <rect> of the screen must not have a transform');
+    return undefined;
+  }
+  const scaleX = checker.part.visual.widthMm / viewWidth;
+  const scaleY = checker.part.visual.heightMm / viewHeight;
+  return {
+    x: (x - minX) * scaleX,
+    y: (y - minY) * scaleY,
+    width: width * scaleX,
+    height: height * scaleY,
+  };
+}
+
 function checkVisual(checker: Checker): {
   bindings: { binding: VisualBinding; expr: CompiledExpression }[];
   solidBindings: { binding: SolidBinding; expr: CompiledExpression }[];
+  screen: ScreenArea | undefined;
 } {
   const { visual } = checker.part;
   const result = parseSvg(visual.svg);
@@ -821,9 +889,8 @@ function checkVisual(checker: Checker): {
     const expr = checker.compile(binding.expr, `${path}.expr`, BINDING);
     if (expr !== undefined) bindings.push({ binding, expr });
   });
-  if (visual.display !== undefined) {
-    checker.selector(visual.display.selector, 'visual.display.selector');
-  }
+  const screen =
+    visual.display === undefined ? undefined : screenArea(checker, visual.display.selector);
 
   const solidBindings: { binding: SolidBinding; expr: CompiledExpression }[] = [];
   const model3d = visual.model3d;
@@ -860,7 +927,7 @@ function checkVisual(checker: Checker): {
       if (expr !== undefined) solidBindings.push({ binding, expr });
     });
   }
-  return { bindings, solidBindings };
+  return { bindings, solidBindings, screen };
 }
 
 // ----- rules and damage --------------------------------------------------------------------
@@ -948,6 +1015,8 @@ export function selfTestPins(part: PartDefinition, test: SelfTest): Map<string, 
         entry.ref,
         part.pins.map((pin) => pin.id),
       );
+    } else if ('master' in entry) {
+      pins.set(entry.ref, entry.master.pins);
     } else if (entry.primitive === 'ground') {
       pins.set(entry.ref, ['gnd']);
     } else {
@@ -988,9 +1057,32 @@ function checkSelfTests(checker: Checker, ruleIds: ReadonlySet<string>): void {
       );
     }
     const selfRef = selves[0]?.ref ?? 'DUT';
+    const masters = parts.filter((entry) => 'master' in entry);
+    if (masters.length > 1) {
+      checker.error(
+        `${path}.circuit.parts`,
+        `a self-test has one test master at most, found ${masters.length}`,
+      );
+    }
 
     parts.forEach((entry, position) => {
       const at = `${path}.circuit.parts[${position}]`;
+      if ('master' in entry) {
+        checker.since('1.3', `${at}.master`, 'a test master');
+        if (!/\bexport\s+default\b/.test(entry.master.source)) {
+          checker.error(
+            `${at}.master.source`,
+            'a test master is a behavior script: it must contain "export default { ... }" with its callbacks',
+          );
+        }
+        if (/\bimport\b/.test(entry.master.source)) {
+          checker.error(
+            `${at}.master.source`,
+            'a script must not contain the word "import": it cannot load other code',
+          );
+        }
+        return;
+      }
       if ('self' in entry) {
         for (const [name, value] of Object.entries(entry.props ?? {})) {
           const property = checker.part.properties?.find((candidate) => candidate.id === name);
@@ -1160,7 +1252,7 @@ export function loadPart(input: unknown): LoadResult {
       'must be empty or a web address starting with http:// or https://',
     );
   }
-  const { bindings, solidBindings } = checkVisual(checker);
+  const { bindings, solidBindings, screen } = checkVisual(checker);
   checkProperties(checker);
   checkControls(checker);
   checkPins(checker);
@@ -1187,6 +1279,7 @@ export function loadPart(input: unknown): LoadResult {
       readouts,
       traces,
       script,
+      ...(screen === undefined ? {} : { screen }),
     },
   };
 }

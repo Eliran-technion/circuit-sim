@@ -6,7 +6,7 @@ import {
   formatPartError,
   formatQuantity,
   loadPartFromText,
-  runSelfTests,
+  runSelfTestsAsync,
   type LoadedPart,
   type PartError,
   type PartPin,
@@ -121,10 +121,16 @@ async function checkFile(file: string, sandbox: BehaviorSandbox): Promise<Checke
       });
     }
   }
-  return { file, part, errors, warnings: loaded.warnings, tests: runSelfTests(part) };
+  return {
+    file,
+    part,
+    errors,
+    warnings: loaded.warnings,
+    tests: await runSelfTestsAsync(part, sandbox),
+  };
 }
 
-/** A test of a part this build cannot simulate yet (a script, a board) is skipped, not failed. */
+/** A test of a part this build cannot simulate yet (a board) is skipped, not failed. */
 function testsPassed(checked: Checked): boolean {
   return checked.tests.every((test) => test.status === 'passed' || test.status === 'unsupported');
 }

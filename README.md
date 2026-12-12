@@ -8,7 +8,10 @@ The full product and technical specification is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Status
 
-Milestone **M7** — parts of your own: import a `.part.json` (from the library or by dropping it
+Milestone **M8** — parts with a script: a 555 timer, a shift register, a temperature and
+humidity sensor, an ultrasonic distance sensor, an OLED and two character LCDs, whose
+behaviour runs in a sandbox and talks I2C, SPI or its own protocol over real pin voltages;
+screens show in 2D and 3D. Before that, **M7** — parts of your own: import a `.part.json` (from the library or by dropping it
 on the window), see its pins, ratings, rules and self-test results before adding it, and manage
 it in the library. The format is documented for authors in
 [docs/COMPONENT_FORMAT.md](docs/COMPONENT_FORMAT.md), with a checklist and six commented
@@ -19,7 +22,7 @@ the bench in the 2D or the 3D view and its wiring is checked as you draw it: an 
 resistor, a part in backwards, a wire that leads nowhere are marked on the bench and explained
 under Problems, with numbers and a way to fix them. Press Run and the circuit is simulated in
 real time; a part that is overloaded for too long is destroyed, as a real one would be, and the
-panel says what did it. Still to come: digital and scripted parts (M8) and microcontrollers (M9). Progress notes for each milestone are in
+panel says what did it. Still to come: microcontrollers (M9). Progress notes for each milestone are in
 [docs/progress/](docs/progress/).
 
 ## Start

@@ -1,0 +1,523 @@
+{
+  "schemaVersion": "1.3",
+  "id": "lcd1602-i2c",
+  "version": "1.0.0",
+  "meta": {
+    "name": "LCD 16×2 character display with I2C backpack",
+    "manufacturer": "Generic",
+    "mpn": "1602A + PCF8574",
+    "category": "displays",
+    "tags": ["display", "lcd", "16x2", "1602", "i2c", "pcf8574", "hd44780"],
+    "description": "The 16×2 character LCD with a PCF8574 I2C backpack at address 0x27: four wires instead of sixteen, as used with the LiquidCrystal_I2C library.",
+    "notes": "The PCF8574 lines drive the LCD as on the common backpack: P0 RS, P1 RW, P2 E, P3 backlight, P4-P7 D4-D7, so the LCD runs in 4-bit mode. The LCD is the same HD44780 model as the parallel LCD of the library, with its timing; since the bytes of one I2C transfer arrive together at its end and each strobe of E takes two bytes, only the long waits (15 ms after power-up, 1.52 ms after clear and home) are checked. Contrast is the backpack trimmer, set with its control. The address is fixed at 0x27 (the A0-A2 jumpers and the 0x3F PCF8574A version are not modelled); reading the port returns what was last written. The board has 4.7 kΩ pull-ups on SDA and SCL. Supply current: 1.5 mA for the controller, plus about 20 mA for the backlight while it is on."
+  },
+  "controls": [
+    {
+      "id": "contrast",
+      "label": "Contrast trimmer",
+      "type": "knob",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 60,
+      "unit": "%"
+    }
+  ],
+  "pins": [
+    {
+      "id": "GND",
+      "name": "Ground",
+      "number": "1",
+      "type": "ground",
+      "position": {
+        "x": 1.5,
+        "y": 12.19
+      },
+      "required": true
+    },
+    {
+      "id": "VCC",
+      "name": "VCC",
+      "number": "2",
+      "type": "power_in",
+      "position": {
+        "x": 1.5,
+        "y": 14.73
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 7
+      },
+      "operating": {
+        "vMin": 4.5,
+        "vMax": 5.5
+      }
+    },
+    {
+      "id": "SDA",
+      "name": "I2C data",
+      "number": "3",
+      "type": "bidirectional",
+      "position": {
+        "x": 1.5,
+        "y": 17.27
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "functions": ["I2C SDA"],
+      "logic": {
+        "family": "PCF8574",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC",
+        "rOut": 50
+      }
+    },
+    {
+      "id": "SCL",
+      "name": "I2C clock",
+      "number": "4",
+      "type": "input",
+      "position": {
+        "x": 1.5,
+        "y": 19.81
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "functions": ["I2C SCL"],
+      "logic": {
+        "family": "PCF8574",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC"
+      }
+    }
+  ],
+  "visual": {
+    "widthMm": 80,
+    "heightMm": 36,
+    "svg": "<svg viewBox='0 0 800 360' xmlns='http://www.w3.org/2000/svg'><rect id='body' x='2' y='2' width='796' height='356' rx='10' fill='#2a6b3a' stroke='#18432a' stroke-width='3'/><circle cx='22' cy='22' r='13' fill='#18432a'/><circle cx='778' cy='22' r='13' fill='#18432a'/><circle cx='22' cy='338' r='13' fill='#18432a'/><circle cx='778' cy='338' r='13' fill='#18432a'/><rect x='40' y='70' width='720' height='220' rx='6' fill='#17191c'/><rect x='60' y='90' width='680' height='180' fill='#5c6b2a'/><rect id='backlight' x='60' y='90' width='680' height='180' fill='#b9d64a' opacity='0'/><rect id='screen' x='80' y='120' width='640' height='120' fill='none'/><rect x='0' y='112' width='34' height='100' rx='3' fill='#1f2a44'/><rect x='6' y='112.9' width='18' height='18' fill='#d4b44a'/><text x='29' y='125.9' font-family='sans-serif' font-weight='700' font-size='9' fill='#e8eaed'>GND</text><rect x='6' y='138.3' width='18' height='18' fill='#d4b44a'/><text x='29' y='151.3' font-family='sans-serif' font-weight='700' font-size='9' fill='#e8eaed'>VCC</text><rect x='6' y='163.7' width='18' height='18' fill='#d4b44a'/><text x='29' y='176.7' font-family='sans-serif' font-weight='700' font-size='9' fill='#e8eaed'>SDA</text><rect x='6' y='189.1' width='18' height='18' fill='#d4b44a'/><text x='29' y='202.1' font-family='sans-serif' font-weight='700' font-size='9' fill='#e8eaed'>SCL</text></svg>",
+    "display": {
+      "widthPx": 96,
+      "heightPx": 18,
+      "selector": "#screen"
+    },
+    "placement": {
+      "breadboard": false,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#backlight",
+        "attr": "opacity",
+        "expr": "state.backlight == 1 ? 1 : 0"
+      }
+    ],
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [40, 18, 9.3],
+          "size": [80, 36, 1.6],
+          "color": "#2a6b3a",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [40, 18, 13.1],
+          "size": [72, 22, 6],
+          "color": "#17191c",
+          "material": "metal"
+        },
+        {
+          "id": "glass",
+          "shape": "box",
+          "center": [40, 18, 16.2],
+          "size": [68, 18, 0.2],
+          "color": "#9cb83c",
+          "material": "glass"
+        },
+        {
+          "shape": "box",
+          "center": [12, 18, 4.3],
+          "size": [20, 30, 7],
+          "color": "#1f2a44",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [2.6, 16, 4],
+          "size": [2.5, 10.16, 2.5],
+          "color": "#1d1f22",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.8, 12.19, 4],
+            [1.5, 12.19, 4]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.8, 14.73, 4],
+            [1.5, 14.73, 4]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.8, 17.27, 4],
+            [1.5, 17.27, 4]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.8, 19.81, 4],
+            [1.5, 19.81, 4]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        }
+      ],
+      "pinHeights": {
+        "GND": 4,
+        "VCC": 4,
+        "SDA": 4,
+        "SCL": 4
+      },
+      "bindings": [
+        {
+          "solid": "glass",
+          "property": "emissive",
+          "expr": "state.backlight == 1 ? 1 : 0"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "hybrid",
+    "elements": [
+      {
+        "id": "pullSda",
+        "type": "resistor",
+        "nodes": ["VCC", "SDA"],
+        "params": {
+          "r": 4700
+        }
+      },
+      {
+        "id": "pullScl",
+        "type": "resistor",
+        "nodes": ["VCC", "SCL"],
+        "params": {
+          "r": 4700
+        }
+      },
+      {
+        "id": "logic",
+        "type": "resistor",
+        "nodes": ["VCC", "GND"],
+        "params": {
+          "r": 3300
+        }
+      },
+      {
+        "id": "blR",
+        "type": "resistor",
+        "nodes": ["VCC", "bl"],
+        "params": {
+          "r": "state.backlight == 1 ? 100 : 1000000000"
+        }
+      },
+      {
+        "id": "blLed",
+        "type": "diode",
+        "nodes": ["bl", "GND"],
+        "params": {
+          "is": 3.2e-19,
+          "n": 3,
+          "rs": 10
+        }
+      }
+    ],
+    "language": "js",
+    "source": "// HD44780-compatible LCD controller, 16 x 2: its instructions, display and character RAM,\n// an original 5 x 7 font for printable ASCII (plus the degree sign at 0xDF and a full\n// block at 0xFF; the Japanese characters of the real ROM are not drawn), and its timing:\n// an instruction sent while the previous one is still being executed is lost.\nconst FONT = '00000004444404aa00000aavavaa4fke5u4op248j3cik8lid44800002488842842224804lel40044v4400000c48000v00000000cc01248g0ehjlphe4c4444eeh1248vv2421he26aiv22vgu11he68guhhev124888ehhehheehhf12c0cc0cc00cc0c48248g84200v0v008421248eh12404eh1dlleehhvhhhuhhuhhuehggghesihhhisvgguggvvggugggehgnhhfhhhvhhhe44444e72222ichikokihggggggvhrllhhhhhpljhhehhhhheuhhugggehhhliduhhukihfgge11uv444444hhhhhhehhhhha4hhhlllahha4ahhhha4444v1248gve88888e0g84210e22222e4ah0000000000v842000000e1fhfggmphhu00egghe11djhhf00ehvge698s8880fhhf1eggmphhh40c444e20622icggikokic44444e00qllhh00mphhh00ehhhe00uhugg00djf1100mpggg00ege1u88s889600hhhjd00hhha400hhlla00ha4ah00hhf1e00v248v24484424444444844244800di000';\nconst COLUMNS = 16;\nconst CELL_W = 6;\nconst CELL_H = 9;\nconst lcd = {\n  ddram: new Array(128).fill(0x20), cgram: new Array(64).fill(0), ac: 0, toCgram: false,\n  increment: true, shiftOnWrite: false, on: false, cursor: false, blink: false, offset: 0,\n  twoLines: false, eightBit: true, initialized: false, busyUntil: 0, nibble: null,\n};\nlet lastPicture = '';\n\nfunction glyph(code) {\n  if (code < 16) {\n    const base = (code & 7) * 8;\n    return lcd.cgram.slice(base, base + 8);\n  }\n  let rows = '0000000';\n  if (code >= 0x20 && code <= 0x7e) rows = FONT.slice((code - 0x20) * 7, (code - 0x20) * 7 + 7);\n  else if (code === 0xdf) rows = 'cic0000';\n  else if (code === 0xff) rows = 'vvvvvvv';\n  const glyphRows = Array.from(rows, (digit) => parseInt(digit, 32));\n  glyphRows.push(0);\n  return glyphRows;\n}\n\nfunction addressOf(row, column) {\n  const start = row === 0 ? 0 : 0x40;\n  return start + ((column + lcd.offset) % 40 + 40) % 40;\n}\n\nfunction textOf(row) {\n  let text = '';\n  for (let column = 0; column < COLUMNS; column++) {\n    const code = lcd.ddram[addressOf(row, column)];\n    text += code >= 0x20 && code <= 0x7e ? String.fromCharCode(code) : ' ';\n  }\n  return text;\n}\n\nfunction render(ctx, drive, blinkPhase) {\n  const pixels = ctx.display.buffer;\n  // How dark a pixel turns depends on the voltage across the liquid crystal: the supply\n  // minus the contrast voltage V0 (an approximation of the usual 5 V modules).\n  const on = Math.max(0, Math.min(1, (drive - 3.0) / 1.0));\n  const ghost = Math.max(0, Math.min(0.35, (drive - 4.3) / 1.5));\n  const picture = [];\n  for (let row = 0; row < 2; row++) {\n    for (let column = 0; column < COLUMNS; column++) {\n      let rows;\n      if (!lcd.initialized) {\n        // Before it is set up, a powered module shows its first line as solid blocks.\n        rows = row === 0 ? [31, 31, 31, 31, 31, 31, 31, 31] : [0, 0, 0, 0, 0, 0, 0, 0];\n      } else if (!lcd.on || (row === 1 && !lcd.twoLines)) {\n        rows = [0, 0, 0, 0, 0, 0, 0, 0];\n      } else {\n        const address = addressOf(row, column);\n        rows = glyph(lcd.ddram[address]).slice();\n        if (!lcd.toCgram && address === lcd.ac) {\n          if (lcd.cursor) rows[7] = 31;\n          if (lcd.blink && blinkPhase) rows = [31, 31, 31, 31, 31, 31, 31, 31];\n        }\n      }\n      picture.push(rows.join(','));\n      for (let y = 0; y < CELL_H; y++) {\n        for (let x = 0; x < CELL_W; x++) {\n          const inside = x < 5 && y < 8;\n          const lit = inside && ((rows[y] >> (4 - x)) & 1) === 1;\n          const i = ((row * CELL_H + y) * COLUMNS * CELL_W + column * CELL_W + x) * 4;\n          const alpha = !inside ? 0 : lit ? on : ghost;\n          pixels[i] = 22;\n          pixels[i + 1] = 34;\n          pixels[i + 2] = 12;\n          pixels[i + 3] = Math.round(alpha * 255);\n        }\n      }\n    }\n  }\n  const key = picture.join('|') + '/' + on.toFixed(2) + '/' + ghost.toFixed(2);\n  if (key !== lastPicture) {\n    lastPicture = key;\n    ctx.display.flush();\n  }\n}\n\nfunction publish(ctx) {\n  ctx.state.displayOn = lcd.on ? 1 : 0;\n  ctx.state.address = lcd.ac;\n  ctx.state.cell0 = lcd.ddram[0];\n  ctx.state.cell1 = lcd.ddram[1];\n  ctx.state.line1 = textOf(0);\n  ctx.state.line2 = textOf(1);\n  ctx.state.fourBit = lcd.eightBit ? 0 : 1;\n}\n\nfunction moveCursor(step) {\n  if (lcd.toCgram) {\n    lcd.ac = (lcd.ac + step + 64) % 64;\n  } else if (lcd.twoLines) {\n    // Two lines: 0x00-0x27, then 0x40-0x67.\n    let next = lcd.ac + step;\n    if (next === 0x28) next = 0x40;\n    else if (next === 0x68) next = 0x00;\n    else if (next === 0x3f) next = 0x27;\n    else if (next === -1) next = 0x67;\n    lcd.ac = next;\n  } else {\n    lcd.ac = (lcd.ac + step + 80) % 80;\n  }\n}\n\nfunction warnBusy(ctx) {\n  ctx.raise({\n    ruleId: 'LCD-WRITE-WHILE-BUSY',\n    severity: 'warning',\n    title: 'The LCD was sent an instruction while it was still busy',\n    explanation:\n      'The controller takes 37 us for most instructions and 1.52 ms to clear the display or return home, and 15 ms to start after power-up. An instruction that arrives sooner is lost, so text goes missing or lands in the wrong place.',\n    suggestion: 'Wait after each instruction (the LiquidCrystal library does), or read the busy flag before sending the next one.',\n  });\n}\n\n// One instruction (rs 0) or one character (rs 1), as eight bits.\nfunction execute(ctx, rs, byte) {\n  if (ctx.time < lcd.busyUntil) {\n    warnBusy(ctx);\n    return;\n  }\n  let busy = SHORT_BUSY;\n  if (rs === 1) {\n    if (lcd.toCgram) lcd.cgram[lcd.ac & 63] = byte & 31;\n    else lcd.ddram[lcd.ac & 127] = byte;\n    moveCursor(lcd.increment ? 1 : -1);\n    if (lcd.shiftOnWrite && !lcd.toCgram) lcd.offset += lcd.increment ? 1 : -1;\n  } else if (byte & 0x80) {\n    lcd.toCgram = false;\n    lcd.ac = byte & 0x7f;\n  } else if (byte & 0x40) {\n    lcd.toCgram = true;\n    lcd.ac = byte & 0x3f;\n  } else if (byte & 0x20) {\n    lcd.eightBit = (byte & 0x10) !== 0;\n    lcd.twoLines = (byte & 0x08) !== 0;\n    lcd.initialized = true;\n    lcd.nibble = null;\n  } else if (byte & 0x10) {\n    const display = (byte & 0x08) !== 0;\n    const right = (byte & 0x04) !== 0;\n    if (display) lcd.offset += right ? -1 : 1;\n    else moveCursor(right ? 1 : -1);\n  } else if (byte & 0x08) {\n    lcd.on = (byte & 0x04) !== 0;\n    lcd.cursor = (byte & 0x02) !== 0;\n    lcd.blink = (byte & 0x01) !== 0;\n  } else if (byte & 0x04) {\n    lcd.increment = (byte & 0x02) !== 0;\n    lcd.shiftOnWrite = (byte & 0x01) !== 0;\n  } else if (byte & 0x02) {\n    lcd.ac = 0;\n    lcd.toCgram = false;\n    lcd.offset = 0;\n    busy = 1.52e-3;\n  } else if (byte & 0x01) {\n    lcd.ddram.fill(0x20);\n    lcd.ac = 0;\n    lcd.toCgram = false;\n    lcd.offset = 0;\n    lcd.increment = true;\n    busy = 1.52e-3;\n  }\n  lcd.busyUntil = ctx.time + busy;\n  publish(ctx);\n}\n\n// A falling edge of E with RW low: the bus is taken in, as a byte or as half of one.\nfunction strobe(ctx, rs, high, low) {\n  if (lcd.eightBit) {\n    execute(ctx, rs, (high << 4) | low);\n    // In 8-bit mode the 4-bit set-up sequence (0x3, 0x3, 0x3, 0x2 on D7-D4) also works,\n    // since D3-D0 are not looked at for a function set.\n    return;\n  }\n  if (lcd.nibble === null) {\n    lcd.nibble = high;\n  } else {\n    const byte = (lcd.nibble << 4) | high;\n    lcd.nibble = null;\n    execute(ctx, rs, byte);\n  }\n}\n\n// What a read (RW high) puts on the bus: the busy flag and address, or data.\nfunction readValue(ctx, rs) {\n  if (rs === 0) return (ctx.time < lcd.busyUntil ? 0x80 : 0) | (lcd.ac & 0x7f);\n  const value = lcd.toCgram ? lcd.cgram[lcd.ac & 63] : lcd.ddram[lcd.ac & 127];\n  return value;\n}\n\nfunction refresh(ctx) {\n  const blinkPhase = Math.floor(ctx.time / 0.4096) % 2 === 0;\n  render(ctx, contrastVoltage(ctx), blinkPhase);\n}\n\n// The backpack's PCF8574: each byte written sets its eight lines. P0 = RS, P1 = RW,\n// P2 = E, P3 = backlight, P4-P7 = D4-D7 of the LCD, which is wired in 4-bit mode.\nlet port = 0xff;\n// Each strobe of E takes two I2C bytes, at least 45 us even at 400 kHz, so the 37 us of\n// an ordinary instruction cannot be beaten over I2C. The bytes of one I2C transfer\n// arrive together, at its end, so only the long waits (power-up, clear, home) are checked.\nconst SHORT_BUSY = 0;\n\nfunction contrastVoltage(ctx) {\n  // The backpack's trimmer, in percent of the way to full contrast.\n  return 3.0 + (2.0 * ctx.ctl.contrast) / 100;\n}\n\nfunction setPort(ctx, value) {\n  const before = port;\n  port = value & 0xff;\n  ctx.state.backlight = (port & 0x08) !== 0 ? 1 : 0;\n  const fell = (before & 0x04) !== 0 && (port & 0x04) === 0;\n  if (fell && (port & 0x02) === 0) {\n    // E fell with RW low: D4-D7 carry a nibble (D0-D3 are not wired).\n    strobe(ctx, port & 0x01, (port >> 4) & 15, 0);\n  }\n}\n\nexport default {\n  init(ctx) {\n    lcd.busyUntil = 0.015;\n    const address = String(ctx.prop.address) === '0x3F' ? 0x3f : 0x27;\n    ctx.state.backlight = 1;\n    ctx.i2c.device(address, {\n      onWrite(byte) {\n        setPort(ctx, byte);\n      },\n      onRead() {\n        return port;\n      },\n    });\n    publish(ctx);\n    refresh(ctx);\n    ctx.setTickPeriod(0.05);\n  },\n  onControl(ctx) {\n    refresh(ctx);\n  },\n  tick(ctx) {\n    refresh(ctx);\n  },\n};"
+  },
+  "rules": [
+    {
+      "id": "LCD-SUPPLY-OVERVOLTAGE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "V('VCC', 'GND') > 7",
+      "title": "LCD supply above its absolute maximum",
+      "explanation": "The LCD module has {value} across its supply; the HD44780 and PCF8574 are rated for {limit} at most.",
+      "suggestion": "Power the LCD from 5 V.",
+      "measure": {
+        "expr": "V('VCC', 'GND')",
+        "limit": 7,
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.01
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "At 0x27 it shows \"Hi\" with the backlight on",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["SDA", "SCL"],
+              "volts": 5,
+              "source": "// Talks to the LCD through its I2C backpack the way the usual library does.\nexport default {\n  init(ctx) {\n    const bus = ctx.i2c.master({ frequency: 100000 });\n    const light = 1 ? 0x08 : 0;\n    const queue = [[[light], 0.02]];\n    const nibble = (rs, value, wait) => {\n      const port = (value << 4) | light | rs;\n      queue.push([[port | 0x04, port], wait]);\n    };\n    const byte = (rs, value, wait = 100e-6) => {\n      nibble(rs, value >> 4, 0);\n      nibble(rs, value & 15, wait);\n    };\n    nibble(0, 3, 0.0045);\n    nibble(0, 3, 150e-6);\n    nibble(0, 3, 150e-6);\n    nibble(0, 2, 150e-6);\n    byte(0, 0x28);\n    byte(0, 0x0c);\n    byte(0, 0x01, 0.002);\n    byte(0, 0x06);\n    for (const ch of \"Hi\") byte(1, ch.charCodeAt(0));\n    ctx.state.ack = 1;\n    const next = (c) => {\n      const item = queue.shift();\n      if (item === undefined) {\n        c.state.done = 1;\n        return;\n      }\n      bus.write(0x27, item[0], (ack) => {\n        if (!ack) c.state.ack = 0;\n        if (item[1] > 0) c.after(item[1], next);\n        else next(c);\n      });\n    };\n    ctx.after(0.001, next);\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "G.gnd"],
+          ["DUT.SDA", "M.SDA"],
+          ["DUT.SCL", "M.SCL"]
+        ]
+      },
+      "runFor": 0.045,
+      "expect": [
+        {
+          "expr": "master.done",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "expr": "master.ack",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "expr": "state.cell0",
+          "min": 72,
+          "max": 72
+        },
+        {
+          "expr": "state.cell1",
+          "min": 105,
+          "max": 105
+        },
+        {
+          "expr": "state.displayOn",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "expr": "state.backlight",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "expr": "I('DUT.VCC')",
+          "min": 0.015,
+          "max": 0.03
+        },
+        {
+          "issue": "LCD-SUPPLY-OVERVOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "With the backlight bit off it draws only the controller current",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["SDA", "SCL"],
+              "volts": 5,
+              "source": "// Talks to the LCD through its I2C backpack the way the usual library does.\nexport default {\n  init(ctx) {\n    const bus = ctx.i2c.master({ frequency: 100000 });\n    const light = 0 ? 0x08 : 0;\n    const queue = [[[light], 0.02]];\n    const nibble = (rs, value, wait) => {\n      const port = (value << 4) | light | rs;\n      queue.push([[port | 0x04, port], wait]);\n    };\n    const byte = (rs, value, wait = 100e-6) => {\n      nibble(rs, value >> 4, 0);\n      nibble(rs, value & 15, wait);\n    };\n    nibble(0, 3, 0.0045);\n    nibble(0, 3, 150e-6);\n    nibble(0, 3, 150e-6);\n    nibble(0, 2, 150e-6);\n    byte(0, 0x28);\n    byte(0, 0x0c);\n    byte(0, 0x01, 0.002);\n    byte(0, 0x06);\n    for (const ch of \"A\") byte(1, ch.charCodeAt(0));\n    ctx.state.ack = 1;\n    const next = (c) => {\n      const item = queue.shift();\n      if (item === undefined) {\n        c.state.done = 1;\n        return;\n      }\n      bus.write(0x27, item[0], (ack) => {\n        if (!ack) c.state.ack = 0;\n        if (item[1] > 0) c.after(item[1], next);\n        else next(c);\n      });\n    };\n    ctx.after(0.001, next);\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "G.gnd"],
+          ["DUT.SDA", "M.SDA"],
+          ["DUT.SCL", "M.SCL"]
+        ]
+      },
+      "runFor": 0.045,
+      "expect": [
+        {
+          "expr": "state.cell0",
+          "min": 65,
+          "max": 65
+        },
+        {
+          "expr": "state.backlight",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "expr": "I('DUT.VCC')",
+          "min": 0.0014,
+          "max": 0.0016
+        }
+      ]
+    },
+    {
+      "name": "Another address is not answered",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["SDA", "SCL"],
+              "volts": 5,
+              "source": "// Talks to the LCD through its I2C backpack the way the usual library does.\nexport default {\n  init(ctx) {\n    const bus = ctx.i2c.master({ frequency: 100000 });\n    const light = 1 ? 0x08 : 0;\n    const queue = [[[light], 0.02]];\n    const nibble = (rs, value, wait) => {\n      const port = (value << 4) | light | rs;\n      queue.push([[port | 0x04, port], wait]);\n    };\n    const byte = (rs, value, wait = 100e-6) => {\n      nibble(rs, value >> 4, 0);\n      nibble(rs, value & 15, wait);\n    };\n    nibble(0, 3, 0.0045);\n    nibble(0, 3, 150e-6);\n    nibble(0, 3, 150e-6);\n    nibble(0, 2, 150e-6);\n    byte(0, 0x28);\n    byte(0, 0x0c);\n    byte(0, 0x01, 0.002);\n    byte(0, 0x06);\n    for (const ch of \"A\") byte(1, ch.charCodeAt(0));\n    ctx.state.ack = 1;\n    const next = (c) => {\n      const item = queue.shift();\n      if (item === undefined) {\n        c.state.done = 1;\n        return;\n      }\n      bus.write(0x3f, item[0], (ack) => {\n        if (!ack) c.state.ack = 0;\n        if (item[1] > 0) c.after(item[1], next);\n        else next(c);\n      });\n    };\n    ctx.after(0.001, next);\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "G.gnd"],
+          ["DUT.SDA", "M.SDA"],
+          ["DUT.SCL", "M.SCL"]
+        ]
+      },
+      "runFor": 0.03,
+      "expect": [
+        {
+          "expr": "master.ack",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "expr": "state.cell0",
+          "min": 32,
+          "max": 32
+        }
+      ]
+    },
+    {
+      "name": "An 8 V supply is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 8
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["SDA", "SCL"],
+              "volts": 8,
+              "source": "// Talks to the LCD through its I2C backpack the way the usual library does.\nexport default {\n  init(ctx) {\n    const bus = ctx.i2c.master({ frequency: 100000 });\n    const light = 1 ? 0x08 : 0;\n    const queue = [[[light], 0.02]];\n    const nibble = (rs, value, wait) => {\n      const port = (value << 4) | light | rs;\n      queue.push([[port | 0x04, port], wait]);\n    };\n    const byte = (rs, value, wait = 100e-6) => {\n      nibble(rs, value >> 4, 0);\n      nibble(rs, value & 15, wait);\n    };\n    nibble(0, 3, 0.0045);\n    nibble(0, 3, 150e-6);\n    nibble(0, 3, 150e-6);\n    nibble(0, 2, 150e-6);\n    byte(0, 0x28);\n    byte(0, 0x0c);\n    byte(0, 0x01, 0.002);\n    byte(0, 0x06);\n    for (const ch of \"\") byte(1, ch.charCodeAt(0));\n    ctx.state.ack = 1;\n    const next = (c) => {\n      const item = queue.shift();\n      if (item === undefined) {\n        c.state.done = 1;\n        return;\n      }\n      bus.write(0x27, item[0], (ack) => {\n        if (!ack) c.state.ack = 0;\n        if (item[1] > 0) c.after(item[1], next);\n        else next(c);\n      });\n    };\n    ctx.after(0.001, next);\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "G.gnd"],
+          ["DUT.SDA", "M.SDA"],
+          ["DUT.SCL", "M.SCL"]
+        ]
+      },
+      "runFor": 0.001,
+      "expect": [
+        {
+          "issue": "LCD-SUPPLY-OVERVOLTAGE",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

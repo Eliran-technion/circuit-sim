@@ -40,6 +40,8 @@ export type CallOutcome =
       readonly status: 'ok';
       readonly effects: readonly ScriptEffect[];
       readonly state: Readonly<Record<string, unknown>>;
+      /** What a helper's handler returned. */
+      readonly value?: unknown;
     }
   | { readonly status: 'error'; readonly message: string }
   | { readonly status: 'timeout' };
@@ -48,6 +50,7 @@ export interface ScriptInit {
   readonly pins: readonly string[];
   readonly props: Readonly<Record<string, Scalar>>;
   readonly seed: number;
+  readonly display?: { readonly width: number; readonly height: number };
 }
 
 interface Pending {
@@ -184,7 +187,7 @@ export class BehaviorSandbox {
   /** Runs one callback of a loaded script and returns what it asked for. */
   async call(
     key: string,
-    callback: ScriptCallback | 'timer',
+    callback: ScriptCallback | 'timer' | 'helper',
     args: readonly unknown[],
     snapshot: ScriptSnapshot,
   ): Promise<CallOutcome> {
@@ -196,8 +199,14 @@ export class BehaviorSandbox {
     );
     if (reply === 'timeout') return { status: 'timeout' };
     if ('crashed' in reply) return { status: 'error', message: reply.crashed };
-    if (reply.type === 'result')
-      return { status: 'ok', effects: reply.effects, state: reply.state };
+    if (reply.type === 'result') {
+      return {
+        status: 'ok',
+        effects: reply.effects,
+        state: reply.state,
+        ...(reply.value === undefined ? {} : { value: reply.value }),
+      };
+    }
     return {
       status: 'error',
       message: reply.type === 'failure' ? reply.message : 'unexpected reply',

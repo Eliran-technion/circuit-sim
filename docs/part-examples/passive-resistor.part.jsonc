@@ -4,7 +4,7 @@
 // Comments like these are tolerated by the app; the rest of the file is plain JSON.
 {
   // Always "1.2" for a new file.
-  "schemaVersion": "1.2",
+  "schemaVersion": "1.3",
   // Kebab-case and stable for ever: projects refer to the part by it.
   // Prefixed "example-" here so that it does not clash with the built-in "resistor".
   "id": "example-resistor",

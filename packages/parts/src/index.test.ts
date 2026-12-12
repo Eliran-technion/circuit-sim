@@ -23,9 +23,9 @@ describe('@circuit-sim/parts', () => {
 });
 
 describe('part contract constants (spec section 8)', () => {
-  it('writes schema version 1.2 and still reads 1.0 and 1.1', () => {
-    expect(PART_SCHEMA_VERSION).toBe('1.2');
-    expect(SUPPORTED_SCHEMA_VERSIONS).toEqual(['1.0', '1.1', '1.2']);
+  it('writes schema version 1.3 and still reads 1.0 to 1.2', () => {
+    expect(PART_SCHEMA_VERSION).toBe('1.3');
+    expect(SUPPORTED_SCHEMA_VERSIONS).toEqual(['1.0', '1.1', '1.2', '1.3']);
   });
 
   it('uses the 2.54 mm breadboard pin grid', () => {

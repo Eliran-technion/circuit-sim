@@ -747,7 +747,7 @@ describe('runSelfTests', () => {
     expect(result?.message).toContain('resistance must be a positive finite number, got 0');
   });
 
-  it('says so when a kind of part cannot be simulated yet', () => {
+  it('leaves a part with a script to the runner that has a sandbox', () => {
     const [result] = withTest(
       ohm,
       (part) =>
@@ -759,7 +759,7 @@ describe('runSelfTests', () => {
     );
 
     expect(result?.status).toBe('unsupported');
-    expect(result?.message).toBe('Parts driven by a script are not simulated in this build yet.');
+    expect(result?.message).toMatch(/runSelfTestsAsync/);
   });
 
   it('returns nothing for a part without self-tests', () => {
@@ -787,6 +787,8 @@ describe('formatQuantity', () => {
     [0.5, '%', '0.5 %'],
     [12, '', '12'],
     [1e-15, 'A', '0.001 pA'],
+    [-2.31e-291, 'V', '0 V'],
+    [4e-16, 'A', '0 A'],
     [Infinity, 'V', 'Infinity V'],
   ])('%s %s -> %s', (value, unit, expected) => {
     expect(formatQuantity(value, unit)).toBe(expected);

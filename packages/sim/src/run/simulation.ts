@@ -14,7 +14,11 @@ import {
   PartInstance,
   PartRuntimeError,
   RuleMonitor,
+  SCRIPTED_SOLVER_OPTIONS,
+  ScriptedRuntime,
+  describeScriptedPart,
   unsupportedReason,
+  type BehaviorSandbox,
   type CompiledExpression,
   type ExpressionScope,
   type LoadedPart,
@@ -40,6 +44,18 @@ export interface PartReading {
   readonly damage?: PartDamage;
   /** What an instrument measures (SPEC 13), by the names of its `model.readouts`. */
   readonly readouts?: Readonly<Record<string, number>>;
+  /** The picture on the part's screen, for a part with `visual.display` that has drawn one. */
+  readonly screen?: ScreenReading;
+}
+
+/** A picture a part's script drew on its screen (`ctx.display.flush`). */
+export interface ScreenReading {
+  readonly width: number;
+  readonly height: number;
+  /** Counts the pictures: a new number is a new picture. */
+  readonly revision: number;
+  /** RGBA, row by row, `width × height × 4` bytes. */
+  readonly pixels: Uint8ClampedArray;
 }
 
 /**
@@ -123,6 +139,8 @@ interface LivePart {
   traces: Watched[];
   traceTimes: number[];
   traceValues: number[][];
+  /** The co-simulation of the part's behavior script, for a part that has one. */
+  runtime: ScriptedRuntime | undefined;
 }
 
 /** Samples a trace keeps while nobody collects them; older ones are dropped. */
@@ -150,10 +168,19 @@ export class Simulation {
   /** The generic rules, driven by the ratings of pins and parts (SPEC 10.4). */
   private ratings: RuntimeRules;
   private failed = false;
+  /** Where the parts' behavior scripts run; without one, parts with scripts are left out. */
+  private readonly sandbox: BehaviorSandbox | undefined;
+  private scriptsStarted = false;
   /** SPEC 11, "Realistic damage": when off, overstressed parts complain but survive. */
   realisticDamage: boolean;
 
-  constructor(project: Project, lookup: PartLookup, options: SolverOptions = {}) {
+  constructor(
+    project: Project,
+    lookup: PartLookup,
+    options: SolverOptions = {},
+    sandbox?: BehaviorSandbox,
+  ) {
+    this.sandbox = sandbox;
     this.project = project;
     this.realisticDamage = project.settings.realisticDamage;
     this.lookup = lookup;
@@ -172,7 +199,11 @@ export class Simulation {
       }
       const { kind } = part.definition.model;
       if (kind === 'breadboard') continue;
-      const reason = unsupportedReason(part);
+      const reason =
+        unsupportedReason(part) ??
+        (part.script !== undefined && sandbox === undefined
+          ? 'Parts driven by a script need the app to run them.'
+          : undefined);
       if (reason !== undefined) {
         unsupported.push({ instanceId: data.instanceId, reason });
         continue;
@@ -194,6 +225,7 @@ export class Simulation {
           instance,
           destroyed: undefined,
           obituary: undefined,
+          runtime: this.scriptOf(part, instance),
           ...this.watch(part, instance),
         });
       } catch (error) {
@@ -223,11 +255,68 @@ export class Simulation {
       if (pins.length > 0) this.electricalPins.set(net.id, pins);
     }
 
-    // A net with a ground pin is the 0 V of its part of the circuit.
-    this.solver = new MnaSolver(this.circuit, { ...options, referenceNodes: grounds });
+    // A net with a ground pin is the 0 V of its part of the circuit. Scripts need finer
+    // steps than analog parts alone.
+    this.solver = new MnaSolver(this.circuit, {
+      ...(this.scripted ? SCRIPTED_SOLVER_OPTIONS : {}),
+      ...options,
+      referenceNodes: grounds,
+    });
     this.wireCurrents = new WireCurrents(project, this.nets, lookup);
     this.ratings = this.watchRatings();
     this.checkStatic();
+  }
+
+  /** The co-simulation of a part's script, its logic pins part of the part's model. */
+  private scriptOf(part: LoadedPart, instance: PartInstance): ScriptedRuntime | undefined {
+    if (part.script === undefined || this.sandbox === undefined) return undefined;
+    const runtime = new ScriptedRuntime(
+      describeScriptedPart(part, {
+        instanceId: instance.instanceId,
+        nodeOf: (pinId) => instance.node(pinId),
+        props: instance.prop,
+        controls: instance.ctl,
+      }),
+      this.sandbox,
+    );
+    this.connectScript(runtime, instance);
+    return runtime;
+  }
+
+  private connectScript(runtime: ScriptedRuntime, instance: PartInstance): void {
+    for (const { element, pins } of runtime.pinElements) instance.adopt(element, pins);
+    runtime.onState = (state) => {
+      try {
+        instance.setState(state);
+      } catch {
+        // A value the script's state makes impossible leaves the model as it was; the
+        // part's rules report what is wrong.
+      }
+    };
+  }
+
+  /** True when a part's behavior script takes part: the circuit is then run with `advanceAsync`. */
+  get scripted(): boolean {
+    for (const part of this.live.values()) if (part.runtime !== undefined) return true;
+    return false;
+  }
+
+  /** The scripts that are still running: a destroyed part's script has stopped. */
+  private runningScripts(): ScriptedRuntime[] {
+    const runtimes: ScriptedRuntime[] = [];
+    for (const part of this.live.values()) {
+      if (part.runtime !== undefined && part.destroyed === undefined) runtimes.push(part.runtime);
+    }
+    return runtimes;
+  }
+
+  /** Lets the scripts do everything due now, including what that sets off. */
+  private async settle(runtimes: readonly ScriptedRuntime[]): Promise<void> {
+    for (;;) {
+      const busy = runtimes.filter((runtime) => runtime.hasWork(this.solver.time));
+      if (busy.length === 0) return;
+      for (const runtime of busy) await runtime.process(this.solver);
+    }
   }
 
   private watchRatings(): RuntimeRules {
@@ -344,6 +433,8 @@ export class Simulation {
       if (part.monitor.activeFor(rule.id, time) < (effect.afterSeconds ?? 0)) continue;
       const cause = part.monitor.raised.get(rule.id);
       part.instance.failAs(effect.damage);
+      // A destroyed part's script stops: its pins went with the rest of the model.
+      part.runtime?.stop();
       part.destroyed = { state: 'destroyed', mode: effect.damage, ruleId: rule.id, at: time };
       part.obituary = this.obituary(part, effect.damage, time, cause);
       return;
@@ -444,6 +535,7 @@ export class Simulation {
    * the reason is then among the issues of the snapshot.
    */
   advance(until: number): boolean {
+    if (this.scripted) throw new Error('A circuit with scripts is run with advanceAsync.');
     if (this.failed) return false;
     while (this.solver.time < until) {
       if (!this.solver.step(until)) {
@@ -455,10 +547,44 @@ export class Simulation {
     return true;
   }
 
+  /**
+   * The same for a circuit with behavior scripts (SPEC 6.4): the circuit stops at every
+   * moment a script must hear of, waits for its answer, and goes on from there. The
+   * scripts are loaded and their `init` run the first time.
+   */
+  async advanceAsync(until: number): Promise<boolean> {
+    if (this.failed) return false;
+    const runtimes = this.runningScripts();
+    if (!this.scriptsStarted) {
+      this.scriptsStarted = true;
+      for (const runtime of runtimes) await runtime.start(this.solver);
+    }
+    await this.settle(runtimes);
+    while (this.solver.time < until) {
+      let stop = until;
+      for (const runtime of runtimes) stop = Math.min(stop, runtime.nextBreakpoint());
+      if (!(stop > this.solver.time)) stop = until;
+      if (!this.solver.step(stop)) {
+        this.failed = true;
+        return false;
+      }
+      await this.settle(runtimes);
+      this.afterStep();
+    }
+    return true;
+  }
+
+  /** Stops the scripts and lets the sandbox forget them. The simulation is not used again. */
+  dispose(): void {
+    for (const part of this.live.values()) part.runtime?.stop();
+  }
+
   /** Back to t = 0, nothing powered, every rule forgotten. */
   reset(): void {
     this.solver.reset();
     this.failed = false;
+    this.scriptsStarted = false;
+    for (const part of this.live.values()) part.runtime?.restart();
     this.rebuildFailedParts();
     for (const part of this.live.values())
       Object.assign(part, this.watch(part.part, part.instance));
@@ -478,12 +604,14 @@ export class Simulation {
         nodeOf: (pinId) => this.nets.netOf({ instanceId, pinId }) ?? pinKey({ instanceId, pinId }),
       });
       instance.attach(this.circuit);
+      if (part.runtime !== undefined) this.connectScript(part.runtime, instance);
       this.live.set(instanceId, {
         data: part.data,
         part: part.part,
         instance,
         destroyed: undefined,
         obituary: undefined,
+        runtime: part.runtime,
         ...this.watch(part.part, instance),
       });
     }
@@ -491,7 +619,9 @@ export class Simulation {
 
   /** The user operated a control of a part: turned a knob, pressed a button. */
   setControl(instanceId: string, controlId: string, value: Scalar): void {
-    this.live.get(instanceId)?.instance.setControl(controlId, value);
+    const part = this.live.get(instanceId);
+    part?.instance.setControl(controlId, value);
+    part?.runtime?.setControl(controlId, value);
   }
 
   /** The user changed a property of a part in the inspector. */
@@ -554,6 +684,7 @@ export class Simulation {
       const damage: PartDamage | undefined =
         part.destroyed ??
         (stressing === undefined ? undefined : { state: 'stressed', ruleId: stressing.ruleId });
+      const screen = this.screenOf(part);
       parts[instanceId] = {
         currents,
         power: part.instance.power(),
@@ -561,7 +692,15 @@ export class Simulation {
         solids: part.solids.map((entry) => entry.value),
         ...(damage === undefined ? {} : { damage }),
         ...(readouts === undefined ? {} : { readouts }),
+        ...(screen === undefined ? {} : { screen }),
       };
+      if (part.runtime !== undefined) {
+        // A script's problems last: a script that failed stays stopped until a reset.
+        for (const issue of part.runtime.issues) {
+          issues.push(issue);
+          active.push(issue.id);
+        }
+      }
       if (part.destroyed === undefined || part.obituary === undefined) {
         issues.push(...part.monitor.raised.values());
         active.push(...part.monitor.active.map((issue) => issue.id));
@@ -583,6 +722,27 @@ export class Simulation {
       parts,
       issues,
       active,
+    };
+  }
+
+  /** The last picture of a part's screen; nothing for a destroyed part, whose screen is dark. */
+  private screenOf(part: LivePart): ScreenReading | undefined {
+    const display = part.part.definition.visual.display;
+    const runtime = part.runtime;
+    const pixels = runtime?.display ?? null;
+    if (
+      display === undefined ||
+      runtime === undefined ||
+      pixels === null ||
+      part.destroyed !== undefined
+    ) {
+      return undefined;
+    }
+    return {
+      width: display.widthPx,
+      height: display.heightPx,
+      revision: runtime.displayRevision,
+      pixels,
     };
   }
 

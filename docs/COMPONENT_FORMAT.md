@@ -4,7 +4,8 @@ This document is everything needed to write a part for Circuit Sim: an electroni
 a module, an instrument or a board, as one `.part.json` file. It is self-contained: you do not
 need the source code. Read it once from top to bottom, then use it as a reference.
 
-- **Format version:** `schemaVersion` `"1.2"` (files written as `"1.0"` or `"1.1"` still load).
+- **Format version:** `schemaVersion` `"1.3"` (files written as `"1.0"`, `"1.1"` or `"1.2"` still
+  load).
 - **Machine-readable schema:** `packages/parts/schema/part.schema.json` (JSON Schema, draft 2020-12).
 - **Reference parts, fully commented:** `docs/part-examples/`.
 - **Procedure from a datasheet to a file:** `docs/PART_AUTHORING_CHECKLIST.md`.
@@ -65,7 +66,7 @@ and self-tested by the app's test suite, so it is guaranteed to work.
 
 ```json part
 {
-  "schemaVersion": "1.2",
+  "schemaVersion": "1.3",
   "id": "guide-diode-1n5819",
   "version": "1.0.0",
   "meta": {
@@ -193,27 +194,28 @@ Read on for what each field means.
 
 ## 4. Top level
 
-| Field                 | Required | Type                      | Meaning                                                                      |
-| --------------------- | -------- | ------------------------- | ---------------------------------------------------------------------------- |
-| `schemaVersion`       | yes      | `"1.0"`, `"1.1"`, `"1.2"` | Write `"1.2"`. Features added after 1.0 say which version they need.         |
-| `id`                  | yes      | string, kebab-case        | Globally unique and stable for ever.                                         |
-| `version`             | yes      | `"major.minor.patch"`     | The version of this definition. Raise it when you change the file.           |
-| `meta`                | yes      | object                    | Name, category, description… (section 5).                                    |
-| `properties`          | no       | array                     | Values the user can edit per instance (section 6).                           |
-| `controls`            | no       | array                     | Things the user operates while it runs (section 7).                          |
-| `pins`                | yes      | array, at least one       | The part's connections (section 8).                                          |
-| `internalConnections` | no       | array of pin-id groups    | Pins joined inside the part (section 9).                                     |
-| `visual`              | yes      | object                    | Drawing, size, animation, 3D model (sections 10, 11).                        |
-| `model`               | yes      | object                    | Electrical behaviour (section 12).                                           |
-| `rules`               | no       | array                     | The part's own checks (section 15).                                          |
-| `damage`              | no       | object                    | What the part becomes when destroyed (section 16).                           |
-| `selfTests`           | no       | array                     | Small circuits that prove the part works (section 17). Strongly recommended. |
+| Field                 | Required | Type                   | Meaning                                                                      |
+| --------------------- | -------- | ---------------------- | ---------------------------------------------------------------------------- |
+| `schemaVersion`       | yes      | `"1.0"` … `"1.3"`      | Write `"1.3"`. Features added after 1.0 say which version they need.         |
+| `id`                  | yes      | string, kebab-case     | Globally unique and stable for ever.                                         |
+| `version`             | yes      | `"major.minor.patch"`  | The version of this definition. Raise it when you change the file.           |
+| `meta`                | yes      | object                 | Name, category, description… (section 5).                                    |
+| `properties`          | no       | array                  | Values the user can edit per instance (section 6).                           |
+| `controls`            | no       | array                  | Things the user operates while it runs (section 7).                          |
+| `pins`                | yes      | array, at least one    | The part's connections (section 8).                                          |
+| `internalConnections` | no       | array of pin-id groups | Pins joined inside the part (section 9).                                     |
+| `visual`              | yes      | object                 | Drawing, size, animation, 3D model (sections 10, 11).                        |
+| `model`               | yes      | object                 | Electrical behaviour (section 12).                                           |
+| `rules`               | no       | array                  | The part's own checks (section 15).                                          |
+| `damage`              | no       | object                 | What the part becomes when destroyed (section 16).                           |
+| `selfTests`           | no       | array                  | Small circuits that prove the part works (section 17). Strongly recommended. |
 
 No other top-level field is allowed.
 
 What each version added: **1.1** — `visual.model3d` (and inside it `drawingZ`, `pinHeights`,
 motion bindings). **1.2** — instrument `readouts` and `traces`, the `supply` primitive,
-expressions inside a source's `waveform`.
+expressions inside a source's `waveform`. **1.3** — the scripted test master of a self-test,
+and `master.*` and `state.*` in self-test expectations (section 17).
 
 ## 5. `meta`
 
@@ -435,6 +437,13 @@ jumper (it is not reported as "shorted by its own wiring").
 - **`placement`**: `breadboard` — it plugs into breadboard holes; `freeStanding` — it can be
   put on the bench and wired; `rotatable` — the user may turn it.
 - **`display`**: for parts with a screen: its size in pixels and the element it is drawn into.
+  The selector must pick exactly one `<rect>` with `x`, `y`, `width` and `height` as plain
+  numbers and no `transform`. The picture the script draws (`ctx.display`, section 18) is
+  stretched over that rectangle, each pixel a sharp square, so give the rectangle the aspect
+  ratio of `widthPx` × `heightPx`. In 3D it lies on the top of the highest solid under the
+  middle of the rectangle (the glass of the screen), or on the top of the part when there is
+  none. While the circuit is not running, or once the part is destroyed, the rectangle shows
+  what the drawing has there.
 
 ### SVG rules
 
@@ -540,8 +549,8 @@ is attached to is the handle of that control in 3D.
 | ------------ | ----------------------------------------------------------------------------------------- | ------------------- |
 | `subcircuit` | A small circuit of primitive elements (section 13). Most parts.                           | yes                 |
 | `instrument` | An instrument: primitive elements plus what it measures.                                  | yes                 |
-| `behavioral` | A script that reads and drives pins (section 18). Sensors with a protocol, displays.      | from app version M8 |
-| `hybrid`     | Elements and a script together (a servo: motor load in elements, PWM decoding in script). | from app version M8 |
+| `behavioral` | A script that reads and drives pins (section 18). Sensors with a protocol, displays.      | yes                 |
+| `hybrid`     | Elements and a script together (a servo: motor load in elements, PWM decoding in script). | yes                 |
 | `mcu`        | A microcontroller board.                                                                  | from app version M9 |
 | `breadboard` | A breadboard: only `internalConnections`.                                                 | —                   |
 
@@ -599,7 +608,12 @@ wired, and is checked; it is reported as "not simulated" when the circuit runs.
 "model": { "kind": "hybrid", "elements": [ … ], "language": "js", "source": "export default { … }" }
 ```
 
-The script is one JavaScript module as a string (section 18).
+The script is one JavaScript module as a string (section 18). In a `hybrid` part the elements
+and the script share the pins: an element connected to `VCC` and the script reading `VCC` see
+the same node. Element parameters may use `state.<key>`, so the script can change a load
+(a display drawing more current while it is lit). A `behavioral` part has no elements, so it
+draws no supply current; make it `hybrid` with a resistor across its supply when the current
+matters.
 
 ### `mcu`
 
@@ -735,10 +749,18 @@ property or control the part does not declare is an error.
 | Runtime rules (`when`, `measure.expr`)   |         yes          |  yes   |  yes  |   yes   |   yes    |        |
 | Static rules                             |     `prop` `ctl`     |        |       |         |   yes    |        |
 | `measure.limit` written as an expression |     `prop` `ctl`     |        |       |         |          |        |
-| Self-test `expect`                       |     `prop` `ctl`     |  yes   |  yes  |   yes   |          |        |
+| Self-test `expect`                       | `prop` `ctl` `state` |  yes   |  yes  |   yes   |          |        |
 
 In self-test expectations, pins are written `ref.pin`: `V('DUT.A', 'DUT.K')`, `I('R1.1')`,
-and `P()` is the power of the part under test.
+and `P()` is the power of the part under test. Since 1.3 they may also read `state.<key>` (the
+script state of the part under test) and `master.<key>` (that of the test master, section 17).
+
+**Windows.** `avg` and `rms` look at the last `seconds` of simulation time. Before the run has
+lasted that long, the time before the start counts as zero, so that a spike at power-up does
+not look sustained. A rule about a value that is too _low_ must therefore wait for its window:
+`t() > 0.1 && avg(V('VCC', 'GND'), 0.1) < 4.5`, or it fires at every start. Every window is
+kept up to date at every step, even inside a branch that `&&`, `||` or `? :` skips at that
+moment.
 
 ## 15. `rules`
 
@@ -840,15 +862,42 @@ project's test suite. **A part whose self-test fails is not imported.**
 Write at least: one test of the normal operating point; for every rule, one test in which it
 stays quiet and one in which it fires.
 
+### A test master (since 1.3)
+
+A part that talks a protocol needs something at the other end. A circuit entry with `master`
+instead of `primitive` is a small script that drives and reads the part under test through
+its own pins, as a microcontroller would:
+
+```jsonc
+{
+  "ref": "M",
+  "master": {
+    "pins": ["SDA", "SCL"], // pin names of the master, wired as "M.SDA", "M.SCL"
+    "volts": 3.3, // its logic supply, V (default 5)
+    "source": "export default { init(ctx) { … } }",
+  },
+}
+```
+
+- The source is a behavior script (section 18) with the same `ctx`. Its pins start as inputs;
+  they switch at 30 % and 70 % of `volts` and drive through 25 Ω.
+- Expectations read what it kept as `master.<key>`: a master that stores the echo width in
+  `ctx.state.width` is checked with `{ "expr": "master.width", "min": …, "max": … }`.
+- The protocol helpers have a master side for this: `ctx.i2c.master(…)` and
+  `ctx.spi.master(…)` (section 18).
+- Give the master's pins pull-ups where the bus needs them, as primitives in the circuit.
+- An issue a script raises with `ctx.raise` cannot be expected in a self-test, since it is not a
+  rule of the part. Check the state that led to it instead. A script error or overrun in the
+  part or the master fails the test.
+
 ## 18. Behavior scripts
 
 For parts that a circuit of primitives cannot describe: sensors that talk a protocol, displays,
 anything with logic inside. The script is a JavaScript module whose default export holds
 callbacks. Scripts run in a sandbox: no DOM, no network (`fetch`, `XMLHttpRequest`,
 `WebSocket`, `importScripts` are absent), no `import`, no timers but the simulation's; each
-callback has a CPU budget (overrunning it raises `PART-SCRIPT-TIMEOUT`). `Date.now()` and
-`Math.random()` are not available: use `ctx.time` and `ctx.random()`. Scripts are simulated
-from app version M8 on; until then the part loads and is reported as "not simulated".
+callback has a CPU budget of 200 ms (overrunning it raises `PART-SCRIPT-TIMEOUT`).
+`Date.now()` and `Math.random()` are not available: use `ctx.time` and `ctx.random()`.
 
 ```js
 export default {
@@ -870,15 +919,33 @@ export default {
 | `ctx.prop`, `ctx.ctl`                                                                                                                                                    | Property and control values (read-only).                                                                                                       |
 | `ctx.state`                                                                                                                                                              | A plain object kept between callbacks; bindings and rules read it as `state.<key>`.                                                            |
 | `ctx.time`                                                                                                                                                               | Simulation time, s.                                                                                                                            |
-| `ctx.after(seconds, fn)`                                                                                                                                                 | Calls `fn(ctx)` that much simulation time later.                                                                                               |
+| `ctx.after(seconds, fn)`                                                                                                                                                 | Calls `fn(ctx)` that much simulation time later. The simulation steps exactly to that moment.                                                  |
 | `ctx.setTickPeriod(seconds)`                                                                                                                                             | Starts `tick` with that period.                                                                                                                |
 | `ctx.random()`                                                                                                                                                           | A repeatable random number in [0, 1).                                                                                                          |
-| `ctx.log(...)`                                                                                                                                                           | A line in the log.                                                                                                                             |
+| `ctx.log(...)`                                                                                                                                                           | A line in the part's log (the last 200 are kept). This build does not show the log yet.                                                        |
 | `ctx.raise({ ruleId, severity, title, explanation, suggestion })`                                                                                                        | Raises an issue of the part's own.                                                                                                             |
-| `ctx.i2c.device(address, { onWrite, onRead })`, `ctx.spi.device({ cs, onTransfer })`, `ctx.uart({ rx, tx, baud, onByte })`, `ctx.onewire(pin, handlers)`, `ctx.pwm(pin)` | Protocol helpers.                                                                                                                              |
+| `ctx.i2c.device(address, { onWrite, onRead })`, `ctx.spi.device({ cs, onTransfer })`, `ctx.uart({ rx, tx, baud, onByte })`, `ctx.onewire(pin, handlers)`, `ctx.pwm(pin)` | Protocol helpers, below.                                                                                                                       |
 | `ctx.display.buffer`, `ctx.display.flush()`                                                                                                                              | An RGBA pixel buffer of `visual.display` size, and showing it.                                                                                 |
 
-Pin logic levels follow the pin's `logic` block; drive strength its `logic.rOut`.
+Pin logic levels follow the pin's `logic` block; drive strength its `logic.rOut`. A pin reads
+`null` until the simulation has taken its first step. A watched pin that starts low gives no
+call at the start; one that starts high gives a call at the first step (it rose from nothing).
+
+**Protocol helpers.** Every pin option names a pin of the part and has the default shown.
+
+| Helper                                                                             | What it does                                                                                                                                                                                                        |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ctx.i2c.device(address, { sda: 'SDA', scl: 'SCL', onWrite, onRead })`             | A 7-bit device. `onWrite(byte, index)` for each byte written to it, `index` counting from 0 in each transfer; `onRead()` returns the next byte to send (0xFF when it returns nothing). It acknowledges its address. |
+| `ctx.i2c.master({ sda, scl, frequency: 100e3 })`                                   | Returns `{ write(address, bytes, done?), read(address, count, done), transfer(address, bytes, count, done) }`; `done(ack)` after a write, `done(bytes, ack)` after a read. For test masters.                        |
+| `ctx.spi.device({ cs: 'CS', sck: 'SCK', mosi: 'MOSI', miso: 'MISO', onTransfer })` | Mode 0. While `cs` is low, `onTransfer(byteIn)` is called for each byte and returns the byte to shift out next.                                                                                                     |
+| `ctx.spi.master({ cs, sck, mosi, miso, frequency: 1e6 })`                          | Returns `{ transfer(bytes, done?) }`; `done(bytesIn)`. For test masters.                                                                                                                                            |
+| `ctx.uart({ rx: 'RX', tx: 'TX', baud: 9600, onByte })`                             | 8N1. `onByte(byte)` for each byte received; returns `{ write(bytes) }`.                                                                                                                                             |
+| `ctx.pwm(pin)`                                                                     | `.duty` (0–1) and `.frequency` (Hz) of the last full period seen on the pin; 0 before one has been seen. Does not change which edges the script watches.                                                            |
+| `ctx.onewire(pin, handlers)`                                                       | Not available in this build: using it is a script error. Single-wire sensors such as the DHT22 time their pulses with `watch` and `ctx.after`.                                                                      |
+| `ctx.audio.tone(frequency, volume)`                                                | Accepted; this build plays no sound yet.                                                                                                                                                                            |
+
+Bytes may be given as a number, an array of numbers or a string. The helpers decode and drive
+the real pin voltages, so a missing pull-up or a wrong level is seen by the bus as it would be.
 
 ## 19. What the app checks without your help
 
@@ -939,7 +1006,12 @@ Warnings (the part still loads): a pin outside the drawing, a pin the model neve
   the SVG.
 - **Comments and trailing commas** left in by habit are fine; single-quoted JSON strings,
   unquoted keys and `undefined` are not.
-- **Forgetting `schemaVersion: "1.2"`** while using a `supply` element or instrument readouts.
+- **Forgetting `schemaVersion: "1.2"`** while using a `supply` element or instrument readouts,
+  or `"1.3"` while using a test master.
+- **A rule on a low `avg` that fires at power-up**, because the window counts the time before
+  the start as zero (section 14). Start it with `t() > <window> &&`.
+- **A display selector that is not one `<rect>`** (a `<g>`, or a class shared by several
+  elements): the picture needs one rectangle to be placed on.
 
 ## 22. Checking your file
 

@@ -100,6 +100,13 @@ export {
   type MosfetParams,
 } from './analog/elements/semiconductors.ts';
 export {
+  LogicPin,
+  type LogicLevel,
+  type LogicMode,
+  type LogicPinParams,
+  type LogicPull,
+} from './analog/elements/logic.ts';
+export {
   CurrentSource,
   RegulatedSource,
   VoltageSource,

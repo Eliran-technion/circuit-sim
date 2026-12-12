@@ -900,3 +900,94 @@ reproduced in Node across 72 press and release timings. A reversed base-emitter 
 wiring condition that lasts, so the rule now judges the 1 ms average (2N2222A version 1.0.1),
 as SPEC 10.4 asks of runtime rules. `BJT-VCE-BREAKDOWN` stays instantaneous on purpose: a real
 inductive spike across the transistor is short and must be caught.
+
+### D95. Part format 1.3: a scripted test master in self-tests
+
+SPEC 18 asks that protocol parts "pass self-tests driven by a scripted test master", and the
+1.2 format had no way to write one. 1.3 adds a circuit entry `{ "ref", "master": { "pins",
+"volts", "source" } }`: a behavior script with pins of its own, on its own logic supply, and
+`master.<key>` and `state.<key>` in expectations (the master's and the part's script state).
+Files of 1.0–1.2 load unchanged. The schema, `docs/COMPONENT_FORMAT.md` and every library part
+and reference part were brought to 1.3; the owner is told in the final report (SPEC section 0).
+
+### D96. How logic pins meet the analog solver
+
+Every logic pin of a scripted part is one solver element with the terminals pin, supply,
+ground and reference: a Thévenin driver (`logic.rOut`) or high impedance when it drives, and
+a threshold sensor with hysteresis on the pin voltage when it reads (SPEC 6.3, mixed nets).
+The solver stops exactly at a level crossing and at every `ctx.after` deadline, so edges are
+timed to the step, and steps may shrink to 1 ns around them (`SCRIPTED_SOLVER_OPTIONS`). A
+logic pin always counts as joined to its supply and ground, so that a pin is never an island
+of its own for the wiring checks.
+
+### D97. The event-driven digital-only kernel waits for the performance pass
+
+SPEC 6.3 describes a separate event kernel for nets with only digital pins. In M8 every net
+goes through the analog solver with the logic-pin elements of D96, which is exact (the levels
+are real voltages, so a missing pull-up or a weak driver behaves as it would) and, for the
+parts of this milestone, fast enough to run in real time: the M8 bench (a 555, an ultrasonic
+sensor and an LCD) runs at 100 % speed. Firmware that toggles pins at MHz rates will need the
+event kernel; it is part of the performance work of M9 (the digital fast path) and M10 (SPEC
+6.5), and the targets of 6.5 decide when it is done.
+
+### D98. Protocols are decoded by the host, not by scripts
+
+`ctx.i2c`, `ctx.spi` and `ctx.uart` are decoded in the simulation thread from the pin edges,
+and the script only sees whole bytes. A script that bit-banged a bus would need a call into
+the sandbox for every edge; decoded on the host, a byte costs one call. The decoders drive and
+read the real pins: an I2C device acknowledges by pulling SDA low through its open drain, so a
+bus without pull-ups fails as it would on the bench. `ctx.onewire` is not offered yet: no P0
+part needs it (the DHT22 protocol is timed with `watch` and `ctx.after`), and using it is a
+clear script error rather than a silent no-op.
+
+### D99. Fixes to the script machinery found while building the M8 parts
+
+- `ctx.pwm(pin)` turned on a watch of both edges of the pin, overriding the edge the script
+  had asked for: the 555's counter saw twice as many calls as it should. The host measures
+  duty and frequency on every edge anyway; asking for them now changes nothing.
+- A script loaded again under the same key (a reset) got the browser's cached module, with its
+  module-level variables as they were. Each load now has a URL of its own.
+- The self-test bench added the part's pin elements to the circuit without registering them
+  with the part, so `I()` at a scripted pin read 0 and element parameters did not follow
+  `state.*`. It now wires them as the simulation does.
+- Script issues raised with `ctx.raise` failed a self-test as if the script had crashed. Only a
+  script error, a timeout or an endless loop of pin changes fails one now.
+
+### D100. Averaging windows are sampled at every step, whatever the branch
+
+`t() > 0.1 && avg(V('VCC', 'GND'), 0.1) < 4.5` never fired: while `t() > 0.1` was false the
+`avg` was not evaluated, so its window was never fed and stayed at zero, and once the
+condition turned true it compared a window that had missed its whole history. Every window of
+an expression is now brought up to date at every step before the expression is evaluated,
+inner windows first, and a branch only decides which values are read. The window's
+convention is unchanged and is now in the guide: the time before the start counts as zero, so
+that a power-up spike does not look sustained, and a rule about a low average waits for its
+window (the SG90 reference servo does).
+
+### D101. Screens are a rectangle of the drawing, in 2D and 3D
+
+`visual.display.selector` must pick one `<rect>` with plain-number geometry and no transform.
+The loader turns it into millimetres; the 2D view lays the picture over it as an image scaled
+without smoothing, and the 3D view puts a texture of the same picture on the top of the highest
+solid under the rectangle's middle (the glass). One rectangle serves both views, and the rule
+is checked when the part loads, so an author learns of a selector that cannot work at once.
+
+### D102. The LCD and OLED pictures are drawn by their scripts, with an original font
+
+The HD44780-compatible LCD carries a 5 × 7 character set drawn for this project, covering
+ASCII and the degree sign and the full block. The I2C backpack version accepts commands
+without a busy wait (`SHORT_BUSY` 0): a PCF8574 at 100 kHz cannot write a nibble faster than
+the controller finishes, so a real backpack never meets the busy state and the model would
+only slow down for nothing. The parallel LCD keeps the 37 µs and 1.52 ms busy times and warns
+of a write while busy (`LCD-WRITE-WHILE-BUSY`), as a real one silently loses it.
+
+### D103. The part library is a chunk of its own in the build
+
+The seven M8 parts brought the start-up code chunk past the 800 kB warning. The built-in part
+files are data, so the build puts them in a chunk of their own that downloads beside the code
+at start-up; nothing is loaded later than before.
+
+### D104. Found while testing: numbers left over from a computation
+
+The oscilloscope showed the minimum of a 555's output as "-2.31e-291 pV". A value smaller than
+a thousandth of a pico-unit is now shown as 0, as three significant digits of it would be.

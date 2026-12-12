@@ -92,6 +92,7 @@ export {
   type LoadedDamage,
   type LoadedElement,
   type LoadedPart,
+  type ScreenArea,
   type LoadedRule,
   type Measurement,
 } from './loader.ts';
@@ -105,7 +106,20 @@ export {
   type ResolvedParams,
 } from './model/registry.ts';
 export { RuleMonitor } from './rules.ts';
-export { runSelfTests, type ExpectationResult, type SelfTestResult } from './selftest.ts';
+export {
+  runSelfTests,
+  runSelfTestsAsync,
+  type ExpectationResult,
+  type SelfTestResult,
+} from './selftest.ts';
+export {
+  COSIM_RULES,
+  SCRIPTED_SOLVER_OPTIONS,
+  ScriptedRuntime,
+  describeScriptedPart,
+  type ScriptedDescriptor,
+  type ScriptedPinSpec,
+} from './model/scripted.ts';
 export { formatQuantity, quantityName } from './format.ts';
 
 export { lockDown, startGuest, type GuestPort } from './sandbox/guest.ts';

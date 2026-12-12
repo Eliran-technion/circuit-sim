@@ -9,11 +9,12 @@ import {
   PART_SCHEMA_VERSION,
   PIN_TYPES,
   loadPartFromText,
-  runSelfTests,
+  runSelfTestsAsync,
   stripJsonComments,
 } from '@circuit-sim/parts';
 import { ELEMENT_TYPE_NAMES } from '../packages/parts/src/model/registry.ts';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
+import { createTestSandbox } from '../packages/parts/tests/support/node-sandbox.ts';
 
 /**
  * SPEC 19.5: the authoring kit is kept in step with the code. The guide is read as its
@@ -58,6 +59,12 @@ function parsesAsJson(snippet: string): boolean {
   });
 }
 
+// Scripts of the guide's parts and of the reference parts run in a real sandbox.
+const sandbox = createTestSandbox({ callbackBudgetMs: 5000 });
+afterAll(() => {
+  sandbox.dispose();
+});
+
 const blocks = codeBlocks(guide);
 const parts = blocks.filter((block) => block.info === 'json part');
 const snippets = blocks.filter(
@@ -69,15 +76,18 @@ describe('the part format guide', () => {
     expect(guide).toContain(`\`schemaVersion\` \`"${PART_SCHEMA_VERSION}"\``);
   });
 
-  it('holds complete parts, each of which loads without a warning and passes its self-tests', () => {
+  it('holds complete parts, each of which loads without a warning and passes its self-tests', async () => {
     expect(parts.length).toBeGreaterThanOrEqual(1);
     for (const block of parts) {
       const result = loadPartFromText(block.body);
       expect(result.ok ? [] : result.errors, block.body.slice(0, 80)).toEqual([]);
       if (!result.ok) continue;
       expect(result.warnings).toEqual([]);
-      for (const test of runSelfTests(result.part)) {
-        expect(test.status, `${result.part.definition.id}: ${test.name}`).toBe('passed');
+      for (const test of await runSelfTestsAsync(result.part, sandbox)) {
+        expect(
+          test.status,
+          `${result.part.definition.id}: ${test.name} ${test.message ?? ''}`,
+        ).toBe('passed');
       }
     }
   });
@@ -141,20 +151,23 @@ describe('the reference parts', () => {
     for (const kind of ['subcircuit', 'behavioral', 'hybrid', 'mcu']) expect(kinds).toContain(kind);
   });
 
-  it.each(files)('%s is commented, loads as it is, and passes what this build can run', (name) => {
-    const text = readFileSync(join(examplesDirectory, name), 'utf8');
-    expect(text).toMatch(/\/\/ /);
-    const result = loadPartFromText(text);
-    expect(result.ok ? [] : result.errors).toEqual([]);
-    if (!result.ok) return;
-    expect(result.warnings).toEqual([]);
-    expect(result.part.definition.schemaVersion).toBe(PART_SCHEMA_VERSION);
-    expect(result.part.definition.selfTests?.length).toBeGreaterThanOrEqual(1);
-    for (const test of runSelfTests(result.part)) {
-      // Script-driven parts are simulated from milestone M8 (boards from M9) on.
-      expect(['passed', 'unsupported'], `${name}: ${test.name}: ${test.message ?? ''}`).toContain(
-        test.status,
-      );
-    }
-  });
+  it.each(files)(
+    '%s is commented, loads as it is, and passes what this build can run',
+    async (name) => {
+      const text = readFileSync(join(examplesDirectory, name), 'utf8');
+      expect(text).toMatch(/\/\/ /);
+      const result = loadPartFromText(text);
+      expect(result.ok ? [] : result.errors).toEqual([]);
+      if (!result.ok) return;
+      expect(result.warnings).toEqual([]);
+      expect(result.part.definition.schemaVersion).toBe(PART_SCHEMA_VERSION);
+      expect(result.part.definition.selfTests?.length).toBeGreaterThanOrEqual(1);
+      for (const test of await runSelfTestsAsync(result.part, sandbox)) {
+        // Boards are simulated from milestone M9 on.
+        expect(['passed', 'unsupported'], `${name}: ${test.name}: ${test.message ?? ''}`).toContain(
+          test.status,
+        );
+      }
+    },
+  );
 });

@@ -1,0 +1,455 @@
+{
+  "schemaVersion": "1.3",
+  "id": "ssd1306-oled",
+  "version": "1.0.0",
+  "meta": {
+    "name": "SSD1306 OLED display 128×64 (I2C)",
+    "manufacturer": "Generic",
+    "mpn": "SSD1306 0.96\"",
+    "category": "displays",
+    "tags": ["display", "oled", "ssd1306", "i2c", "128x64", "screen"],
+    "description": "The common 0.96 inch monochrome OLED module: 128 × 64 pixels driven by an SSD1306 on I2C at address 0x3C, with a 3.3 V regulator for 3.3 or 5 V supplies.",
+    "notes": "The SSD1306 command set as the usual libraries use it: display on/off, contrast, inverse, entire display on, memory addressing modes (horizontal, vertical, page) with column and page ranges, segment remap, COM scan direction, start line, display offset and multiplex ratio. The panel lights only with the charge pump enabled (0x8D 0x14), as on the real module. Scrolling commands are accepted and ignored, and reading the display RAM is not supported: a read returns the status byte. The address is fixed at 0x3C (the 0x3D jumper is not modelled). The board has 10 kΩ pull-ups on SDA and SCL. Supply current follows the number of lit pixels (3 mA plus 2.8 µA per pixel at 5 V) and is modelled as a resistance."
+  },
+  "pins": [
+    {
+      "id": "GND",
+      "name": "Ground",
+      "number": "1",
+      "type": "ground",
+      "position": {
+        "x": 9.84,
+        "y": 1.6
+      },
+      "required": true
+    },
+    {
+      "id": "VCC",
+      "name": "VCC",
+      "number": "2",
+      "type": "power_in",
+      "position": {
+        "x": 12.38,
+        "y": 1.6
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 6
+      },
+      "operating": {
+        "vMin": 3,
+        "vMax": 5.5
+      }
+    },
+    {
+      "id": "SCL",
+      "name": "I2C clock",
+      "number": "3",
+      "type": "input",
+      "position": {
+        "x": 14.92,
+        "y": 1.6
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 6
+      },
+      "functions": ["I2C SCL"],
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC"
+      }
+    },
+    {
+      "id": "SDA",
+      "name": "I2C data",
+      "number": "4",
+      "type": "bidirectional",
+      "position": {
+        "x": 17.46,
+        "y": 1.6
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 6
+      },
+      "functions": ["I2C SDA"],
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC",
+        "rOut": 50
+      }
+    }
+  ],
+  "visual": {
+    "widthMm": 27.3,
+    "heightMm": 27.8,
+    "svg": "<svg viewBox='0 0 273 278' xmlns='http://www.w3.org/2000/svg'><rect id='body' x='2' y='2' width='269' height='274' rx='10' fill='#22324a' stroke='#121c2b' stroke-width='3'/><circle cx='16' cy='16' r='9' fill='#121c2b'/><circle cx='257' cy='16' r='9' fill='#121c2b'/><circle cx='16' cy='262' r='9' fill='#121c2b'/><circle cx='257' cy='262' r='9' fill='#121c2b'/><rect x='10' y='52' width='253' height='186' rx='4' fill='#0b0d10' stroke='#2c3038' stroke-width='2'/><rect id='screen' x='27.8' y='74' width='217.4' height='108.8' fill='#06080c'/><rect x='96' y='238' width='82' height='30' fill='#c79a3a' opacity='0.8'/><circle cx='98.4' cy='16' r='8' fill='#d4b44a' stroke='#8a6d1c' stroke-width='2'/><text x='98.4' y='42' font-family='sans-serif' font-weight='700' font-size='9' text-anchor='middle' fill='#e8eaed'>GND</text><circle cx='123.8' cy='16' r='8' fill='#d4b44a' stroke='#8a6d1c' stroke-width='2'/><text x='123.8' y='42' font-family='sans-serif' font-weight='700' font-size='9' text-anchor='middle' fill='#e8eaed'>VCC</text><circle cx='149.2' cy='16' r='8' fill='#d4b44a' stroke='#8a6d1c' stroke-width='2'/><text x='149.2' y='42' font-family='sans-serif' font-weight='700' font-size='9' text-anchor='middle' fill='#e8eaed'>SCL</text><circle cx='174.6' cy='16' r='8' fill='#d4b44a' stroke='#8a6d1c' stroke-width='2'/><text x='174.6' y='42' font-family='sans-serif' font-weight='700' font-size='9' text-anchor='middle' fill='#e8eaed'>SDA</text></svg>",
+    "display": {
+      "widthPx": 128,
+      "heightPx": 64,
+      "selector": "#screen"
+    },
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [13.65, 13.9, 9.3],
+          "size": [27.3, 27.8, 1.6],
+          "color": "#22324a",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [13.65, 14.5, 10.6],
+          "size": [25.3, 18.6, 1],
+          "color": "#0b0d10",
+          "material": "glass"
+        },
+        {
+          "shape": "box",
+          "center": [13.65, 25.3, 10.2],
+          "size": [8.2, 3, 0.2],
+          "color": "#c79a3a",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [13.65, 1.6, 1.25],
+          "size": [10.16, 2.5, 2.5],
+          "color": "#1d1f22",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [9.84, 1.6, 10.1],
+            [9.84, 1.6, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [12.38, 1.6, 10.1],
+            [12.38, 1.6, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [14.92, 1.6, 10.1],
+            [14.92, 1.6, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [17.46, 1.6, 10.1],
+            [17.46, 1.6, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "hybrid",
+    "elements": [
+      {
+        "id": "pullSda",
+        "type": "resistor",
+        "nodes": ["VCC", "SDA"],
+        "params": {
+          "r": 10000
+        }
+      },
+      {
+        "id": "pullScl",
+        "type": "resistor",
+        "nodes": ["VCC", "SCL"],
+        "params": {
+          "r": 10000
+        }
+      },
+      {
+        "id": "supply",
+        "type": "resistor",
+        "nodes": ["VCC", "GND"],
+        "params": {
+          "r": "state.on == 1 ? 5 / (0.003 + 0.0000028 * state.lit) : 25000"
+        }
+      }
+    ],
+    "language": "js",
+    "source": "// SSD1306 OLED controller, 128 x 64, on I2C. Commands and data arrive after a control\n// byte (0x00 or 0x80: commands, 0x40 or 0xC0: data). The picture is the controller's\n// RAM: 8 pages of 128 columns, each byte a column of 8 pixels, least significant at the top.\n// The panel lights only with the charge pump on (0x8D 0x14) and the display on (0xAF).\nconst W = 128;\nconst H = 64;\nconst ARGUMENTS = { 0x81: 1, 0x20: 1, 0x21: 2, 0x22: 2, 0xa8: 1, 0xd3: 1, 0xd5: 1, 0xd9: 1,\n  0xda: 1, 0xdb: 1, 0x8d: 1, 0x26: 6, 0x27: 6, 0x29: 5, 0x2a: 5, 0xa3: 2 };\nconst ram = new Uint8Array(1024);\nconst lcd = {\n  on: false, pump: false, contrast: 0x7f, invert: false, allOn: false,\n  mode: 2, colStart: 0, colEnd: 127, pageStart: 0, pageEnd: 7, col: 0, page: 0,\n  segRemap: false, comRemap: false, startLine: 0, offset: 0, mux: 63,\n};\nlet command = [];\nlet control = 'command'; // what the next bytes are, as the last control byte said\nlet streaming = false; // Co = 0: the rest of the transfer is of that kind\nlet controlExpected = true; // the next byte is a control byte\nlet dirty = true;\n\nfunction advance() {\n  if (lcd.mode === 0 || lcd.mode === 1) {\n    const horizontal = lcd.mode === 0;\n    if (horizontal) {\n      lcd.col += 1;\n      if (lcd.col > lcd.colEnd) { lcd.col = lcd.colStart; lcd.page = lcd.page >= lcd.pageEnd ? lcd.pageStart : lcd.page + 1; }\n    } else {\n      lcd.page += 1;\n      if (lcd.page > lcd.pageEnd) { lcd.page = lcd.pageStart; lcd.col = lcd.col >= lcd.colEnd ? lcd.colStart : lcd.col + 1; }\n    }\n  } else {\n    lcd.col = lcd.col >= 127 ? 0 : lcd.col + 1; // page mode: the column wraps, the page stays\n  }\n}\n\nfunction runCommand(bytes) {\n  const [c, a = 0, b = 0] = bytes;\n  if (c === 0xae || c === 0xaf) lcd.on = c === 0xaf;\n  else if (c === 0x81) lcd.contrast = a;\n  else if (c === 0xa4 || c === 0xa5) lcd.allOn = c === 0xa5;\n  else if (c === 0xa6 || c === 0xa7) lcd.invert = c === 0xa7;\n  else if (c === 0x20) lcd.mode = a & 3;\n  else if (c === 0x21) { lcd.colStart = a & 127; lcd.colEnd = b & 127; lcd.col = lcd.colStart; }\n  else if (c === 0x22) { lcd.pageStart = a & 7; lcd.pageEnd = b & 7; lcd.page = lcd.pageStart; }\n  else if (c >= 0xb0 && c <= 0xb7) lcd.page = c & 7;\n  else if (c <= 0x0f) lcd.col = (lcd.col & 0xf0) | c;\n  else if (c >= 0x10 && c <= 0x1f) lcd.col = ((c & 7) << 4) | (lcd.col & 0x0f);\n  else if (c === 0xa0 || c === 0xa1) lcd.segRemap = c === 0xa1;\n  else if (c === 0xc0 || c === 0xc8) lcd.comRemap = c === 0xc8;\n  else if (c >= 0x40 && c <= 0x7f) lcd.startLine = c & 63;\n  else if (c === 0xd3) lcd.offset = a & 63;\n  else if (c === 0xa8) lcd.mux = Math.max(15, a & 63);\n  else if (c === 0x8d) lcd.pump = (a & 0x04) !== 0;\n  dirty = true;\n}\n\nfunction takeCommandByte(byte) {\n  command.push(byte);\n  const needed = 1 + (ARGUMENTS[command[0]] ?? 0);\n  if (command.length >= needed) {\n    runCommand(command);\n    command = [];\n  }\n}\n\nfunction takeData(byte) {\n  ram[lcd.page * W + lcd.col] = byte;\n  advance();\n  dirty = true;\n}\n\nfunction render(ctx) {\n  const pixels = ctx.display.buffer;\n  const lit = lcd.on && lcd.pump;\n  const level = 0.35 + 0.65 * (lcd.contrast / 255);\n  let count = 0;\n  for (let y = 0; y < H; y++) {\n    // Rows past the multiplex ratio are not driven.\n    const shown = y <= lcd.mux;\n    const comRow = lcd.comRemap ? y : H - 1 - y;\n    const row = (comRow + lcd.startLine + lcd.offset) % H;\n    for (let x = 0; x < W; x++) {\n      const column = lcd.segRemap ? x : W - 1 - x;\n      let on = lcd.allOn || ((ram[(row >> 3) * W + column] >> (row & 7)) & 1) === 1;\n      if (lcd.invert) on = !on;\n      on = on && lit && shown;\n      if (on) count += 1;\n      const i = (y * W + x) * 4;\n      pixels[i] = on ? Math.round(235 * level) : 6;\n      pixels[i + 1] = on ? Math.round(245 * level) : 8;\n      pixels[i + 2] = on ? Math.round(255 * level) : 12;\n      pixels[i + 3] = 255;\n    }\n  }\n  ctx.display.flush();\n  ctx.state.on = lit ? 1 : 0;\n  ctx.state.lit = count;\n  ctx.state.contrast = lcd.contrast;\n  dirty = false;\n}\n\nexport default {\n  init(ctx) {\n    const address = String(ctx.prop.address) === '0x3D' ? 0x3d : 0x3c;\n    ctx.state.on = 0;\n    ctx.state.lit = 0;\n    ctx.state.bytes = 0;\n    ctx.i2c.device(address, {\n      onWrite(byte, index) {\n        ctx.state.bytes += 1;\n        receive(byte, index);\n      },\n      onRead() {\n        // The status byte: bit 6 is high while the display is off.\n        return lcd.on ? 0x00 : 0x40;\n      },\n    });\n    render(ctx);\n    ctx.setTickPeriod(0.02);\n  },\n  tick(ctx) {\n    if (dirty) render(ctx);\n  },\n};\n\n// Each write transfer starts with a control byte.\nfunction receive(byte, index) {\n  if (index === 0) {\n    controlExpected = true;\n    command = [];\n  }\n  if (controlExpected) {\n    control = (byte & 0x40) !== 0 ? 'data' : 'command';\n    streaming = (byte & 0x80) === 0;\n    controlExpected = false;\n    return;\n  }\n  if (control === 'data') takeData(byte);\n  else takeCommandByte(byte);\n  // With Co = 1, another control byte follows each data or command byte.\n  if (!streaming) controlExpected = true;\n}"
+  },
+  "rules": [
+    {
+      "id": "OLED-SUPPLY-OVERVOLTAGE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "V('VCC', 'GND') > 6",
+      "title": "Display supply above its rating",
+      "explanation": "The OLED module has {value} across its supply; its regulator takes {limit} at most.",
+      "suggestion": "Power it from 3.3 V or 5 V.",
+      "measure": {
+        "expr": "V('VCC', 'GND')",
+        "limit": 6,
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.01
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "Set up and given 20 pixels of data, it lights 20 pixels",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["SDA", "SCL"],
+              "volts": 5,
+              "source": "// Sends commands, then picture data, to the display.\nexport default {\n  init(ctx) {\n    const bus = ctx.i2c.master({ frequency: 400000 });\n    bus.write(0x3c, [0x00, 0xae, 0x8d, 0x14, 0xa1, 0xc8, 0x20, 0x00, 0x21, 0, 127, 0x22, 0, 7, 0xaf], (ack) => {\n      ctx.state.ack = ack ? 1 : 0;\n      bus.write(0x3c, [0x40, 0xff, 0xff, 0x0f], (ack2) => {\n        ctx.state.dataAck = ack2 ? 1 : 0;\n      });\n    });\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "G.gnd"],
+          ["DUT.SDA", "M.SDA"],
+          ["DUT.SCL", "M.SCL"]
+        ]
+      },
+      "runFor": 0.03,
+      "expect": [
+        {
+          "expr": "master.ack",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "expr": "master.dataAck",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "expr": "state.on",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "expr": "state.lit",
+          "min": 20,
+          "max": 20
+        },
+        {
+          "expr": "I('DUT.VCC')",
+          "min": 0.0029,
+          "max": 0.0032
+        },
+        {
+          "issue": "OLED-SUPPLY-OVERVOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Without the charge pump the panel stays dark",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 3.3
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["SDA", "SCL"],
+              "volts": 3.3,
+              "source": "// Sends commands, then picture data, to the display.\nexport default {\n  init(ctx) {\n    const bus = ctx.i2c.master({ frequency: 400000 });\n    bus.write(0x3c, [0x00, 0xa1, 0xc8, 0xaf], (ack) => {\n      ctx.state.ack = ack ? 1 : 0;\n      bus.write(0x3c, [0x40, 0xff, 0xff], (ack2) => {\n        ctx.state.dataAck = ack2 ? 1 : 0;\n      });\n    });\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "G.gnd"],
+          ["DUT.SDA", "M.SDA"],
+          ["DUT.SCL", "M.SCL"]
+        ]
+      },
+      "runFor": 0.03,
+      "expect": [
+        {
+          "expr": "master.ack",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "expr": "state.on",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "expr": "state.lit",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "name": "Another address is not answered",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["SDA", "SCL"],
+              "volts": 5,
+              "source": "// Sends commands, then picture data, to the display.\nexport default {\n  init(ctx) {\n    const bus = ctx.i2c.master({ frequency: 400000 });\n    bus.write(0x3d, [0x00, 0xae, 0x8d, 0x14, 0xa1, 0xc8, 0x20, 0x00, 0x21, 0, 127, 0x22, 0, 7, 0xaf], (ack) => {\n      ctx.state.ack = ack ? 1 : 0;\n      bus.write(0x3d, [0x40, 0xff], (ack2) => {\n        ctx.state.dataAck = ack2 ? 1 : 0;\n      });\n    });\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "G.gnd"],
+          ["DUT.SDA", "M.SDA"],
+          ["DUT.SCL", "M.SCL"]
+        ]
+      },
+      "runFor": 0.01,
+      "expect": [
+        {
+          "expr": "master.ack",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "expr": "state.bytes",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "name": "A 7 V supply is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 7
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["SDA", "SCL"],
+              "volts": 7,
+              "source": "// Sends commands, then picture data, to the display.\nexport default {\n  init(ctx) {\n    const bus = ctx.i2c.master({ frequency: 400000 });\n    bus.write(0x3c, [0x00, 0xae, 0x8d, 0x14, 0xa1, 0xc8, 0x20, 0x00, 0x21, 0, 127, 0x22, 0, 7, 0xaf], (ack) => {\n      ctx.state.ack = ack ? 1 : 0;\n      bus.write(0x3c, [0x40, 0x01], (ack2) => {\n        ctx.state.dataAck = ack2 ? 1 : 0;\n      });\n    });\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "G.gnd"],
+          ["DUT.SDA", "M.SDA"],
+          ["DUT.SCL", "M.SCL"]
+        ]
+      },
+      "runFor": 0.001,
+      "expect": [
+        {
+          "issue": "OLED-SUPPLY-OVERVOLTAGE",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

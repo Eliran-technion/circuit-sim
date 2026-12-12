@@ -1,0 +1,647 @@
+{
+  "schemaVersion": "1.3",
+  "id": "ne555",
+  "version": "1.0.0",
+  "meta": {
+    "name": "NE555 timer",
+    "manufacturer": "Generic",
+    "mpn": "NE555P",
+    "category": "ics-analog",
+    "tags": ["555", "timer", "oscillator", "astable", "monostable", "dip-8"],
+    "description": "The classic timer IC in a DIP-8 package, 4.5 to 16 V. Wire it as an astable to blink an LED or make a tone, or as a monostable for a single pulse.",
+    "notes": "Two comparators and a flip-flop. The thresholds come from an internal 5 kΩ + 5 kΩ + 5 kΩ divider, so CTRL sits at 2/3 of the supply and can be driven or decoupled as on the real chip; THR compares with CTRL and TRIG with half of CTRL, with no hysteresis beyond 0.1 % and no delay. RESET switches at 0.4 to 1.0 V. The output swings from rail to rail through 12 Ω: the real NE555 high level is about 1.7 V below the supply at 100 mA, and that drop is not modelled. DIS sinks through 10 Ω while the output is low. The supply current is a fixed resistance (3 mA at 5 V). Output switching is instant. With 1 kΩ, 10 kΩ and 100 nF the simulated astable runs at 678 Hz, about 1 % below the textbook 1.44 / ((R1 + 2 R2) C)."
+  },
+  "pins": [
+    {
+      "id": "GND",
+      "name": "Ground",
+      "number": "1",
+      "type": "ground",
+      "position": {
+        "x": 1.27,
+        "y": 8.89
+      },
+      "required": true
+    },
+    {
+      "id": "TRIG",
+      "name": "Trigger",
+      "number": "2",
+      "type": "input",
+      "position": {
+        "x": 3.81,
+        "y": 8.89
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 18
+      },
+      "logic": {
+        "family": "NE555 comparator",
+        "relativeTo": "CTRL",
+        "vil": 0.499,
+        "vih": 0.5
+      }
+    },
+    {
+      "id": "OUT",
+      "name": "Output",
+      "number": "3",
+      "type": "output",
+      "position": {
+        "x": 6.35,
+        "y": 8.89
+      },
+      "logic": {
+        "family": "NE555 output",
+        "rOut": 12
+      }
+    },
+    {
+      "id": "RESET",
+      "name": "Reset (active low)",
+      "number": "4",
+      "type": "input",
+      "position": {
+        "x": 8.89,
+        "y": 8.89
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 18
+      },
+      "logic": {
+        "family": "NE555 reset",
+        "vil": 0.4,
+        "vih": 1
+      }
+    },
+    {
+      "id": "CTRL",
+      "name": "Control voltage",
+      "number": "5",
+      "type": "passive",
+      "position": {
+        "x": 8.89,
+        "y": 1.27
+      }
+    },
+    {
+      "id": "THR",
+      "name": "Threshold",
+      "number": "6",
+      "type": "input",
+      "position": {
+        "x": 6.35,
+        "y": 1.27
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 18
+      },
+      "logic": {
+        "family": "NE555 comparator",
+        "relativeTo": "CTRL",
+        "vil": 0.999,
+        "vih": 1
+      }
+    },
+    {
+      "id": "DIS",
+      "name": "Discharge",
+      "number": "7",
+      "type": "open_drain",
+      "position": {
+        "x": 3.81,
+        "y": 1.27
+      },
+      "logic": {
+        "family": "NE555 discharge",
+        "rOut": 10
+      }
+    },
+    {
+      "id": "VCC",
+      "name": "Supply",
+      "number": "8",
+      "type": "power_in",
+      "position": {
+        "x": 1.27,
+        "y": 1.27
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 18
+      },
+      "operating": {
+        "vMin": 4.5,
+        "vMax": 16
+      }
+    }
+  ],
+  "visual": {
+    "widthMm": 10.16,
+    "heightMm": 10.16,
+    "svg": "<svg viewBox='0 0 101.6 101.6' xmlns='http://www.w3.org/2000/svg'><rect x='6.699999999999999' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='32.1' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='57.5' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='82.9' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='82.9' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='57.5' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='32.1' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='6.699999999999999' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect id='body' x='3' y='22' width='95.6' height='58' rx='4' fill='#24262a' stroke='#0f1012' stroke-width='2'/><path d='M3 40 A11 11 0 0 1 3 62' fill='#0f1012'/><circle cx='12.7' cy='70' r='4' fill='#3c3f45'/><text x='50.8' y='49' font-family='sans-serif' font-weight='700' font-size='13' text-anchor='middle' fill='#d9dce0'>NE555</text><text x='50.8' y='68' font-family='sans-serif' font-size='9' text-anchor='middle' fill='#9aa0a6'>TIMER</text></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [5.08, 5.08, 2.15],
+          "size": [9.56, 5.8, 3.3],
+          "color": "#24262a",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [0.3, 5.08, 3.55],
+          "radius": 1.1,
+          "height": 0.5,
+          "color": "#0f1012",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [1.27, 7.2, 3.78],
+          "radius": 0.45,
+          "height": 0.1,
+          "color": "#3c3f45",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [1.27, 7.98, 2],
+            [1.27, 8.89, 2],
+            [1.27, 8.89, 0.6],
+            [1.27, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.81, 7.98, 2],
+            [3.81, 8.89, 2],
+            [3.81, 8.89, 0.6],
+            [3.81, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [6.35, 7.98, 2],
+            [6.35, 8.89, 2],
+            [6.35, 8.89, 0.6],
+            [6.35, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [8.89, 7.98, 2],
+            [8.89, 8.89, 2],
+            [8.89, 8.89, 0.6],
+            [8.89, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [8.89, 2.18, 2],
+            [8.89, 1.27, 2],
+            [8.89, 1.27, 0.6],
+            [8.89, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [6.35, 2.18, 2],
+            [6.35, 1.27, 2],
+            [6.35, 1.27, 0.6],
+            [6.35, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.81, 2.18, 2],
+            [3.81, 1.27, 2],
+            [3.81, 1.27, 0.6],
+            [3.81, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [1.27, 2.18, 2],
+            [1.27, 1.27, 2],
+            [1.27, 1.27, 0.6],
+            [1.27, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "hybrid",
+    "elements": [
+      {
+        "id": "divTop",
+        "type": "resistor",
+        "nodes": ["VCC", "CTRL"],
+        "params": {
+          "r": 5000
+        }
+      },
+      {
+        "id": "divMid",
+        "type": "resistor",
+        "nodes": ["CTRL", "half"],
+        "params": {
+          "r": 5000
+        }
+      },
+      {
+        "id": "divLow",
+        "type": "resistor",
+        "nodes": ["half", "GND"],
+        "params": {
+          "r": 5000
+        }
+      },
+      {
+        "id": "quiescent",
+        "type": "resistor",
+        "nodes": ["VCC", "GND"],
+        "params": {
+          "r": 1800
+        }
+      }
+    ],
+    "language": "js",
+    "source": "// NE555 timer: the two comparators and the flip-flop. The resistor divider that sets the\n// thresholds, and the supply current, are elements of the part. THR is compared with\n// CTRL (2/3 of the supply unless CTRL is driven), TRIG with half of CTRL, through the\n// thresholds of the pins themselves (see \"logic\" in the part file).\nfunction update(ctx) {\n  const reset = ctx.pin('RESET').read() === false;\n  const trigger = ctx.pin('TRIG').read() === false;\n  const threshold = ctx.pin('THR').read() === true;\n  let q = ctx.state.q === true;\n  if (reset) q = false;\n  else if (trigger) q = true; // the trigger wins over the threshold, as in the NE555\n  else if (threshold) q = false;\n  ctx.state.q = q;\n  ctx.pin('OUT').write(q);\n  // The discharge transistor conducts while the output is low.\n  ctx.pin('DIS').write(q);\n}\n\nexport default {\n  init(ctx) {\n    ctx.pin('OUT').mode('output');\n    ctx.pin('DIS').mode('open_drain');\n    for (const id of ['TRIG', 'THR', 'RESET']) ctx.pin(id).watch({ edge: 'both' });\n    ctx.state.q = false;\n    update(ctx);\n  },\n  onPinChange(ctx) {\n    update(ctx);\n  },\n};"
+  },
+  "rules": [
+    {
+      "id": "NE555-OUTPUT-OVERCURRENT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(abs(I('OUT')), 0.01) > 0.2",
+      "title": "Timer output current above its rating",
+      "explanation": "The 555 output carries {value}; it is rated for {limit}, sourcing or sinking. The output stage overheats.",
+      "suggestion": "Drive a load that needs more current through a transistor, and give an LED its series resistor (330 Ω to 1 kΩ).",
+      "measure": {
+        "expr": "avg(abs(I('OUT')), 0.01)",
+        "limit": 0.2,
+        "unit": "A"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.5
+      }
+    },
+    {
+      "id": "NE555-SUPPLY-OVERVOLTAGE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "V('VCC', 'GND') > 18",
+      "title": "Timer supply above its absolute maximum",
+      "explanation": "The NE555 has {value} across its supply; its absolute maximum is {limit}.",
+      "suggestion": "Run it from 4.5 to 16 V. A CMOS 555 (such as the TLC555) runs from 2 to 15 V.",
+      "measure": {
+        "expr": "V('VCC', 'GND')",
+        "limit": 18,
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.01
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "Astable with 1 kΩ, 10 kΩ and 100 nF runs at 687 Hz, 52 % high",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "R2",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "C1",
+            "primitive": "capacitor",
+            "params": {
+              "c": 1e-7
+            }
+          },
+          {
+            "ref": "C2",
+            "primitive": "capacitor",
+            "params": {
+              "c": 1e-8
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["OUT"],
+              "source": "// Measures the output: frequency and duty of the last whole period, and the cycles seen.\nexport default {\n  init(ctx) {\n    ctx.pin('OUT').watch({ edge: 'rising' });\n    ctx.state.cycles = 0;\n  },\n  onPinChange(ctx) {\n    const measured = ctx.pwm('OUT');\n    ctx.state.cycles += 1;\n    ctx.state.frequency = measured.frequency;\n    ctx.state.duty = measured.duty;\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC", "DUT.RESET", "R1.1"],
+          ["R1.2", "R2.1", "DUT.DIS"],
+          ["R2.2", "DUT.THR", "DUT.TRIG", "C1.1"],
+          ["DUT.CTRL", "C2.1"],
+          ["DUT.OUT", "M.OUT"],
+          ["V1.-", "DUT.GND", "C1.2", "C2.2", "G.gnd"]
+        ]
+      },
+      "runFor": 0.012,
+      "expect": [
+        {
+          "expr": "master.frequency",
+          "min": 653,
+          "max": 721
+        },
+        {
+          "expr": "master.duty",
+          "min": 0.5,
+          "max": 0.55
+        },
+        {
+          "expr": "master.cycles",
+          "min": 8,
+          "max": 9
+        },
+        {
+          "expr": "V('DUT.CTRL', 'DUT.GND')",
+          "min": 3.2,
+          "max": 3.45
+        },
+        {
+          "issue": "NE555-OUTPUT-OVERCURRENT",
+          "present": false
+        },
+        {
+          "issue": "NE555-SUPPLY-OVERVOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Trigger held low: the output is high and drives 5 mA",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC", "DUT.RESET"],
+          ["DUT.OUT", "RL.1"],
+          ["V1.-", "DUT.GND", "DUT.TRIG", "DUT.THR", "RL.2", "G.gnd"]
+        ]
+      },
+      "runFor": 0.002,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": 4.9,
+          "max": 5
+        },
+        {
+          "expr": "I('DUT.VCC')",
+          "min": 0.0075,
+          "max": 0.0095
+        },
+        {
+          "issue": "NE555-OUTPUT-OVERCURRENT",
+          "present": false
+        },
+        {
+          "issue": "NE555-SUPPLY-OVERVOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "Reset held low keeps the output low whatever the trigger does",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC", "RL.1"],
+          ["RL.2", "DUT.OUT"],
+          ["V1.-", "DUT.GND", "DUT.TRIG", "DUT.THR", "DUT.RESET", "G.gnd"]
+        ]
+      },
+      "runFor": 0.002,
+      "expect": [
+        {
+          "expr": "V('DUT.OUT', 'DUT.GND')",
+          "min": 0,
+          "max": 0.1
+        }
+      ]
+    },
+    {
+      "name": "An output shorted through 10 Ω is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 10
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC", "DUT.RESET"],
+          ["DUT.OUT", "RL.1"],
+          ["V1.-", "DUT.GND", "DUT.TRIG", "DUT.THR", "RL.2", "G.gnd"]
+        ]
+      },
+      "runFor": 0.02,
+      "expect": [
+        {
+          "issue": "NE555-OUTPUT-OVERCURRENT",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "A 20 V supply is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 20
+            }
+          },
+          {
+            "ref": "RL",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC", "DUT.RESET"],
+          ["DUT.OUT", "RL.1"],
+          ["V1.-", "DUT.GND", "DUT.TRIG", "DUT.THR", "RL.2", "G.gnd"]
+        ]
+      },
+      "runFor": 0.001,
+      "expect": [
+        {
+          "issue": "NE555-SUPPLY-OVERVOLTAGE",
+          "present": true
+        },
+        {
+          "issue": "NE555-OUTPUT-OVERCURRENT",
+          "present": false
+        }
+      ]
+    }
+  ]
+}

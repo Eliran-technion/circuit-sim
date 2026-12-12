@@ -1,0 +1,500 @@
+{
+  "id": "m8-acceptance",
+  "name": "555 timer, ultrasonic sensor and LCD",
+  "schemaVersion": 1,
+  "parts": [
+    {
+      "instanceId": "PS1",
+      "partId": "bench-supply",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": -110,
+        "y": -10
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {
+        "voltage": 5,
+        "currentLimit": 0.5,
+        "output": true
+      },
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "U1",
+      "partId": "ne555",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": -20,
+        "y": 0
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R1",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": -30,
+        "y": -35
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 1000
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R2",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 10,
+        "y": -35
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 10000
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "C1",
+      "partId": "capacitor-electrolytic",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": -20,
+        "y": 35
+      },
+      "rotation": 0,
+      "props": {
+        "capacitance": 0.00001
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "C2",
+      "partId": "capacitor-ceramic",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 5,
+        "y": 35
+      },
+      "rotation": 0,
+      "props": {
+        "capacitance": 1e-8
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R3",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 30,
+        "y": 10
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 330
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "D1",
+      "partId": "led-5mm-red",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 55,
+        "y": 10
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "US1",
+      "partId": "hc-sr04",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 50,
+        "y": -55
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {
+        "distance": 50
+      },
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "OSC1",
+      "partId": "oscilloscope",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 140,
+        "y": -40
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "LCD1",
+      "partId": "lcd1602",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 40,
+        "y": 75
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "instanceId": "PS1",
+        "pinId": "+"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "VCC"
+      },
+      "color": "#c62828",
+      "path": []
+    },
+    {
+      "id": "w2",
+      "from": {
+        "instanceId": "U1",
+        "pinId": "VCC"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "RESET"
+      },
+      "color": "#c62828",
+      "path": []
+    },
+    {
+      "id": "w3",
+      "from": {
+        "instanceId": "PS1",
+        "pinId": "-"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "GND"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w4",
+      "from": {
+        "instanceId": "U1",
+        "pinId": "VCC"
+      },
+      "to": {
+        "instanceId": "R1",
+        "pinId": "1"
+      },
+      "color": "#c62828",
+      "path": []
+    },
+    {
+      "id": "w5",
+      "from": {
+        "instanceId": "R1",
+        "pinId": "2"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "DIS"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w6",
+      "from": {
+        "instanceId": "U1",
+        "pinId": "DIS"
+      },
+      "to": {
+        "instanceId": "R2",
+        "pinId": "1"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w7",
+      "from": {
+        "instanceId": "R2",
+        "pinId": "2"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "THR"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w8",
+      "from": {
+        "instanceId": "U1",
+        "pinId": "THR"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "TRIG"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w9",
+      "from": {
+        "instanceId": "U1",
+        "pinId": "TRIG"
+      },
+      "to": {
+        "instanceId": "C1",
+        "pinId": "+"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w10",
+      "from": {
+        "instanceId": "C1",
+        "pinId": "-"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "GND"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w11",
+      "from": {
+        "instanceId": "U1",
+        "pinId": "CTRL"
+      },
+      "to": {
+        "instanceId": "C2",
+        "pinId": "1"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w12",
+      "from": {
+        "instanceId": "C2",
+        "pinId": "2"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "GND"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w13",
+      "from": {
+        "instanceId": "U1",
+        "pinId": "OUT"
+      },
+      "to": {
+        "instanceId": "R3",
+        "pinId": "1"
+      },
+      "color": "#2e7d32",
+      "path": []
+    },
+    {
+      "id": "w14",
+      "from": {
+        "instanceId": "R3",
+        "pinId": "2"
+      },
+      "to": {
+        "instanceId": "D1",
+        "pinId": "A"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w15",
+      "from": {
+        "instanceId": "D1",
+        "pinId": "K"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "GND"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w16",
+      "from": {
+        "instanceId": "PS1",
+        "pinId": "+"
+      },
+      "to": {
+        "instanceId": "US1",
+        "pinId": "VCC"
+      },
+      "color": "#c62828",
+      "path": []
+    },
+    {
+      "id": "w17",
+      "from": {
+        "instanceId": "US1",
+        "pinId": "GND"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "GND"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w18",
+      "from": {
+        "instanceId": "U1",
+        "pinId": "OUT"
+      },
+      "to": {
+        "instanceId": "US1",
+        "pinId": "TRIG"
+      },
+      "color": "#2e7d32",
+      "path": []
+    },
+    {
+      "id": "w19",
+      "from": {
+        "instanceId": "OSC1",
+        "pinId": "CH1"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "OUT"
+      },
+      "color": "#f9a825",
+      "path": []
+    },
+    {
+      "id": "w20",
+      "from": {
+        "instanceId": "OSC1",
+        "pinId": "CH2"
+      },
+      "to": {
+        "instanceId": "US1",
+        "pinId": "ECHO"
+      },
+      "color": "#6a1b9a",
+      "path": []
+    },
+    {
+      "id": "w21",
+      "from": {
+        "instanceId": "OSC1",
+        "pinId": "GND"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "GND"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w22",
+      "from": {
+        "instanceId": "LCD1",
+        "pinId": "VDD"
+      },
+      "to": {
+        "instanceId": "PS1",
+        "pinId": "+"
+      },
+      "color": "#c62828",
+      "path": []
+    },
+    {
+      "id": "w23",
+      "from": {
+        "instanceId": "LCD1",
+        "pinId": "VSS"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "GND"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w24",
+      "from": {
+        "instanceId": "LCD1",
+        "pinId": "V0"
+      },
+      "to": {
+        "instanceId": "LCD1",
+        "pinId": "VSS"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w25",
+      "from": {
+        "instanceId": "LCD1",
+        "pinId": "RW"
+      },
+      "to": {
+        "instanceId": "LCD1",
+        "pinId": "VSS"
+      },
+      "color": "#212121",
+      "path": []
+    }
+  ],
+  "firmware": {
+    "files": []
+  },
+  "embeddedPartDefs": [],
+  "settings": {
+    "realisticDamage": true
+  }
+}

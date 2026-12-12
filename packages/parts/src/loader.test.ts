@@ -141,7 +141,7 @@ describe('loadPart: schema errors', () => {
     [
       'an unsupported schema version',
       (p) => (p.schemaVersion = '2.0'),
-      ['schemaVersion: expected one of "1.0", "1.1", "1.2", got "2.0"'],
+      ['schemaVersion: expected one of "1.0", "1.1", "1.2", "1.3", got "2.0"'],
     ],
     [
       'a 3D model in a 1.0 file',
@@ -646,6 +646,19 @@ describe('loadPart: what format 1.2 added for instruments', () => {
 });
 
 describe('loadPart: the drawing', () => {
+  it('places a screen on its rectangle, in millimetres', () => {
+    // The minimal part is 5 x 2 mm, drawn as 50 x 20; its body is the whole drawing.
+    const part = mustLoad({
+      ...minimalPart(),
+      visual: {
+        ...minimalPart().visual,
+        display: { widthPx: 32, heightPx: 8, selector: '#body' },
+      },
+    });
+    expect(part.screen).toEqual({ x: 0, y: 0, width: 5, height: 2 });
+    expect(mustLoad(minimalPart()).screen).toBeUndefined();
+  });
+
   it('rejects an unsafe drawing with the reason', () => {
     const part = broken(
       (p) =>
@@ -683,6 +696,21 @@ describe('loadPart: the drawing', () => {
       [
         'visual.display.selector: "#screen" matches nothing in the drawing (ids in the drawing: body, dot)',
       ],
+    ],
+    [
+      'a display target that is not a rectangle',
+      (p) => (p.visual.display = { widthPx: 128, heightPx: 64, selector: '#dot' }),
+      [
+        'visual.display.selector: must pick exactly one <rect> of the drawing, the area the screen is drawn in; it picks a <circle>',
+      ],
+    ],
+    [
+      'a display target that is turned',
+      (p) => {
+        p.visual.svg = p.visual.svg.replace("id='body'", "id='body' transform='rotate(10)'");
+        p.visual.display = { widthPx: 128, heightPx: 64, selector: '#body' };
+      },
+      ['visual.display.selector: the <rect> of the screen must not have a transform'],
     ],
     [
       'two solids with the same id',

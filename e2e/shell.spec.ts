@@ -21,7 +21,7 @@ test.describe('application shell', () => {
     await expect(page.getByRole('main', { name: 'Canvas' })).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Inspector' })).toBeVisible();
     await expect(page.getByRole('tablist', { name: 'Tools' })).toBeVisible();
-    await expect(page.getByRole('contentinfo')).toContainText('Part format 1.2');
+    await expect(page.getByRole('contentinfo')).toContainText('Part format 1.3');
 
     expect(errors).toEqual([]);
     expect(failedRequests).toEqual([]);
@@ -53,7 +53,7 @@ test.describe('application shell', () => {
     await page.goto('./');
 
     const library = page.getByRole('complementary', { name: 'Part library' });
-    await expect(library.getByRole('listitem')).toHaveCount(25);
+    await expect(library.getByRole('listitem')).toHaveCount(32);
     await expect(
       library.getByRole('list', { name: 'Breadboards' }).locator('.library-item__name'),
     ).toHaveText(['Breadboard, full size', 'Breadboard, half size', 'Breadboard, mini']);

@@ -29,6 +29,7 @@ import {
   showBurnt,
   topHeight,
 } from './part-model.ts';
+import { ScreenPlane } from './screen-plane.ts';
 import { wirePath, type WirePoint } from './wire-path.ts';
 
 /** Everything the 3D view shows, as the editor knows it. */
@@ -80,6 +81,8 @@ interface PartEntry {
   readonly solids: ReadonlyMap<string, THREE.Object3D>;
   /** True while the part is shown burnt (SPEC 11). */
   charred: boolean;
+  /** The picture on the part's screen, for a part with `visual.display`. */
+  readonly screen: ScreenPlane | undefined;
 }
 
 interface WireEntry {
@@ -388,13 +391,18 @@ export class BenchRenderer {
         part === undefined ? 'missing' : `${part.definition.id}@${part.definition.version}`;
       let entry = this.parts.get(instance.instanceId);
       if (entry?.key !== key) {
-        if (entry !== undefined) this.partsGroup.remove(entry.object);
+        if (entry !== undefined) {
+          this.partsGroup.remove(entry.object);
+          entry.screen?.dispose();
+        }
         const object =
           part === undefined
             ? new THREE.Mesh(this.missingGeometry, this.missingMaterial)
             : this.factory.instantiate(part);
         object.userData.instanceId = instance.instanceId;
-        entry = { object, key, solids: movableSolids(object), charred: false };
+        const screen = part?.screen === undefined ? undefined : new ScreenPlane(part, part.screen);
+        if (screen !== undefined) object.add(screen.mesh);
+        entry = { object, key, solids: movableSolids(object), charred: false, screen };
         this.parts.set(instance.instanceId, entry);
         this.partsGroup.add(object);
       }
@@ -407,6 +415,7 @@ export class BenchRenderer {
       entry.object.rotation.y = -THREE.MathUtils.degToRad(instance.rotation);
       const reading = snapshot?.parts[instance.instanceId];
       this.char(entry, reading?.damage?.state === 'destroyed');
+      if (entry.screen?.update(reading?.screen) === true) this.dirty = true;
       if (part !== undefined && part.solidBindings.length > 0) {
         applySolidBindings(
           entry.solids,
@@ -418,6 +427,7 @@ export class BenchRenderer {
     for (const [instanceId, entry] of this.parts) {
       if (present.has(instanceId)) continue;
       this.char(entry, false);
+      entry.screen?.dispose();
       this.partsGroup.remove(entry.object);
       this.parts.delete(instanceId);
     }
@@ -895,6 +905,7 @@ export class BenchRenderer {
     for (const entry of this.parts.values()) {
       entry.charred = true;
       this.char(entry, false);
+      entry.screen?.dispose();
     }
     for (const geometry of this.overlayGeometry) geometry.dispose();
     this.factory.dispose();

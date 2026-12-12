@@ -1,0 +1,1038 @@
+{
+  "schemaVersion": "1.3",
+  "id": "74hc595",
+  "version": "1.0.0",
+  "meta": {
+    "name": "74HC595 shift register",
+    "manufacturer": "Generic",
+    "mpn": "74HC595N",
+    "category": "ics-logic",
+    "tags": ["74hc595", "shift register", "serial to parallel", "spi", "latch", "dip-16"],
+    "description": "Eight-bit serial-in, parallel-out shift register with an output latch, in DIP-16. Drive eight LEDs from three pins; chain more through QH′.",
+    "notes": "SER is shifted in on each rising edge of SRCLK (QA gets the newest bit, QH the oldest) and copied to the outputs on a rising edge of RCLK. SRCLR low clears the shift register at once; OE high turns QA-QH off (high impedance), while QH′ is always driven. Inputs switch at 30 % and 70 % of VCC. The outputs drive through 50 Ω (about 0.3 V drop at 6 mA on 4.5 V, as in the datasheet) and switch instantly: propagation delays and the shortest pulse widths are not checked. The datasheet limits checked are 35 mA per output, 70 mA through VCC or GND and 7 V of supply."
+  },
+  "pins": [
+    {
+      "id": "QA",
+      "name": "Output QA",
+      "number": "15",
+      "type": "tri_state",
+      "position": {
+        "x": 3.81,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "logic": {
+        "family": "HC",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC",
+        "rOut": 50
+      }
+    },
+    {
+      "id": "QB",
+      "name": "Output QB",
+      "number": "1",
+      "type": "tri_state",
+      "position": {
+        "x": 1.27,
+        "y": 8.89
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "logic": {
+        "family": "HC",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC",
+        "rOut": 50
+      }
+    },
+    {
+      "id": "QC",
+      "name": "Output QC",
+      "number": "2",
+      "type": "tri_state",
+      "position": {
+        "x": 3.81,
+        "y": 8.89
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "logic": {
+        "family": "HC",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC",
+        "rOut": 50
+      }
+    },
+    {
+      "id": "QD",
+      "name": "Output QD",
+      "number": "3",
+      "type": "tri_state",
+      "position": {
+        "x": 6.35,
+        "y": 8.89
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "logic": {
+        "family": "HC",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC",
+        "rOut": 50
+      }
+    },
+    {
+      "id": "QE",
+      "name": "Output QE",
+      "number": "4",
+      "type": "tri_state",
+      "position": {
+        "x": 8.89,
+        "y": 8.89
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "logic": {
+        "family": "HC",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC",
+        "rOut": 50
+      }
+    },
+    {
+      "id": "QF",
+      "name": "Output QF",
+      "number": "5",
+      "type": "tri_state",
+      "position": {
+        "x": 11.43,
+        "y": 8.89
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "logic": {
+        "family": "HC",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC",
+        "rOut": 50
+      }
+    },
+    {
+      "id": "QG",
+      "name": "Output QG",
+      "number": "6",
+      "type": "tri_state",
+      "position": {
+        "x": 13.97,
+        "y": 8.89
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "logic": {
+        "family": "HC",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC",
+        "rOut": 50
+      }
+    },
+    {
+      "id": "QH",
+      "name": "Output QH",
+      "number": "7",
+      "type": "tri_state",
+      "position": {
+        "x": 16.51,
+        "y": 8.89
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "logic": {
+        "family": "HC",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC",
+        "rOut": 50
+      }
+    },
+    {
+      "id": "GND",
+      "name": "Ground",
+      "number": "8",
+      "type": "ground",
+      "position": {
+        "x": 19.05,
+        "y": 8.89
+      },
+      "required": true
+    },
+    {
+      "id": "QHS",
+      "name": "Serial out (QH′)",
+      "number": "9",
+      "type": "output",
+      "position": {
+        "x": 19.05,
+        "y": 1.27
+      },
+      "logic": {
+        "family": "HC",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC",
+        "rOut": 50
+      }
+    },
+    {
+      "id": "SRCLR",
+      "name": "Shift register clear (active low)",
+      "number": "10",
+      "type": "input",
+      "position": {
+        "x": 16.51,
+        "y": 1.27
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "logic": {
+        "family": "HC",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC"
+      }
+    },
+    {
+      "id": "SRCLK",
+      "name": "Shift clock",
+      "number": "11",
+      "type": "input",
+      "position": {
+        "x": 13.97,
+        "y": 1.27
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "logic": {
+        "family": "HC",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC"
+      }
+    },
+    {
+      "id": "RCLK",
+      "name": "Latch clock",
+      "number": "12",
+      "type": "input",
+      "position": {
+        "x": 11.43,
+        "y": 1.27
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "logic": {
+        "family": "HC",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC"
+      }
+    },
+    {
+      "id": "OE",
+      "name": "Output enable (active low)",
+      "number": "13",
+      "type": "input",
+      "position": {
+        "x": 8.89,
+        "y": 1.27
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "logic": {
+        "family": "HC",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC"
+      }
+    },
+    {
+      "id": "SER",
+      "name": "Serial data in",
+      "number": "14",
+      "type": "input",
+      "position": {
+        "x": 6.35,
+        "y": 1.27
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "logic": {
+        "family": "HC",
+        "vil": 0.3,
+        "vih": 0.7,
+        "relativeTo": "VCC"
+      }
+    },
+    {
+      "id": "VCC",
+      "name": "Supply",
+      "number": "16",
+      "type": "power_in",
+      "position": {
+        "x": 1.27,
+        "y": 1.27
+      },
+      "required": true,
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 7
+      },
+      "operating": {
+        "vMin": 2,
+        "vMax": 6
+      }
+    }
+  ],
+  "visual": {
+    "widthMm": 20.32,
+    "heightMm": 10.16,
+    "svg": "<svg viewBox='0 0 203.2 101.6' xmlns='http://www.w3.org/2000/svg'><rect x='6.699999999999999' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='32.1' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='57.5' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='82.9' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='108.3' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='133.7' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='159.1' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='184.5' y='79' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='184.5' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='159.1' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='133.7' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='108.3' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='82.9' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='57.5' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='32.1' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect x='6.699999999999999' y='2' width='12' height='21' fill='#c9ccd0' stroke='#7d838a' stroke-width='1.5'/><rect id='body' x='3' y='22' width='197.2' height='58' rx='4' fill='#24262a' stroke='#0f1012' stroke-width='2'/><path d='M3 40 A11 11 0 0 1 3 62' fill='#0f1012'/><circle cx='12.7' cy='70' r='4' fill='#3c3f45'/><text x='101.6' y='49' font-family='sans-serif' font-weight='700' font-size='15' text-anchor='middle' fill='#d9dce0'>74HC595</text><text x='101.6' y='68' font-family='sans-serif' font-size='9' text-anchor='middle' fill='#9aa0a6'>SHIFT REG</text></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [10.16, 5.08, 2.15],
+          "size": [19.72, 5.8, 3.3],
+          "color": "#24262a",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [0.3, 5.08, 3.55],
+          "radius": 1.1,
+          "height": 0.5,
+          "color": "#0f1012",
+          "material": "plastic"
+        },
+        {
+          "shape": "cylinder",
+          "center": [1.27, 7.2, 3.78],
+          "radius": 0.45,
+          "height": 0.1,
+          "color": "#3c3f45",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [1.27, 7.98, 2],
+            [1.27, 8.89, 2],
+            [1.27, 8.89, 0.6],
+            [1.27, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.81, 7.98, 2],
+            [3.81, 8.89, 2],
+            [3.81, 8.89, 0.6],
+            [3.81, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [6.35, 7.98, 2],
+            [6.35, 8.89, 2],
+            [6.35, 8.89, 0.6],
+            [6.35, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [8.89, 7.98, 2],
+            [8.89, 8.89, 2],
+            [8.89, 8.89, 0.6],
+            [8.89, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [11.43, 7.98, 2],
+            [11.43, 8.89, 2],
+            [11.43, 8.89, 0.6],
+            [11.43, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [13.97, 7.98, 2],
+            [13.97, 8.89, 2],
+            [13.97, 8.89, 0.6],
+            [13.97, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [16.51, 7.98, 2],
+            [16.51, 8.89, 2],
+            [16.51, 8.89, 0.6],
+            [16.51, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [19.05, 7.98, 2],
+            [19.05, 8.89, 2],
+            [19.05, 8.89, 0.6],
+            [19.05, 8.89, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [19.05, 2.18, 2],
+            [19.05, 1.27, 2],
+            [19.05, 1.27, 0.6],
+            [19.05, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [16.51, 2.18, 2],
+            [16.51, 1.27, 2],
+            [16.51, 1.27, 0.6],
+            [16.51, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [13.97, 2.18, 2],
+            [13.97, 1.27, 2],
+            [13.97, 1.27, 0.6],
+            [13.97, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [11.43, 2.18, 2],
+            [11.43, 1.27, 2],
+            [11.43, 1.27, 0.6],
+            [11.43, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [8.89, 2.18, 2],
+            [8.89, 1.27, 2],
+            [8.89, 1.27, 0.6],
+            [8.89, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [6.35, 2.18, 2],
+            [6.35, 1.27, 2],
+            [6.35, 1.27, 0.6],
+            [6.35, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.81, 2.18, 2],
+            [3.81, 1.27, 2],
+            [3.81, 1.27, 0.6],
+            [3.81, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [1.27, 2.18, 2],
+            [1.27, 1.27, 2],
+            [1.27, 1.27, 0.6],
+            [1.27, 1.27, -3]
+          ],
+          "radius": 0.26,
+          "color": "#b0b4b8",
+          "material": "metal"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "behavioral",
+    "language": "js",
+    "source": "// 74HC595: an 8-bit shift register clocked by SRCLK, a storage register loaded by RCLK,\n// and outputs QA..QH enabled by OE low. SRCLR low clears the shift register at once.\nconst OUTPUTS = ['QA', 'QB', 'QC', 'QD', 'QE', 'QF', 'QG', 'QH'];\n\nfunction drive(ctx) {\n  // OE is active low; an OE tied low from power-up gives no edge, so only a high disables.\n  const enabled = ctx.pin('OE').read() !== true;\n  OUTPUTS.forEach((id, bit) => {\n    const pin = ctx.pin(id);\n    if (enabled) {\n      pin.mode('output');\n      pin.write(((ctx.state.latch >> bit) & 1) === 1);\n    } else {\n      pin.mode('hi_z');\n    }\n  });\n  // QH' is the last stage of the shift register, for chaining: always driven.\n  ctx.pin('QHS').write(((ctx.state.shift >> 7) & 1) === 1);\n}\n\nexport default {\n  init(ctx) {\n    ctx.state.shift = 0;\n    ctx.state.latch = 0;\n    ctx.pin('QHS').mode('output');\n    ctx.pin('SRCLK').watch({ edge: 'rising' });\n    ctx.pin('RCLK').watch({ edge: 'rising' });\n    ctx.pin('SRCLR').watch({ edge: 'both' });\n    ctx.pin('OE').watch({ edge: 'both' });\n    drive(ctx);\n  },\n  onPinChange(ctx, pin) {\n    const cleared = ctx.pin('SRCLR').read() === false;\n    if (cleared) {\n      ctx.state.shift = 0;\n    } else if (pin === 'SRCLK') {\n      const bit = ctx.pin('SER').read() === true ? 1 : 0;\n      ctx.state.shift = ((ctx.state.shift << 1) | bit) & 0xff;\n    }\n    if (pin === 'RCLK') ctx.state.latch = ctx.state.shift;\n    drive(ctx);\n  },\n};"
+  },
+  "rules": [
+    {
+      "id": "HC595-OUTPUT-OVERCURRENT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "max(avg(abs(I('QA')), 0.01), avg(abs(I('QB')), 0.01), avg(abs(I('QC')), 0.01), avg(abs(I('QD')), 0.01), avg(abs(I('QE')), 0.01), avg(abs(I('QF')), 0.01), avg(abs(I('QG')), 0.01), avg(abs(I('QH')), 0.01)) > 0.035",
+      "title": "Shift register output current above its rating",
+      "explanation": "An output of the 74HC595 carries {value}; each output is rated for {limit}. An LED without a resistor, or an output shorted to a rail, does this.",
+      "suggestion": "Put a resistor of at least 220 Ω in series with each LED, or drive heavier loads through transistors.",
+      "measure": {
+        "expr": "max(avg(abs(I('QA')), 0.01), avg(abs(I('QB')), 0.01), avg(abs(I('QC')), 0.01), avg(abs(I('QD')), 0.01), avg(abs(I('QE')), 0.01), avg(abs(I('QF')), 0.01), avg(abs(I('QG')), 0.01), avg(abs(I('QH')), 0.01))",
+        "limit": 0.035,
+        "unit": "A"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.5
+      }
+    },
+    {
+      "id": "HC595-SUPPLY-OVERCURRENT",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "avg(abs(I('VCC')), 0.01) > 0.07",
+      "title": "Too much current through the shift register supply pin",
+      "explanation": "The 74HC595 draws {value} through VCC; the pin is rated for {limit} in all. Eight LEDs at 20 mA each are well beyond it.",
+      "suggestion": "Lower the current of each output (larger resistors, about 5 mA per LED is plenty) or use a driver such as the TPIC6B595.",
+      "measure": {
+        "expr": "avg(abs(I('VCC')), 0.01)",
+        "limit": 0.07,
+        "unit": "A"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.5
+      }
+    },
+    {
+      "id": "HC595-SUPPLY-OVERVOLTAGE",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "V('VCC', 'GND') > 7",
+      "title": "Shift register supply above its absolute maximum",
+      "explanation": "The 74HC595 has {value} across its supply; the HC family is rated for {limit} at most.",
+      "suggestion": "Run it from 2 to 6 V; 5 V or 3.3 V like the microcontroller that drives it.",
+      "measure": {
+        "expr": "V('VCC', 'GND')",
+        "limit": 7,
+        "unit": "V"
+      },
+      "effect": {
+        "damage": "burn",
+        "afterSeconds": 0.01
+      }
+    }
+  ],
+  "damage": {
+    "burn": {
+      "becomes": "open",
+      "visual": {
+        "selector": "#body",
+        "class": "burned"
+      }
+    }
+  },
+  "selfTests": [
+    {
+      "name": "Shifts in 0xB1 and shows it on QA-QH after the latch clock",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["SER", "SRCLK", "RCLK", "QHS"],
+              "source": "// Shifts one byte in, most significant bit first, and latches it.\nexport default {\n  init(ctx) {\n    ctx.spi.master({ cs: 'RCLK', sck: 'SRCLK', mosi: 'SER', miso: 'QHS', frequency: 1000000 })\n      .transfer([0xb1], (bytes) => {\n        ctx.state.before = bytes[0];\n        ctx.state.done = 1;\n      });\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC", "DUT.SRCLR"],
+          ["V1.-", "DUT.GND", "G.gnd", "DUT.OE"],
+          ["DUT.SER", "M.SER"],
+          ["DUT.SRCLK", "M.SRCLK"],
+          ["DUT.RCLK", "M.RCLK"],
+          ["DUT.QHS", "M.QHS"]
+        ]
+      },
+      "runFor": 0.0002,
+      "expect": [
+        {
+          "expr": "master.done",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "expr": "V('DUT.QA', 'DUT.GND')",
+          "min": 4.9,
+          "max": 5
+        },
+        {
+          "expr": "V('DUT.QB', 'DUT.GND')",
+          "min": 0,
+          "max": 0.1
+        },
+        {
+          "expr": "V('DUT.QC', 'DUT.GND')",
+          "min": 0,
+          "max": 0.1
+        },
+        {
+          "expr": "V('DUT.QD', 'DUT.GND')",
+          "min": 0,
+          "max": 0.1
+        },
+        {
+          "expr": "V('DUT.QE', 'DUT.GND')",
+          "min": 4.9,
+          "max": 5
+        },
+        {
+          "expr": "V('DUT.QF', 'DUT.GND')",
+          "min": 4.9,
+          "max": 5
+        },
+        {
+          "expr": "V('DUT.QG', 'DUT.GND')",
+          "min": 0,
+          "max": 0.1
+        },
+        {
+          "expr": "V('DUT.QH', 'DUT.GND')",
+          "min": 4.9,
+          "max": 5
+        },
+        {
+          "expr": "V('DUT.QHS', 'DUT.GND')",
+          "min": 4.9,
+          "max": 5
+        },
+        {
+          "issue": "HC595-OUTPUT-OVERCURRENT",
+          "present": false
+        },
+        {
+          "issue": "HC595-SUPPLY-OVERCURRENT",
+          "present": false
+        },
+        {
+          "issue": "HC595-SUPPLY-OVERVOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "OE high turns the outputs off; QH′ still follows the register",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "RQA",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["SER", "SRCLK", "RCLK", "QHS"],
+              "source": "// Shifts one byte in, most significant bit first, and latches it.\nexport default {\n  init(ctx) {\n    ctx.spi.master({ cs: 'RCLK', sck: 'SRCLK', mosi: 'SER', miso: 'QHS', frequency: 1000000 })\n      .transfer([0xff], (bytes) => {\n        ctx.state.before = bytes[0];\n        ctx.state.done = 1;\n      });\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC", "DUT.OE", "DUT.SRCLR"],
+          ["V1.-", "DUT.GND", "G.gnd", "RQA.2"],
+          ["DUT.SER", "M.SER"],
+          ["DUT.SRCLK", "M.SRCLK"],
+          ["DUT.RCLK", "M.RCLK"],
+          ["DUT.QHS", "M.QHS"],
+          ["DUT.QA", "RQA.1"]
+        ]
+      },
+      "runFor": 0.0002,
+      "expect": [
+        {
+          "expr": "V('DUT.QA', 'DUT.GND')",
+          "min": 0,
+          "max": 0.1
+        },
+        {
+          "expr": "V('DUT.QHS', 'DUT.GND')",
+          "min": 4.9,
+          "max": 5
+        },
+        {
+          "issue": "HC595-OUTPUT-OVERCURRENT",
+          "present": false
+        },
+        {
+          "issue": "HC595-SUPPLY-OVERCURRENT",
+          "present": false
+        },
+        {
+          "issue": "HC595-SUPPLY-OVERVOLTAGE",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "SRCLR held low keeps the register clear",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["SER", "SRCLK", "RCLK", "QHS"],
+              "source": "// Shifts one byte in, most significant bit first, and latches it.\nexport default {\n  init(ctx) {\n    ctx.spi.master({ cs: 'RCLK', sck: 'SRCLK', mosi: 'SER', miso: 'QHS', frequency: 1000000 })\n      .transfer([0xff], (bytes) => {\n        ctx.state.before = bytes[0];\n        ctx.state.done = 1;\n      });\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC"],
+          ["V1.-", "DUT.GND", "G.gnd", "DUT.OE", "DUT.SRCLR"],
+          ["DUT.SER", "M.SER"],
+          ["DUT.SRCLK", "M.SRCLK"],
+          ["DUT.RCLK", "M.RCLK"],
+          ["DUT.QHS", "M.QHS"]
+        ]
+      },
+      "runFor": 0.0002,
+      "expect": [
+        {
+          "expr": "V('DUT.QA', 'DUT.GND')",
+          "min": 0,
+          "max": 0.1
+        },
+        {
+          "expr": "V('DUT.QH', 'DUT.GND')",
+          "min": 0,
+          "max": 0.1
+        },
+        {
+          "expr": "V('DUT.QHS', 'DUT.GND')",
+          "min": 0,
+          "max": 0.1
+        }
+      ]
+    },
+    {
+      "name": "Eight outputs shorted through 47 Ω are reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 5
+            }
+          },
+          {
+            "ref": "RQA",
+            "primitive": "resistor",
+            "params": {
+              "r": 47
+            }
+          },
+          {
+            "ref": "RQB",
+            "primitive": "resistor",
+            "params": {
+              "r": 47
+            }
+          },
+          {
+            "ref": "RQC",
+            "primitive": "resistor",
+            "params": {
+              "r": 47
+            }
+          },
+          {
+            "ref": "RQD",
+            "primitive": "resistor",
+            "params": {
+              "r": 47
+            }
+          },
+          {
+            "ref": "RQE",
+            "primitive": "resistor",
+            "params": {
+              "r": 47
+            }
+          },
+          {
+            "ref": "RQF",
+            "primitive": "resistor",
+            "params": {
+              "r": 47
+            }
+          },
+          {
+            "ref": "RQG",
+            "primitive": "resistor",
+            "params": {
+              "r": 47
+            }
+          },
+          {
+            "ref": "RQH",
+            "primitive": "resistor",
+            "params": {
+              "r": 47
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["SER", "SRCLK", "RCLK", "QHS"],
+              "source": "// Shifts one byte in, most significant bit first, and latches it.\nexport default {\n  init(ctx) {\n    ctx.spi.master({ cs: 'RCLK', sck: 'SRCLK', mosi: 'SER', miso: 'QHS', frequency: 1000000 })\n      .transfer([0xff], (bytes) => {\n        ctx.state.before = bytes[0];\n        ctx.state.done = 1;\n      });\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC", "DUT.SRCLR"],
+          [
+            "V1.-",
+            "DUT.GND",
+            "G.gnd",
+            "DUT.OE",
+            "RQA.2",
+            "RQB.2",
+            "RQC.2",
+            "RQD.2",
+            "RQE.2",
+            "RQF.2",
+            "RQG.2",
+            "RQH.2"
+          ],
+          ["DUT.SER", "M.SER"],
+          ["DUT.SRCLK", "M.SRCLK"],
+          ["DUT.RCLK", "M.RCLK"],
+          ["DUT.QHS", "M.QHS"],
+          ["DUT.QA", "RQA.1"],
+          ["DUT.QB", "RQB.1"],
+          ["DUT.QC", "RQC.1"],
+          ["DUT.QD", "RQD.1"],
+          ["DUT.QE", "RQE.1"],
+          ["DUT.QF", "RQF.1"],
+          ["DUT.QG", "RQG.1"],
+          ["DUT.QH", "RQH.1"]
+        ]
+      },
+      "runFor": 0.015,
+      "expect": [
+        {
+          "issue": "HC595-OUTPUT-OVERCURRENT",
+          "present": true
+        },
+        {
+          "issue": "HC595-SUPPLY-OVERCURRENT",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "An 8 V supply is reported",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "G",
+            "primitive": "ground"
+          },
+          {
+            "ref": "V1",
+            "primitive": "vsource",
+            "params": {
+              "v": 8
+            }
+          },
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "M",
+            "master": {
+              "pins": ["SER", "SRCLK", "RCLK", "QHS"],
+              "source": "// Shifts one byte in, most significant bit first, and latches it.\nexport default {\n  init(ctx) {\n    ctx.spi.master({ cs: 'RCLK', sck: 'SRCLK', mosi: 'SER', miso: 'QHS', frequency: 1000000 })\n      .transfer([0x00], (bytes) => {\n        ctx.state.before = bytes[0];\n        ctx.state.done = 1;\n      });\n  },\n};"
+            }
+          }
+        ],
+        "nets": [
+          ["V1.+", "DUT.VCC", "DUT.SRCLR"],
+          ["V1.-", "DUT.GND", "G.gnd", "DUT.OE"],
+          ["DUT.SER", "M.SER"],
+          ["DUT.SRCLK", "M.SRCLK"],
+          ["DUT.RCLK", "M.RCLK"],
+          ["DUT.QHS", "M.QHS"]
+        ]
+      },
+      "runFor": 0.0002,
+      "expect": [
+        {
+          "issue": "HC595-SUPPLY-OVERVOLTAGE",
+          "present": true
+        },
+        {
+          "issue": "HC595-OUTPUT-OVERCURRENT",
+          "present": false
+        }
+      ]
+    }
+  ]
+}

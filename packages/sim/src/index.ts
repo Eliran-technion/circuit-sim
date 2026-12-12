@@ -74,6 +74,7 @@ export {
   PART_DESTROYED,
   type PartDamage,
   type PartReading,
+  type ScreenReading,
   type Snapshot,
   type TraceChunk,
   type UnsupportedPart,

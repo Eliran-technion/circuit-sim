@@ -125,6 +125,8 @@ export class PartInstance {
   >();
   /** Elements that stand in for the model after a failure as a short circuit. */
   private shorts: CircuitElement[] = [];
+  /** Elements made elsewhere and counted as part of the model: a script's logic pins. */
+  private adopted: { element: CircuitElement; pins: readonly (string | undefined)[] }[] = [];
   private circuit: Circuit | null = null;
   private failedAs: string | undefined;
 
@@ -194,6 +196,7 @@ export class PartInstance {
     const circuit = this.circuit;
     for (const element of this.elements) circuit?.remove(element.id);
     this.shorts = [];
+    this.adopted = [];
     this.build(damage.elements);
     if (damage.mode.becomes === 'short') {
       // Every pin joined to the first through next to nothing.
@@ -217,7 +220,30 @@ export class PartInstance {
 
   /** The engine elements this part currently consists of. */
   get elements(): readonly CircuitElement[] {
-    return [...this.built.map((built) => built.element), ...this.shorts];
+    return [
+      ...this.built.map((built) => built.element),
+      ...this.shorts,
+      ...this.adopted.map((entry) => entry.element),
+    ];
+  }
+
+  /**
+   * Takes an element made elsewhere as part of the model, such as a logic pin of the
+   * part's script: it is attached and detached with the part, and the current at each of
+   * its terminals counts at the pin named for that terminal. A failure drops it.
+   */
+  adopt(element: CircuitElement, pins: readonly (string | undefined)[]): void {
+    this.adopted.push({ element, pins });
+    pins.forEach((pin, terminal) => {
+      if (pin !== undefined) this.touch(pin, { element }, terminal);
+    });
+    this.circuit?.add(element);
+  }
+
+  /** The part's script wrote its state: expressions that read `state.*` follow. */
+  setState(state: Record<string, unknown>): void {
+    this.state = state;
+    this.refresh();
   }
 
   /** Circuit node of a pin or of one of the part's internal nodes. */

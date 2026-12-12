@@ -107,6 +107,19 @@ describe('BehaviorSandbox: loading a script', () => {
     expect(b).toMatchObject({ status: 'ok', state: { count: 1 } });
   });
 
+  it('starts a script loaded again under the same key from a fresh module', async () => {
+    const source =
+      'let count = 0; export default { init(ctx) { count += 1; ctx.state.count = count; } }';
+    const box = start();
+    await box.load('U1', source, INIT);
+    await box.call('U1', 'init', [], snapshot());
+    box.unload('U1');
+    await box.load('U1', source, INIT);
+    const again = await box.call('U1', 'init', [], snapshot());
+
+    expect(again).toMatchObject({ status: 'ok', state: { count: 1 } });
+  });
+
   it('fails a call to a script that was never loaded or was unloaded', async () => {
     const box = start();
     expect(await box.call('ghost', 'init', [], snapshot())).toEqual({
@@ -276,8 +289,8 @@ describe('BehaviorSandbox: what a script can do through ctx (SPEC 9)', () => {
     ['a zero tick period', 'ctx.setTickPeriod(0)', /needs a positive number/],
     [
       'a protocol helper that is not built yet',
-      'ctx.i2c.device(0x3c, {})',
-      /ctx\.i2c is not available in this build yet/,
+      "ctx.onewire('DATA', {})",
+      /ctx\.onewire is not available in this build yet/,
     ],
     [
       'its own exception',

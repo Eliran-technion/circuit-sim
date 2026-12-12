@@ -4,7 +4,7 @@
 // Script-driven parts are simulated from app milestone M8 on; before that they load and
 // can be wired and checked, and are reported as "not simulated".
 {
-  "schemaVersion": "1.2",
+  "schemaVersion": "1.3",
   "id": "example-dht22",
   "version": "1.0.0",
   "meta": {
@@ -15,7 +15,7 @@
     "tags": ["sensor", "temperature", "humidity", "dht22", "am2302", "single-wire"],
     "description": "Digital temperature and humidity sensor with a single-wire protocol. Set the temperature and humidity it reads with its controls.",
     "author": "Circuit Sim authoring kit",
-    "notes": "Supply 3.3 to 6 V. The supply current is a fixed 1.5 mA while measuring is not modelled (a 3.3 kΩ load stands in for it). Readings are exact: the datasheet accuracy of ±0.5 °C and ±2 % RH is not simulated. DATA needs a pull-up (4.7 kΩ to 10 kΩ) as in the datasheet's typical circuit; the generic PIN-INPUT-FLOATING check reports a missing one.",
+    "notes": "Supply 3.3 to 6 V. The supply current is not modelled: a behavioral part has no elements (the library DHT22 is a hybrid part with a standby load). Readings are exact: the datasheet accuracy of ±0.5 °C and ±2 % RH is not simulated. DATA is open drain and needs a pull-up (4.7 kΩ to 10 kΩ) as in the datasheet's typical circuit; without one the line never goes high and the host cannot read the sensor.",
   },
   // What the sensor reads. The user sets them while the circuit runs; the script reads ctx.ctl.
   "controls": [

@@ -1,4 +1,9 @@
-import { loadPart, type LoadedPart, type PartDefinition } from '@circuit-sim/parts';
+import {
+  loadPart,
+  type BehaviorSandbox,
+  type LoadedPart,
+  type PartDefinition,
+} from '@circuit-sim/parts';
 import type { Issue } from '@circuit-sim/core';
 import type { PartLookup, Project } from '../project/types.ts';
 import { checkProject } from './erc-input.ts';
@@ -55,6 +60,8 @@ export interface SimulationHost {
   post(message: ServerMessage): void;
   /** Runs `callback` soon, after any message that is already waiting has been handled. */
   defer(callback: () => void): void;
+  /** Told of an error the simulation did not expect, for the developer's console. */
+  fail?(error: unknown): void;
 }
 
 /**
@@ -99,12 +106,55 @@ export class SimulationServer {
   private lastFrame = 0;
   private timeAtLastFrame = 0;
   private speed = 1;
+  /** Where behavior scripts run (SPEC 9); without one, parts with scripts are left out. */
+  private readonly sandbox: BehaviorSandbox | undefined;
+  /**
+   * True while a circuit with scripts is computing: it waits for the scripts' answers, and
+   * messages that arrive meanwhile are applied when it is done, in the order they came.
+   */
+  private busy = false;
+  private readonly waiting: ClientMessage[] = [];
 
-  constructor(host: SimulationHost) {
+  constructor(host: SimulationHost, options: { readonly sandbox?: BehaviorSandbox } = {}) {
     this.host = host;
+    this.sandbox = options.sandbox;
   }
 
   receive(message: ClientMessage): void {
+    if (this.busy) {
+      this.waiting.push(message);
+      return;
+    }
+    this.apply(message);
+  }
+
+  /** Applies the messages that came while the circuit was computing. */
+  private drain(): void {
+    while (!this.busy) {
+      const message = this.waiting.shift();
+      if (message === undefined) return;
+      this.apply(message);
+    }
+  }
+
+  /** Runs work that waits for scripts; other messages wait until it is over. */
+  private exclusive(work: () => Promise<void>): void {
+    this.busy = true;
+    void work()
+      .catch((error: unknown) => {
+        // Not expected: the scripts' own failures are issues of their parts. Stop rather
+        // than leave the loop running on a circuit in an unknown state.
+        this.host.fail?.(error);
+        this.status = 'failed';
+        this.postFrame();
+      })
+      .finally(() => {
+        this.busy = false;
+        this.drain();
+      });
+  }
+
+  private apply(message: ClientMessage): void {
     switch (message.type) {
       case 'definitions':
         for (const definition of message.definitions) {
@@ -139,10 +189,18 @@ export class SimulationServer {
       case 'step':
         if (this.status === 'running' || !this.ensureSimulation()) return;
         this.status = 'paused';
+        if (this.simulation?.scripted === true) {
+          this.exclusive(async () => {
+            await this.advanceAsync(1);
+            this.postFrame();
+          });
+          return;
+        }
         this.advance(1);
         this.postFrame();
         return;
       case 'reset':
+        this.simulation?.dispose();
         this.simulation = null;
         this.applied = null;
         this.structure = '';
@@ -161,7 +219,8 @@ export class SimulationServer {
   }
 
   private build(project: Project): void {
-    this.simulation = new Simulation(project, this.lookup);
+    this.simulation?.dispose();
+    this.simulation = new Simulation(project, this.lookup, {}, this.sandbox);
     this.applied = project;
     this.structure = Simulation.structureKey(project, this.lookup);
   }
@@ -233,6 +292,20 @@ export class SimulationServer {
     return true;
   }
 
+  /** The same as `advance`, for a circuit with scripts. */
+  private async advanceAsync(quanta: number): Promise<boolean> {
+    const simulation = this.simulation;
+    if (simulation === null) return false;
+    const done = Math.round(simulation.time / QUANTUM_S);
+    for (let k = 1; k <= quanta; k++) {
+      if (!(await simulation.advanceAsync((done + k) * QUANTUM_S))) {
+        this.status = 'failed';
+        return false;
+      }
+    }
+    return true;
+  }
+
   private loop(): void {
     if (this.looping) return;
     this.looping = true;
@@ -246,28 +319,45 @@ export class SimulationServer {
       this.lastTick = now;
 
       const slice = now + SLICE_MS;
+      if (this.simulation?.scripted === true) {
+        this.exclusive(async () => {
+          let solved = true;
+          while (solved && this.debt >= QUANTUM_S && this.status === 'running') {
+            solved = await this.advanceAsync(1);
+            this.debt -= QUANTUM_S;
+            if (this.host.now() >= slice) break;
+          }
+          this.afterTick(solved);
+          this.host.defer(tick);
+        });
+        return;
+      }
       let solved = true;
       while (solved && this.debt >= QUANTUM_S) {
         solved = this.advance(1);
         this.debt -= QUANTUM_S;
         if (this.host.now() >= slice) break;
       }
-
-      const after = this.host.now();
-      if (!solved || after - this.lastFrame >= FRAME_INTERVAL_MS) {
-        const time = this.simulation?.time ?? 0;
-        const wall = (after - this.lastFrame) / 1000;
-        if (wall > 0) {
-          const measured = Math.min(1, (time - this.timeAtLastFrame) / wall);
-          this.speed = 0.6 * this.speed + 0.4 * measured;
-        }
-        this.lastFrame = after;
-        this.timeAtLastFrame = time;
-        this.postFrame();
-      }
+      this.afterTick(solved);
       this.host.defer(tick);
     };
     this.host.defer(tick);
+  }
+
+  /** After a slice of computing: a frame when one is due, and the measured speed. */
+  private afterTick(solved: boolean): void {
+    const after = this.host.now();
+    if (!solved || after - this.lastFrame >= FRAME_INTERVAL_MS) {
+      const time = this.simulation?.time ?? 0;
+      const wall = (after - this.lastFrame) / 1000;
+      if (wall > 0) {
+        const measured = Math.min(1, (time - this.timeAtLastFrame) / wall);
+        this.speed = 0.6 * this.speed + 0.4 * measured;
+      }
+      this.lastFrame = after;
+      this.timeAtLastFrame = time;
+      this.postFrame();
+    }
   }
 
   private postFrame(): void {

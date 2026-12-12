@@ -56,5 +56,14 @@ export default defineConfig({
     // three.js is about 600 kB minified. It sits in a chunk of its own that is fetched
     // only when the 3D view is opened, so the size is expected, not a mistake to warn of.
     chunkSizeWarningLimit: 800,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          // The built-in part files are data, fetched at start-up beside the code rather
+          // than inside it: the code chunk stays small and the two download in parallel.
+          groups: [{ name: 'part-library', test: /[\\/]parts[\\/]library[\\/]/ }],
+        },
+      },
+    },
   },
 });

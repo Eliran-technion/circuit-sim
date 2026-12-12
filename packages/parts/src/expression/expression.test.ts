@@ -24,6 +24,7 @@ const scope: ExpressionScope = {
   prop: { resistance: 1000, color: 'red', enabled: true },
   ctl: { position: 0.25, pressed: false },
   state: { angle: 90, nested: { count: 3 } },
+  master: { width: 0.002 },
   voltage: (pin, reference) => {
     const volts: Record<string, number> = { A: 5, K: 3, GND: 0 };
     return (volts[pin] ?? 0) - (reference === undefined ? 0 : (volts[reference] ?? 0));
@@ -414,6 +415,39 @@ describe('expression language: avg() and rms()', () => {
     });
     expect(expression.createWindows().map((window) => window.duration)).toEqual([0.01, 0.1]);
     expect(expression.createWindows()[0]).not.toBe(expression.createWindows()[0]);
+  });
+
+  it('keeps a window filling while a condition skips the branch it is in', () => {
+    // A rule that waits for its window: the average must already be full when it is read.
+    const expression = compileExpression("t() > 0.1 && avg(V('A'), 0.1) < 4.5", {
+      allow: EVERYTHING,
+    });
+    const windows = expression.createWindows();
+    const at = (time: number): boolean =>
+      expression.boolean({ voltage: () => 5, time: () => time }, windows);
+    for (let k = 0; k <= 100; k++) expect(at(k * 0.001)).toBe(false);
+    for (let k = 101; k <= 200; k++) expect(at(k * 0.001)).toBe(false);
+  });
+
+  it('brings an inner window up to date before an outer one reads it', () => {
+    const expression = compileExpression("avg(avg(V('A'), 0.01) * 2, 0.01)", { allow: EVERYTHING });
+    const windows = expression.createWindows();
+    let value = 0;
+    for (let k = 0; k <= 40; k++) {
+      value = expression.number({ voltage: () => 1, time: () => k * 0.001 }, windows);
+    }
+    // After 40 ms both windows are full of a steady 1 V: the inner mean is 1, the outer 2.
+    expect(value).toBeCloseTo(2, 12);
+  });
+
+  it('reports a failed sample only when the expression reads that window', () => {
+    const expression = compileExpression("ctl.level > 0 ? avg(V('A'), 0.01) : -1", {
+      allow: EVERYTHING,
+    });
+    const windows = expression.createWindows();
+    // No voltage in the scope: the window cannot be sampled, but the branch is not taken.
+    expect(expression.number({ ctl: { level: 0 }, time: () => 0 }, windows)).toBe(-1);
+    expect(() => expression.number({ ctl: { level: 1 }, time: () => 0.001 }, windows)).toThrow();
   });
 
   it('starts again when time goes backwards (the simulation was reset)', () => {

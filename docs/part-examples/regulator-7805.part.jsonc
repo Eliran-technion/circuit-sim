@@ -2,7 +2,7 @@
 // Shows: modelling behaviour (regulation, dropout, input current) with primitives so that
 // energy is conserved: the load current is drawn from IN, not from nowhere.
 {
-  "schemaVersion": "1.2",
+  "schemaVersion": "1.3",
   "id": "example-regulator-7805",
   "version": "1.0.0",
   "meta": {

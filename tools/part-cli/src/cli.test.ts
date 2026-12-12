@@ -52,7 +52,7 @@ describe('part-cli: help and usage errors', () => {
       const result = await run([flag]);
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toBe(versionLine());
-      expect(result.stdout).toMatch(/^part-cli \d+\.\d+\.\d+ \(part format 1\.2\)\n$/);
+      expect(result.stdout).toMatch(/^part-cli \d+\.\d+\.\d+ \(part format 1\.3\)\n$/);
     }
   });
 
@@ -117,9 +117,9 @@ describe('part-cli validate', () => {
     const lines = result.stdout.trim().split('\n');
 
     expect(result.exitCode).toBe(0);
-    expect(lines.filter((line) => line.startsWith('ok    '))).toHaveLength(25);
+    expect(lines.filter((line) => line.startsWith('ok    '))).toHaveLength(32);
     expect(lines.filter((line) => line.startsWith('FAIL'))).toEqual([]);
-    expect(lines.at(-1)).toBe('25 parts are valid.');
+    expect(lines.at(-1)).toBe('32 parts are valid.');
   });
 
   it('reports a bad file with precise errors and exit code 1', async () => {
@@ -350,13 +350,13 @@ describe('part-cli entry point', () => {
     expect(result.stderr).toContain('Unknown command "explode"');
   });
 
-  it('waits for the script check of a scripted part instead of exiting half-way', () => {
+  it('runs the script and the self-tests of a scripted part before exiting', () => {
     const examples = fileURLToPath(new URL('../../../docs/part-examples/', import.meta.url));
     const result = runMain(['validate', join(examples, 'sensor-dht22.part.jsonc')]);
 
     expect(result.stderr).toBe('');
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain('1 not run: this build cannot simulate the part yet');
+    expect(result.stdout).toContain('sensor-dht22.part.jsonc  (1 self-test)');
     expect(result.stdout).toContain('1 part is valid.');
   });
 });

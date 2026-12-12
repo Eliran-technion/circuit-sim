@@ -2,7 +2,7 @@
 // for what the signal means. Shows: state.* set by the script and read by a binding.
 // Simulated from app milestone M8 on (it is script-driven).
 {
-  "schemaVersion": "1.2",
+  "schemaVersion": "1.3",
   "id": "example-servo-sg90",
   "version": "1.0.0",
   "meta": {
@@ -108,7 +108,9 @@
       "id": "SERVO-UNDERVOLTAGE",
       "severity": "warning",
       "phase": "runtime",
-      "when": "avg(V('VCC', 'GND'), 0.1) < 4.5",
+      // An average is low until its window has filled (time before the start counts as
+      // zero), so a rule on a low average waits for the window first.
+      "when": "t() > 0.1 && avg(V('VCC', 'GND'), 0.1) < 4.5",
       "title": "Servo supply too low",
       "explanation": "The servo is supplied {value}; below {limit} it twitches and loses position.",
       "suggestion": "Power the servo from 5 V that can deliver at least 500 mA, not from a logic pin.",

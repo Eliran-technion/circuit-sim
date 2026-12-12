@@ -223,7 +223,7 @@ describe('a project as a running circuit', () => {
     expect(snapshot.parts.LED1?.bindings).toEqual([0]);
   });
 
-  it('names the parts it cannot simulate yet instead of pretending', () => {
+  it('names the parts it cannot simulate instead of pretending', () => {
     const resistor = definitionOf('resistor');
     const scripted: PartDefinition = {
       ...resistor,
@@ -249,7 +249,7 @@ describe('a project as a running circuit', () => {
     expect(simulation.unsupported).toEqual([
       {
         instanceId: 'U1',
-        reason: 'Parts driven by a script are not simulated in this build yet.',
+        reason: 'Parts driven by a script need the app to run them.',
       },
       { instanceId: 'X9', reason: 'The part "gone" is not in the library.' },
     ]);

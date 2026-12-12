@@ -9,6 +9,9 @@ const PREFIXES: readonly (readonly [number, string])[] = [
   [1e-12, 'p'],
 ];
 
+/** The smallest magnitude shown as more than zero: 0.001 pico-units, rounded. */
+const SMALLEST_SHOWN = 0.0005e-12;
+
 /** Units that take SI prefixes. Others (°C, %, ...) are printed as plain numbers. */
 const SCALABLE = new Set(['V', 'A', 'Ω', 'F', 'H', 's', 'W', 'Hz']);
 
@@ -24,6 +27,9 @@ export function formatQuantity(value: number, unit: string): string {
   if (!Number.isFinite(value)) return `${value} ${unit}`.trim();
   if (value === 0 || !SCALABLE.has(unit)) return `${trim(value)} ${unit}`.trim();
   const magnitude = Math.abs(value);
+  // Below a thousandth of the smallest prefix the three digits shown would all be zero:
+  // what is left of a computation, such as -2e-291 V on a line that sits at 0 V.
+  if (magnitude < SMALLEST_SHOWN) return `0 ${unit}`;
   const [factor, prefix] = PREFIXES.find(([candidate]) => magnitude >= candidate * 0.9995) ??
     PREFIXES[PREFIXES.length - 1] ?? [1, ''];
   return `${trim(value / factor)} ${prefix}${unit}`;
