@@ -19,6 +19,11 @@ const softwareGl = isCI || process.env.SOFTWARE_GL === '1';
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
+  // Software WebGL takes a whole core of a CI runner: one test at a time there, with more
+  // time for each wait, so that the simulation worker gets the processor it needs.
+  ...(isCI ? { workers: 1 } : {}),
+  timeout: isCI ? 90_000 : 30_000,
+  expect: { timeout: isCI ? 20_000 : 5_000 },
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : [['list']],
