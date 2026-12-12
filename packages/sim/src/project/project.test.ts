@@ -546,6 +546,31 @@ describe('project file', () => {
     expect(project.schemaVersion).toBe(PROJECT_FILE_VERSION);
   });
 
+  it('keeps the board firmware: its compiled program, mode and board in the file (version 2)', () => {
+    const project: Project = {
+      ...sample(),
+      firmware: {
+        files: [{ name: 'sketch.ino', content: 'void setup() {}\nvoid loop() {}\n' }],
+        mode: 'program',
+        program: { name: 'sketch.ino.hex', hex: ':00000001FF\n', builtFrom: 'abc' },
+        board: 'U1',
+      },
+    };
+
+    expect(parseProject(serializeProject(project))).toEqual({
+      ok: true,
+      project,
+      migratedFrom: undefined,
+    });
+  });
+
+  it('reads a version 1 file, which has no program, as it was', () => {
+    const project = sample();
+    const result = parseProject(JSON.stringify({ ...project, schemaVersion: 1 }));
+
+    expect(result).toEqual({ ok: true, project, migratedFrom: 1 });
+  });
+
   it('names the file after the project', () => {
     expect(projectFileName({ name: 'LED test' })).toBe('led-test.circuit.json');
     expect(projectFileName({ name: '  Traffic: light / v2  ' })).toBe(
@@ -565,7 +590,7 @@ describe('project file', () => {
     [
       'a file from a newer version',
       JSON.stringify({ ...sample(), schemaVersion: 99 }),
-      /saved by a newer version of the app \(file version 99; this build reads up to 1\)/,
+      /saved by a newer version of the app \(file version 99; this build reads up to 2\)/,
     ],
     [
       'a missing section',

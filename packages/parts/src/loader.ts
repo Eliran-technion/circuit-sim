@@ -107,13 +107,12 @@ export interface ScreenArea {
 }
 
 /**
- * Why a part cannot be simulated by this build, or undefined when it can: every kind but
- * a microcontroller board (milestone M9). A part with a script needs a sandbox to run it.
+ * Why a part cannot be simulated by this build, or undefined when it can. Every kind of
+ * model can be since M9, when boards came; a part with a script still needs a sandbox.
  */
-export function unsupportedReason(part: LoadedPart): string | undefined {
-  return part.definition.model.kind === 'mcu'
-    ? 'Microcontroller boards are not simulated in this build yet.'
-    : undefined;
+export function unsupportedReason(_part: LoadedPart): string | undefined {
+  // Every kind of model is simulated since M9; the hook stays for kinds yet to come.
+  return undefined;
 }
 
 export type LoadResult =
@@ -196,7 +195,11 @@ class Checker {
     this.propIds = new Set((part.properties ?? []).map((property) => property.id));
     this.controlIds = new Set((part.controls ?? []).map((control) => control.id));
     const elements =
-      'elements' in part.model && Array.isArray(part.model.elements) ? part.model.elements : [];
+      'elements' in part.model && Array.isArray(part.model.elements)
+        ? part.model.elements
+        : part.model.kind === 'mcu' && Array.isArray(part.model.onBoard?.elements)
+          ? part.model.onBoard.elements
+          : [];
     // A node inside the model joins at least two things; a name used once is a slip of
     // the pen, and is reported as one.
     const uses = new Map<string, number>();

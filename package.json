@@ -25,6 +25,7 @@
     "e2e": "playwright test",
     "e2e:install": "playwright install chromium",
     "part": "node tools/part-cli/src/main.ts",
+    "build-service": "node tools/build-service/src/main.ts",
     "parts:check": "node tools/part-cli/src/main.ts validate packages/parts/library packages/app/public/parts docs/part-examples",
     "demo:core": "node packages/core/examples/m1-demo.ts",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run parts:check && npm run build && npm run e2e"

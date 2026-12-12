@@ -91,6 +91,16 @@ export class SimClient {
     this.transport.send({ type });
   }
 
+  /** Text for a board's serial port, from the Serial Monitor. */
+  sendSerial(instanceId: string, text: string): void {
+    this.transport.send({ type: 'serialInput', instanceId, text });
+  }
+
+  /** The reset button of a board. */
+  resetBoard(instanceId: string): void {
+    this.transport.send({ type: 'boardReset', instanceId });
+  }
+
   close(): void {
     this.transport.close();
   }

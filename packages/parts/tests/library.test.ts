@@ -17,9 +17,11 @@ afterAll(() => {
 });
 
 describe('built-in library', () => {
-  it('holds the parts of milestones M2 to M8', () => {
+  it('holds the parts of milestones M2 to M9', () => {
     expect(ids).toEqual([
       '74hc595',
+      'arduino-nano',
+      'arduino-uno-r3',
       'battery-9v',
       'bench-supply',
       'breadboard-full',
@@ -29,6 +31,7 @@ describe('built-in library', () => {
       'capacitor-electrolytic',
       'diode-1n4007',
       'diode-1n4148',
+      'esp32-devkit-v1',
       'hc-sr04',
       'inductor',
       'lcd1602-i2c',
@@ -46,6 +49,7 @@ describe('built-in library', () => {
       'push-button-6mm',
       'resistor',
       'sensor-dht22',
+      'servo-sg90',
       'signal-generator',
       'slide-switch-spdt',
       'ssd1306-oled',

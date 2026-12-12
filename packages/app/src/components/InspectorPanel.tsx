@@ -21,6 +21,7 @@ import { lookupPart } from '../library/catalog.ts';
 import { useEditorStore } from '../state/editor-store.ts';
 import { useSimStore } from '../state/sim-store.ts';
 import { usePinCurrent, usePinVoltage } from '../editor/readings.ts';
+import { BoardSection } from './BoardSection.tsx';
 
 const WIRE_PALETTE: readonly { color: string; name: string }[] = [
   { color: SUPPLY_WIRE_COLOR, name: 'Red' },
@@ -462,6 +463,10 @@ function PartDetails({
             />
           ))}
         </section>
+      )}
+
+      {definition.model.kind === 'mcu' && (
+        <BoardSection instance={instance} definition={definition} />
       )}
 
       <InstrumentReading instance={instance} definition={definition} />

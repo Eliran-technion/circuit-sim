@@ -1,0 +1,371 @@
+{
+  "id": "Uno bench",
+  "name": "Uno bench",
+  "schemaVersion": 2,
+  "parts": [
+    {
+      "instanceId": "U1",
+      "partId": "arduino-uno-r3",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R1",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 62,
+        "y": -30
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 220
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "LED1",
+      "partId": "led-5mm-red",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 80,
+        "y": -30
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R2",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 62,
+        "y": -16
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 220
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "LED2",
+      "partId": "led-5mm-red",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 80,
+        "y": -16
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "SW1",
+      "partId": "push-button-6mm",
+      "partVersion": "1.1.0",
+      "position": {
+        "x": 64,
+        "y": -2
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "RV1",
+      "partId": "potentiometer",
+      "partVersion": "1.1.0",
+      "position": {
+        "x": 64,
+        "y": 14
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "U2",
+      "partId": "ssd1306-oled",
+      "partVersion": "1.0.1",
+      "position": {
+        "x": 92,
+        "y": 8
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "MOT1",
+      "partId": "servo-sg90",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 74,
+        "y": 42
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "instanceId": "U1",
+        "pinId": "D13"
+      },
+      "to": {
+        "instanceId": "R1",
+        "pinId": "1"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w2",
+      "from": {
+        "instanceId": "R1",
+        "pinId": "2"
+      },
+      "to": {
+        "instanceId": "LED1",
+        "pinId": "A"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w3",
+      "from": {
+        "instanceId": "LED1",
+        "pinId": "K"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "GND1"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w4",
+      "from": {
+        "instanceId": "U1",
+        "pinId": "D9"
+      },
+      "to": {
+        "instanceId": "R2",
+        "pinId": "1"
+      },
+      "color": "#ef6c00",
+      "path": []
+    },
+    {
+      "id": "w5",
+      "from": {
+        "instanceId": "R2",
+        "pinId": "2"
+      },
+      "to": {
+        "instanceId": "LED2",
+        "pinId": "A"
+      },
+      "color": "#ef6c00",
+      "path": []
+    },
+    {
+      "id": "w6",
+      "from": {
+        "instanceId": "LED2",
+        "pinId": "K"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "GND1"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w7",
+      "from": {
+        "instanceId": "U1",
+        "pinId": "D2"
+      },
+      "to": {
+        "instanceId": "SW1",
+        "pinId": "1L"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w8",
+      "from": {
+        "instanceId": "SW1",
+        "pinId": "2R"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "GND1"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w9",
+      "from": {
+        "instanceId": "RV1",
+        "pinId": "1"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "5V"
+      },
+      "color": "#c62828",
+      "path": []
+    },
+    {
+      "id": "w10",
+      "from": {
+        "instanceId": "RV1",
+        "pinId": "2"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "A0"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w11",
+      "from": {
+        "instanceId": "RV1",
+        "pinId": "3"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "GND2"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w12",
+      "from": {
+        "instanceId": "U2",
+        "pinId": "VCC"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "5V"
+      },
+      "color": "#c62828",
+      "path": []
+    },
+    {
+      "id": "w13",
+      "from": {
+        "instanceId": "U2",
+        "pinId": "GND"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "GND2"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w14",
+      "from": {
+        "instanceId": "U2",
+        "pinId": "SDA"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "A4"
+      },
+      "color": "#2e7d32",
+      "path": []
+    },
+    {
+      "id": "w15",
+      "from": {
+        "instanceId": "U2",
+        "pinId": "SCL"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "A5"
+      },
+      "color": "#2e7d32",
+      "path": []
+    },
+    {
+      "id": "w16",
+      "from": {
+        "instanceId": "MOT1",
+        "pinId": "VCC"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "5V"
+      },
+      "color": "#c62828",
+      "path": []
+    },
+    {
+      "id": "w17",
+      "from": {
+        "instanceId": "MOT1",
+        "pinId": "GND"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "GND3"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w18",
+      "from": {
+        "instanceId": "MOT1",
+        "pinId": "SIG"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "D9"
+      },
+      "color": "#ef6c00",
+      "path": []
+    }
+  ],
+  "firmware": {
+    "files": []
+  },
+  "embeddedPartDefs": [],
+  "settings": {
+    "realisticDamage": true
+  }
+}

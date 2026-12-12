@@ -53,7 +53,7 @@ test.describe('application shell', () => {
     await page.goto('./');
 
     const library = page.getByRole('complementary', { name: 'Part library' });
-    await expect(library.getByRole('listitem')).toHaveCount(32);
+    await expect(library.getByRole('listitem')).toHaveCount(36);
     await expect(
       library.getByRole('list', { name: 'Breadboards' }).locator('.library-item__name'),
     ).toHaveText(['Breadboard, full size', 'Breadboard, half size', 'Breadboard, mini']);
@@ -76,7 +76,9 @@ test.describe('application shell', () => {
     );
 
     await page.getByRole('tab', { name: 'Code' }).click();
-    await expect(page.getByRole('tabpanel', { name: 'Code' })).toContainText('firmware editor');
+    await expect(page.getByRole('tabpanel', { name: 'Code' })).toContainText(
+      'no microcontroller board',
+    );
 
     await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('tab', { name: 'Scope' })).toBeFocused();

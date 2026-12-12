@@ -114,6 +114,18 @@ const PROJECT_SCHEMA: JsonSchema = {
             properties: { name: { type: 'string', minLength: 1 }, content: { type: 'string' } },
           },
         },
+        mode: { enum: ['program', 'scripted'] },
+        program: {
+          type: 'object',
+          required: ['name', 'hex'],
+          additionalProperties: false,
+          properties: {
+            name: { type: 'string' },
+            hex: { type: 'string' },
+            builtFrom: { type: 'string' },
+          },
+        },
+        board: { type: 'string' },
       },
     },
     embeddedPartDefs: { type: 'array', items: { type: 'object' } },
@@ -130,12 +142,16 @@ const validator = new SchemaValidator(PROJECT_SCHEMA);
 
 /**
  * Migrations, by the version they upgrade **from**. Each takes the parsed file of that
- * version and returns the file of the next one. There are none yet: version 1 is the
- * first. Add one here whenever `PROJECT_FILE_VERSION` goes up, and never remove one.
+ * version and returns the file of the next one. Add one here whenever
+ * `PROJECT_FILE_VERSION` goes up, and never remove one.
  */
 const MIGRATIONS: Readonly<
   Record<number, (file: Record<string, unknown>) => Record<string, unknown>>
-> = {};
+> = {
+  // 2 (M9): the firmware may also hold a compiled program, a mode and a board. A version 1
+  // file has none of them and reads the same.
+  1: (file) => file,
+};
 
 export type ParseProjectResult =
   | { readonly ok: true; readonly project: Project; readonly migratedFrom: number | undefined }

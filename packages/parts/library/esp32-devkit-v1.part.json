@@ -1,0 +1,1403 @@
+{
+  "schemaVersion": "1.3",
+  "id": "esp32-devkit-v1",
+  "version": "1.0.0",
+  "meta": {
+    "name": "ESP32 DevKit V1 (30 pins)",
+    "manufacturer": "Espressif / generic",
+    "mpn": "ESP32-DEVKIT-V1",
+    "category": "microcontrollers",
+    "tags": ["esp32", "devkit", "wifi", "board", "microcontroller", "mcu", "3.3v", "breadboard"],
+    "description": "The common 30-pin ESP32 development board: an ESP-WROOM-32 module with 3.3 V logic, a USB serial chip and a 3.3 V regulator. Its pins are checked as the real ones: 3.3 V only, input-only GPIO34–39, strapping pins.",
+    "notes": "Real ESP32 firmware is not emulated in this version (SPEC 7.3). The board is an electrical model: every pin has its real limits (3.6 V absolute maximum, 40 mA source, 28 mA sink), input-only pins (34, 35, VP = 36, VN = 39) have no output driver, and the strapping pins (2, 5, 12, 15) are checked at reset. Drive its pins from the pin panel, or run a JavaScript sketch in scripted mode (not real firmware). Powered from USB: VIN is the 5 V rail, 3V3 the output of the 3.3 V regulator. The blue LED is on GPIO2."
+  },
+  "pins": [
+    {
+      "id": "D15",
+      "name": "GPIO15 (strapping: low at reset silences the boot messages)",
+      "number": "1",
+      "type": "bidirectional",
+      "position": {
+        "x": 11.08,
+        "y": 1.45
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "ADC", "ADC2_CH3", "PWM", "TOUCH3", "STRAPPING"]
+    },
+    {
+      "id": "D2",
+      "name": "GPIO2 (strapping: must be low or floating at reset to upload)",
+      "number": "2",
+      "type": "bidirectional",
+      "position": {
+        "x": 13.62,
+        "y": 1.45
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "ADC", "ADC2_CH2", "PWM", "TOUCH2", "STRAPPING"]
+    },
+    {
+      "id": "D4",
+      "name": "GPIO4",
+      "number": "3",
+      "type": "bidirectional",
+      "position": {
+        "x": 16.16,
+        "y": 1.45
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "ADC", "ADC2_CH0", "PWM", "TOUCH0"]
+    },
+    {
+      "id": "RX2",
+      "name": "GPIO16",
+      "number": "4",
+      "type": "bidirectional",
+      "position": {
+        "x": 18.7,
+        "y": 1.45
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "PWM", "UART2_RX"]
+    },
+    {
+      "id": "TX2",
+      "name": "GPIO17",
+      "number": "5",
+      "type": "bidirectional",
+      "position": {
+        "x": 21.24,
+        "y": 1.45
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "PWM", "UART2_TX"]
+    },
+    {
+      "id": "D5",
+      "name": "GPIO5 (strapping: sets SDIO timing at reset)",
+      "number": "6",
+      "type": "bidirectional",
+      "position": {
+        "x": 23.78,
+        "y": 1.45
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "PWM", "STRAPPING", "SPI_SS"]
+    },
+    {
+      "id": "D18",
+      "name": "GPIO18",
+      "number": "7",
+      "type": "bidirectional",
+      "position": {
+        "x": 26.32,
+        "y": 1.45
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "PWM", "SPI_SCK"]
+    },
+    {
+      "id": "D19",
+      "name": "GPIO19",
+      "number": "8",
+      "type": "bidirectional",
+      "position": {
+        "x": 28.86,
+        "y": 1.45
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "PWM", "SPI_MISO"]
+    },
+    {
+      "id": "D21",
+      "name": "GPIO21",
+      "number": "9",
+      "type": "bidirectional",
+      "position": {
+        "x": 31.4,
+        "y": 1.45
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "PWM", "I2C_SDA"]
+    },
+    {
+      "id": "RX0",
+      "name": "GPIO3",
+      "number": "10",
+      "type": "bidirectional",
+      "position": {
+        "x": 33.94,
+        "y": 1.45
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "PWM", "UART_RX"]
+    },
+    {
+      "id": "TX0",
+      "name": "GPIO1",
+      "number": "11",
+      "type": "bidirectional",
+      "position": {
+        "x": 36.48,
+        "y": 1.45
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "PWM", "UART_TX"]
+    },
+    {
+      "id": "D22",
+      "name": "GPIO22",
+      "number": "12",
+      "type": "bidirectional",
+      "position": {
+        "x": 39.02,
+        "y": 1.45
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "PWM", "I2C_SCL"]
+    },
+    {
+      "id": "D23",
+      "name": "GPIO23",
+      "number": "13",
+      "type": "bidirectional",
+      "position": {
+        "x": 41.56,
+        "y": 1.45
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "PWM", "SPI_MOSI"]
+    },
+    {
+      "id": "D13",
+      "name": "GPIO13",
+      "number": "14",
+      "type": "bidirectional",
+      "position": {
+        "x": 11.08,
+        "y": 26.85
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "ADC", "ADC2_CH4", "PWM", "TOUCH4"]
+    },
+    {
+      "id": "D12",
+      "name": "GPIO12 (strapping: high at reset selects 1.8 V flash: the module does not boot)",
+      "number": "15",
+      "type": "bidirectional",
+      "position": {
+        "x": 13.62,
+        "y": 26.85
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "ADC", "ADC2_CH5", "PWM", "TOUCH5", "STRAPPING"]
+    },
+    {
+      "id": "D14",
+      "name": "GPIO14",
+      "number": "16",
+      "type": "bidirectional",
+      "position": {
+        "x": 16.16,
+        "y": 26.85
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "ADC", "ADC2_CH6", "PWM", "TOUCH6"]
+    },
+    {
+      "id": "D27",
+      "name": "GPIO27",
+      "number": "17",
+      "type": "bidirectional",
+      "position": {
+        "x": 18.7,
+        "y": 26.85
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "ADC", "ADC2_CH7", "PWM", "TOUCH7"]
+    },
+    {
+      "id": "D26",
+      "name": "GPIO26",
+      "number": "18",
+      "type": "bidirectional",
+      "position": {
+        "x": 21.24,
+        "y": 26.85
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "ADC", "ADC2_CH9", "PWM", "DAC2"]
+    },
+    {
+      "id": "D25",
+      "name": "GPIO25",
+      "number": "19",
+      "type": "bidirectional",
+      "position": {
+        "x": 23.78,
+        "y": 26.85
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "ADC", "ADC2_CH8", "PWM", "DAC1"]
+    },
+    {
+      "id": "D33",
+      "name": "GPIO33",
+      "number": "20",
+      "type": "bidirectional",
+      "position": {
+        "x": 26.32,
+        "y": 26.85
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "ADC", "ADC1_CH5", "PWM", "TOUCH8"]
+    },
+    {
+      "id": "D32",
+      "name": "GPIO32",
+      "number": "21",
+      "type": "bidirectional",
+      "position": {
+        "x": 28.86,
+        "y": 26.85
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.028
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64,
+        "rOut": 35
+      },
+      "functions": ["GPIO", "ADC", "ADC1_CH4", "PWM", "TOUCH9"]
+    },
+    {
+      "id": "D35",
+      "name": "GPIO35 (input only)",
+      "number": "22",
+      "type": "input",
+      "position": {
+        "x": 31.4,
+        "y": 26.85
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64
+      },
+      "functions": ["INPUT_ONLY", "ADC", "ADC1_CH7"]
+    },
+    {
+      "id": "D34",
+      "name": "GPIO34 (input only)",
+      "number": "23",
+      "type": "input",
+      "position": {
+        "x": 33.94,
+        "y": 26.85
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64
+      },
+      "functions": ["INPUT_ONLY", "ADC", "ADC1_CH6"]
+    },
+    {
+      "id": "VN",
+      "name": "GPIO39 (input only)",
+      "number": "24",
+      "type": "input",
+      "position": {
+        "x": 36.48,
+        "y": 26.85
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64
+      },
+      "functions": ["INPUT_ONLY", "ADC", "ADC1_CH3"]
+    },
+    {
+      "id": "VP",
+      "name": "GPIO36 (input only)",
+      "number": "25",
+      "type": "input",
+      "position": {
+        "x": 39.02,
+        "y": 26.85
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.25,
+        "vih": 0.75,
+        "relativeTo": "3V3",
+        "vol": 0.33,
+        "voh": 2.64
+      },
+      "functions": ["INPUT_ONLY", "ADC", "ADC1_CH0"]
+    },
+    {
+      "id": "GND1",
+      "name": "Ground",
+      "number": "26",
+      "type": "ground",
+      "position": {
+        "x": 8.54,
+        "y": 1.45
+      }
+    },
+    {
+      "id": "GND2",
+      "name": "Ground",
+      "number": "27",
+      "type": "ground",
+      "position": {
+        "x": 8.54,
+        "y": 26.85
+      }
+    },
+    {
+      "id": "3V3",
+      "name": "3.3 V (from the on-board regulator)",
+      "number": "28",
+      "type": "power_out",
+      "position": {
+        "x": 6,
+        "y": 1.45
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6,
+        "iMaxSource": 0.6
+      }
+    },
+    {
+      "id": "VIN",
+      "name": "VIN (5 V from USB)",
+      "number": "29",
+      "type": "power_out",
+      "position": {
+        "x": 6,
+        "y": 26.85
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 12
+      }
+    },
+    {
+      "id": "EN",
+      "name": "Enable / reset (active low)",
+      "number": "30",
+      "type": "input",
+      "position": {
+        "x": 41.56,
+        "y": 26.85
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 3.6
+      }
+    }
+  ],
+  "internalConnections": [["GND1", "GND2"]],
+  "visual": {
+    "widthMm": 51.5,
+    "heightMm": 28.3,
+    "svg": "<svg viewBox='0 0 515 283' xmlns='http://www.w3.org/2000/svg'><rect id='body' x='0' y='0' width='515' height='283' rx='10' fill='#1c1f24' stroke='#0d0f12' stroke-width='3'/><circle cx='60' cy='14.5' r='8.5' fill='#d8b85a'/><circle cx='60' cy='14.5' r='4.5' fill='#3a3016'/><circle cx='85.4' cy='14.5' r='8.5' fill='#d8b85a'/><circle cx='85.4' cy='14.5' r='4.5' fill='#3a3016'/><circle cx='110.8' cy='14.5' r='8.5' fill='#d8b85a'/><circle cx='110.8' cy='14.5' r='4.5' fill='#3a3016'/><circle cx='136.2' cy='14.5' r='8.5' fill='#d8b85a'/><circle cx='136.2' cy='14.5' r='4.5' fill='#3a3016'/><circle cx='161.6' cy='14.5' r='8.5' fill='#d8b85a'/><circle cx='161.6' cy='14.5' r='4.5' fill='#3a3016'/><circle cx='187' cy='14.5' r='8.5' fill='#d8b85a'/><circle cx='187' cy='14.5' r='4.5' fill='#3a3016'/><circle cx='212.4' cy='14.5' r='8.5' fill='#d8b85a'/><circle cx='212.4' cy='14.5' r='4.5' fill='#3a3016'/><circle cx='237.8' cy='14.5' r='8.5' fill='#d8b85a'/><circle cx='237.8' cy='14.5' r='4.5' fill='#3a3016'/><circle cx='263.2' cy='14.5' r='8.5' fill='#d8b85a'/><circle cx='263.2' cy='14.5' r='4.5' fill='#3a3016'/><circle cx='288.6' cy='14.5' r='8.5' fill='#d8b85a'/><circle cx='288.6' cy='14.5' r='4.5' fill='#3a3016'/><circle cx='314' cy='14.5' r='8.5' fill='#d8b85a'/><circle cx='314' cy='14.5' r='4.5' fill='#3a3016'/><circle cx='339.4' cy='14.5' r='8.5' fill='#d8b85a'/><circle cx='339.4' cy='14.5' r='4.5' fill='#3a3016'/><circle cx='364.8' cy='14.5' r='8.5' fill='#d8b85a'/><circle cx='364.8' cy='14.5' r='4.5' fill='#3a3016'/><circle cx='390.2' cy='14.5' r='8.5' fill='#d8b85a'/><circle cx='390.2' cy='14.5' r='4.5' fill='#3a3016'/><circle cx='415.6' cy='14.5' r='8.5' fill='#d8b85a'/><circle cx='415.6' cy='14.5' r='4.5' fill='#3a3016'/><circle cx='60' cy='268.5' r='8.5' fill='#d8b85a'/><circle cx='60' cy='268.5' r='4.5' fill='#3a3016'/><circle cx='85.4' cy='268.5' r='8.5' fill='#d8b85a'/><circle cx='85.4' cy='268.5' r='4.5' fill='#3a3016'/><circle cx='110.8' cy='268.5' r='8.5' fill='#d8b85a'/><circle cx='110.8' cy='268.5' r='4.5' fill='#3a3016'/><circle cx='136.2' cy='268.5' r='8.5' fill='#d8b85a'/><circle cx='136.2' cy='268.5' r='4.5' fill='#3a3016'/><circle cx='161.6' cy='268.5' r='8.5' fill='#d8b85a'/><circle cx='161.6' cy='268.5' r='4.5' fill='#3a3016'/><circle cx='187' cy='268.5' r='8.5' fill='#d8b85a'/><circle cx='187' cy='268.5' r='4.5' fill='#3a3016'/><circle cx='212.4' cy='268.5' r='8.5' fill='#d8b85a'/><circle cx='212.4' cy='268.5' r='4.5' fill='#3a3016'/><circle cx='237.8' cy='268.5' r='8.5' fill='#d8b85a'/><circle cx='237.8' cy='268.5' r='4.5' fill='#3a3016'/><circle cx='263.2' cy='268.5' r='8.5' fill='#d8b85a'/><circle cx='263.2' cy='268.5' r='4.5' fill='#3a3016'/><circle cx='288.6' cy='268.5' r='8.5' fill='#d8b85a'/><circle cx='288.6' cy='268.5' r='4.5' fill='#3a3016'/><circle cx='314' cy='268.5' r='8.5' fill='#d8b85a'/><circle cx='314' cy='268.5' r='4.5' fill='#3a3016'/><circle cx='339.4' cy='268.5' r='8.5' fill='#d8b85a'/><circle cx='339.4' cy='268.5' r='4.5' fill='#3a3016'/><circle cx='364.8' cy='268.5' r='8.5' fill='#d8b85a'/><circle cx='364.8' cy='268.5' r='4.5' fill='#3a3016'/><circle cx='390.2' cy='268.5' r='8.5' fill='#d8b85a'/><circle cx='390.2' cy='268.5' r='4.5' fill='#3a3016'/><circle cx='415.6' cy='268.5' r='8.5' fill='#d8b85a'/><circle cx='415.6' cy='268.5' r='4.5' fill='#3a3016'/><rect x='305' y='38' width='210' height='207' fill='#25292e' stroke='#121417' stroke-width='3'/><rect x='315' y='48' width='150' height='187' rx='6' fill='#c7ccd1' stroke='#8c949a' stroke-width='2'/><text x='390' y='134' font-size='16' text-anchor='middle' fill='#3c4247' font-family='sans-serif' font-weight='700' transform='rotate(-90 390 134)'>ESP32-WROOM-32</text><path d='M478 60 h24 v20 h-16 v20 h16 v20 h-16 v20 h16 v20 h-16 v20 h16 v20 h-24' fill='none' stroke='#d8b85a' stroke-width='4'/><rect x='0' y='105' width='55' height='75' rx='4' fill='#c9ced3' stroke='#7b848b' stroke-width='3'/><rect x='95' y='105' width='50' height='50' fill='#202326'/><rect x='170' y='50' width='40' height='55' fill='#202326'/><rect x='90' y='190' width='40' height='30' rx='3' fill='#c9ced3'/><rect x='101' y='197' width='18' height='16' rx='2' fill='#2b2f33'/><rect x='240' y='190' width='40' height='30' rx='3' fill='#c9ced3'/><rect x='251' y='197' width='18' height='16' rx='2' fill='#2b2f33'/><text x='110' y='236' font-size='11' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>EN</text><text x='260' y='236' font-size='11' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>BOOT</text><rect x='245' y='125' width='22' height='13' fill='#5ea0e0'/><rect id='led-io2-glow' x='238' y='118' width='36' height='27' rx='10' fill='#4aa8ff' opacity='0'/><rect x='245' y='150' width='22' height='13' fill='#e07a6e'/><rect id='led-on-glow' x='238' y='143' width='36' height='27' rx='10' fill='#ff5544' opacity='0'/><text x='225' y='122' font-size='10' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>IO2</text><text x='225' y='174' font-size='10' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>PWR</text><text x='60' y='44' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>3V3</text><text x='85.4' y='44' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>GND</text><text x='110.8' y='44' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D15</text><text x='136.2' y='44' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D2</text><text x='161.6' y='44' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D4</text><text x='187' y='44' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>RX2</text><text x='212.4' y='44' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>TX2</text><text x='237.8' y='44' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D5</text><text x='263.2' y='44' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D18</text><text x='288.6' y='44' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D19</text><text x='314' y='44' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D21</text><text x='339.4' y='44' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>RX0</text><text x='364.8' y='44' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>TX0</text><text x='390.2' y='44' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D22</text><text x='415.6' y='44' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D23</text><text x='60' y='250' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>VIN</text><text x='85.4' y='250' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>GND</text><text x='110.8' y='250' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D13</text><text x='136.2' y='250' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D12</text><text x='161.6' y='250' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D14</text><text x='187' y='250' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D27</text><text x='212.4' y='250' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D26</text><text x='237.8' y='250' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D25</text><text x='263.2' y='250' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D33</text><text x='288.6' y='250' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D32</text><text x='314' y='250' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D35</text><text x='339.4' y='250' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D34</text><text x='364.8' y='250' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>VN</text><text x='390.2' y='250' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>VP</text><text x='415.6' y='250' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>EN</text></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#led-io2-glow",
+        "attr": "opacity",
+        "expr": "clamp(V('D2', 'io2led') / 1000 / 0.002, 0, 1) * 0.9"
+      },
+      {
+        "selector": "#led-on-glow",
+        "attr": "opacity",
+        "expr": "clamp(V('3V3', 'onled') / 2000 / 0.001, 0, 1) * 0.9"
+      }
+    ],
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [25.75, 14.15, 3.3],
+          "size": [51.5, 28.3, 1.6],
+          "color": "#1c1f24",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [41, 14.15, 4.5],
+          "size": [21, 20.7, 0.8],
+          "color": "#25292e",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [39, 14.15, 6],
+          "size": [15, 18.7, 2.2],
+          "color": "#c7ccd1",
+          "material": "metal"
+        },
+        {
+          "shape": "box",
+          "center": [2.75, 14.25, 5.6],
+          "size": [5.5, 7.5, 3],
+          "color": "#c9ced3",
+          "material": "metal"
+        },
+        {
+          "shape": "box",
+          "center": [12, 13, 4.7],
+          "size": [5, 5, 1.2],
+          "color": "#202326",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [19, 7.75, 4.9],
+          "size": [4, 5.5, 1.6],
+          "color": "#202326",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [11, 20.5, 4.9],
+          "size": [4, 3, 1.6],
+          "color": "#c9ced3",
+          "material": "metal"
+        },
+        {
+          "shape": "box",
+          "center": [26, 20.5, 4.9],
+          "size": [4, 3, 1.6],
+          "color": "#c9ced3",
+          "material": "metal"
+        },
+        {
+          "id": "ledIo2",
+          "shape": "box",
+          "center": [25.6, 13.15, 4.4],
+          "size": [2.2, 1.3, 0.6],
+          "color": "#5ea0e0",
+          "material": "plastic"
+        },
+        {
+          "id": "ledOn",
+          "shape": "box",
+          "center": [25.6, 15.65, 4.4],
+          "size": [2.2, 1.3, 0.6],
+          "color": "#e07a6e",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [23.78, 1.45, 1.25],
+          "size": [38.1, 2.5, 2.5],
+          "color": "#1d1f22",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [23.78, 26.85, 1.25],
+          "size": [38.1, 2.5, 2.5],
+          "color": "#1d1f22",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [6, 1.45, 4.699999999999999],
+            [6, 1.45, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [8.54, 1.45, 4.699999999999999],
+            [8.54, 1.45, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [11.08, 1.45, 4.699999999999999],
+            [11.08, 1.45, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [13.62, 1.45, 4.699999999999999],
+            [13.62, 1.45, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [16.16, 1.45, 4.699999999999999],
+            [16.16, 1.45, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [18.7, 1.45, 4.699999999999999],
+            [18.7, 1.45, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [21.24, 1.45, 4.699999999999999],
+            [21.24, 1.45, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [23.78, 1.45, 4.699999999999999],
+            [23.78, 1.45, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [26.32, 1.45, 4.699999999999999],
+            [26.32, 1.45, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [28.86, 1.45, 4.699999999999999],
+            [28.86, 1.45, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [31.4, 1.45, 4.699999999999999],
+            [31.4, 1.45, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [33.94, 1.45, 4.699999999999999],
+            [33.94, 1.45, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [36.48, 1.45, 4.699999999999999],
+            [36.48, 1.45, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [39.02, 1.45, 4.699999999999999],
+            [39.02, 1.45, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [41.56, 1.45, 4.699999999999999],
+            [41.56, 1.45, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [6, 26.85, 4.699999999999999],
+            [6, 26.85, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [8.54, 26.85, 4.699999999999999],
+            [8.54, 26.85, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [11.08, 26.85, 4.699999999999999],
+            [11.08, 26.85, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [13.62, 26.85, 4.699999999999999],
+            [13.62, 26.85, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [16.16, 26.85, 4.699999999999999],
+            [16.16, 26.85, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [18.7, 26.85, 4.699999999999999],
+            [18.7, 26.85, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [21.24, 26.85, 4.699999999999999],
+            [21.24, 26.85, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [23.78, 26.85, 4.699999999999999],
+            [23.78, 26.85, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [26.32, 26.85, 4.699999999999999],
+            [26.32, 26.85, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [28.86, 26.85, 4.699999999999999],
+            [28.86, 26.85, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [31.4, 26.85, 4.699999999999999],
+            [31.4, 26.85, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [33.94, 26.85, 4.699999999999999],
+            [33.94, 26.85, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [36.48, 26.85, 4.699999999999999],
+            [36.48, 26.85, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [39.02, 26.85, 4.699999999999999],
+            [39.02, 26.85, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [41.56, 26.85, 4.699999999999999],
+            [41.56, 26.85, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        }
+      ],
+      "drawingZ": 4.1,
+      "bindings": [
+        {
+          "solid": "ledIo2",
+          "property": "emissive",
+          "expr": "clamp(V('D2', 'io2led') / 1000 / 0.002, 0, 1)"
+        },
+        {
+          "solid": "ledOn",
+          "property": "emissive",
+          "expr": "clamp(V('3V3', 'onled') / 2000 / 0.001, 0, 1)"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "mcu",
+    "core": "esp32",
+    "clockHz": 240000000,
+    "pinMap": {
+      "D15": "GPIO15",
+      "D2": "GPIO2",
+      "D4": "GPIO4",
+      "RX2": "GPIO16",
+      "TX2": "GPIO17",
+      "D5": "GPIO5",
+      "D18": "GPIO18",
+      "D19": "GPIO19",
+      "D21": "GPIO21",
+      "RX0": "GPIO3",
+      "TX0": "GPIO1",
+      "D22": "GPIO22",
+      "D23": "GPIO23",
+      "D13": "GPIO13",
+      "D12": "GPIO12",
+      "D14": "GPIO14",
+      "D27": "GPIO27",
+      "D26": "GPIO26",
+      "D25": "GPIO25",
+      "D33": "GPIO33",
+      "D32": "GPIO32",
+      "D35": "GPIO35",
+      "D34": "GPIO34",
+      "VN": "GPIO39",
+      "VP": "GPIO36"
+    },
+    "onBoard": {
+      "elements": [
+        {
+          "id": "usb",
+          "type": "supply",
+          "nodes": ["VIN", "GND1"],
+          "params": {
+            "v": 4.7,
+            "ilimit": 0.5,
+            "rout": 0.1
+          }
+        },
+        {
+          "id": "reg33",
+          "type": "supply",
+          "nodes": ["3V3", "GND1"],
+          "params": {
+            "v": 3.3,
+            "ilimit": 0.8,
+            "rout": 0.1
+          }
+        },
+        {
+          "id": "ren",
+          "type": "resistor",
+          "nodes": ["3V3", "EN"],
+          "params": {
+            "r": 10000
+          }
+        },
+        {
+          "id": "ron",
+          "type": "resistor",
+          "nodes": ["3V3", "onled"],
+          "params": {
+            "r": 2000
+          }
+        },
+        {
+          "id": "ledon",
+          "type": "diode",
+          "nodes": ["onled", "GND1"],
+          "params": {
+            "is": 1e-20,
+            "n": 1.8,
+            "rs": 8
+          }
+        },
+        {
+          "id": "r2",
+          "type": "resistor",
+          "nodes": ["D2", "io2led"],
+          "params": {
+            "r": 1000
+          }
+        },
+        {
+          "id": "led2",
+          "type": "diode",
+          "nodes": ["io2led", "GND1"],
+          "params": {
+            "is": 1e-22,
+            "n": 1.9,
+            "rs": 8
+          }
+        }
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "ESP32-STRAP-GPIO12",
+      "severity": "error",
+      "phase": "runtime",
+      "when": "t() < 0.002 && V('D12', 'GND1') > 0.75 * V('3V3', 'GND1')",
+      "title": "GPIO12 is high at reset: the ESP32 will not boot",
+      "explanation": "GPIO12 (MTDI) is a strapping pin: high at reset, it sets the flash voltage to 1.8 V, and the module cannot read its 3.3 V flash. It is at {value} while the board starts.",
+      "suggestion": "Move what pulls GPIO12 high to another pin, or make sure it is low or floating at reset.",
+      "measure": {
+        "expr": "V('D12', 'GND1')",
+        "limit": 0,
+        "unit": "V"
+      }
+    },
+    {
+      "id": "ESP32-STRAP-GPIO2",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "t() < 0.002 && V('D2', 'GND1') > 0.75 * V('3V3', 'GND1')",
+      "title": "GPIO2 is high at reset: uploading will fail",
+      "explanation": "GPIO2 is a strapping pin: it must be low or floating at reset for the board to enter its download mode. It is at {value} while the board starts, so new firmware cannot be uploaded over USB.",
+      "suggestion": "Move what pulls GPIO2 high to another pin.",
+      "measure": {
+        "expr": "V('D2', 'GND1')",
+        "limit": 0,
+        "unit": "V"
+      }
+    },
+    {
+      "id": "ESP32-STRAP-GPIO15",
+      "severity": "info",
+      "phase": "runtime",
+      "when": "t() < 0.002 && V('D15', 'GND1') < 0.25 * V('3V3', 'GND1')",
+      "title": "GPIO15 is low at reset: no boot messages",
+      "explanation": "GPIO15 (MTDO) is a strapping pin: low at reset, it silences the messages the ESP32 prints on its serial port while it starts. It is at {value}.",
+      "suggestion": "If you rely on the boot log, move what pulls GPIO15 low to another pin.",
+      "measure": {
+        "expr": "V('D15', 'GND1')",
+        "limit": 0,
+        "unit": "V"
+      }
+    }
+  ],
+  "selfTests": [
+    {
+      "name": "Boots: GPIO12 and GPIO2 pulled down, GPIO15 pulled up at reset",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "R2",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "R3",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          }
+        ],
+        "nets": [
+          ["DUT.D12", "R1.1"],
+          ["R1.2", "DUT.GND1", "R2.2"],
+          ["DUT.D2", "R2.1"],
+          ["DUT.D15", "R3.1"],
+          ["R3.2", "DUT.3V3"]
+        ]
+      },
+      "runFor": 0.001,
+      "expect": [
+        {
+          "expr": "V('DUT.3V3', 'DUT.GND1')",
+          "min": 3.29,
+          "max": 3.3
+        },
+        {
+          "issue": "ESP32-STRAP-GPIO12",
+          "present": false
+        },
+        {
+          "issue": "ESP32-STRAP-GPIO2",
+          "present": false
+        },
+        {
+          "issue": "ESP32-STRAP-GPIO15",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "GPIO12 pulled up, GPIO2 tied high, GPIO15 pulled down: flagged at reset",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          },
+          {
+            "ref": "R2",
+            "primitive": "resistor",
+            "params": {
+              "r": 100
+            }
+          },
+          {
+            "ref": "R3",
+            "primitive": "resistor",
+            "params": {
+              "r": 10000
+            }
+          }
+        ],
+        "nets": [
+          ["DUT.D12", "R1.1"],
+          ["R1.2", "DUT.3V3", "R2.2"],
+          ["DUT.D2", "R2.1"],
+          ["DUT.D15", "R3.1"],
+          ["R3.2", "DUT.GND1"]
+        ]
+      },
+      "runFor": 0.001,
+      "expect": [
+        {
+          "issue": "ESP32-STRAP-GPIO12",
+          "present": true
+        },
+        {
+          "issue": "ESP32-STRAP-GPIO2",
+          "present": true
+        },
+        {
+          "issue": "ESP32-STRAP-GPIO15",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

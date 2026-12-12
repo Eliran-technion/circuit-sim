@@ -340,6 +340,11 @@ const CASES: Record<StaticRuleId, Case> = {
         battery('BAT1', 'vcc', 'gnd', 5),
         chip('U1', 'vcc', 'gnd', [['EN', 'input', 'gnd']]),
       ]),
+      // A microcontroller pin that nothing is wired to is just not used.
+      circuit([
+        battery('BAT1', 'vcc', 'gnd', 5),
+        chip('U1', 'vcc', 'gnd', [['GPIO34', 'input', 'alone', { functions: ['INPUT_ONLY'] }]]),
+      ]),
     ],
   },
 
@@ -485,6 +490,22 @@ const CASES: Record<StaticRuleId, Case> = {
       ],
     ],
     passes: [
+      // A servo's signal input is meant for a logic pin; its supply is not on the pin.
+      circuit([
+        battery('BAT1', 'vcc', 'gnd', 5),
+        chip('U1', 'vcc', 'gnd', [['D9', 'output', 'pin', { logic: { voh: 4.5 } }]]),
+        part(
+          'MOT1',
+          'Servo',
+          [
+            ['VCC', 'power_in', 'vcc'],
+            ['GND', 'ground', 'gnd'],
+            ['SIG', 'input', 'pin', { logic: { vih: 2 } }],
+          ],
+          [],
+          { tags: ['servo', 'motor'] },
+        ),
+      ]),
       // The pin controls a transistor; the transistor carries the motor.
       circuit([
         battery('BAT1', 'vcc', 'gnd', 5),

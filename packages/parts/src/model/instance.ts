@@ -240,6 +240,11 @@ export class PartInstance {
     this.circuit?.add(element);
   }
 
+  /** How many of the model's elements are connected to a pin (a board's on-board circuit). */
+  elementsAt(pinId: string): number {
+    return this.pinTerminals.get(pinId)?.length ?? 0;
+  }
+
   /** The part's script wrote its state: expressions that read `state.*` follow. */
   setState(state: Record<string, unknown>): void {
     this.state = state;

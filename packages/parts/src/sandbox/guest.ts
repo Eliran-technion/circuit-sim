@@ -263,6 +263,9 @@ class GuestInstance {
       typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
     const call = (fn: unknown, ...args: unknown[]): unknown =>
       typeof fn === 'function' ? (fn as (...a: unknown[]) => unknown)(...args) : undefined;
+    /** Waits for what a callback returned when it is a promise, and gives nothing back. */
+    const settled = (value: unknown): Promise<undefined> | undefined =>
+      value instanceof Promise ? value.then(() => undefined) : undefined;
 
     const frequencyOf = (value: unknown, fallback: number, what: string): number => {
       const frequency = value === undefined ? fallback : value;
@@ -304,9 +307,9 @@ class GuestInstance {
           }
           const id = helper((_what, data) => {
             const result = handlersOf(data);
-            call(done, result.bytes, result.ack);
             this.helpers.delete(id);
-            return undefined;
+            // A callback that returns a promise holds the call until it settles.
+            return settled(call(done, result.bytes, result.ack));
           });
           push({
             kind: 'i2cTransfer',
@@ -368,9 +371,8 @@ class GuestInstance {
         return Object.freeze({
           transfer: (bytes: unknown, done?: unknown): void => {
             const id = helper((_what, data) => {
-              call(done, handlersOf(data).bytes);
               this.helpers.delete(id);
-              return undefined;
+              return settled(call(done, handlersOf(data).bytes));
             });
             push({
               kind: 'spiTransfer',

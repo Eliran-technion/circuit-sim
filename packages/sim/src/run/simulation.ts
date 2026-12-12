@@ -19,14 +19,39 @@ import {
   describeScriptedPart,
   unsupportedReason,
   type BehaviorSandbox,
+  type BusDirectory,
+  type CoSimulation,
   type CompiledExpression,
+  type I2cTarget,
+  type SpiTarget,
   type ExpressionScope,
   type LoadedPart,
   type Scalar,
   type WindowState,
 } from '@circuit-sim/parts';
+import {
+  AVR_CORES,
+  AvrRuntime,
+  HexError,
+  PanelRuntime,
+  SERIAL_CONTROL,
+  SKETCH_FILE,
+  describeAvrBoard,
+  describeBoardPins,
+  describeScriptedBoard,
+  isAvrCore,
+  parseIntelHex,
+  type PanelPinReading,
+} from '@circuit-sim/mcu';
+import { partControls } from '../project/edits.ts';
 import { buildProjectNetlist, type ProjectNetlist } from '../project/netlist.ts';
-import type { DamageState, PartInstanceData, PartLookup, Project } from '../project/types.ts';
+import {
+  PANEL_CONTROL,
+  type DamageState,
+  type PartInstanceData,
+  type PartLookup,
+  type Project,
+} from '../project/types.ts';
 import { describeCircuit } from './erc-input.ts';
 import { WireCurrents } from './wire-currents.ts';
 
@@ -46,7 +71,26 @@ export interface PartReading {
   readonly readouts?: Readonly<Record<string, number>>;
   /** The picture on the part's screen, for a part with `visual.display` that has drawn one. */
   readonly screen?: ScreenReading;
+  /** For a board: how it runs, and its pins as the pin panel shows them. */
+  readonly board?: BoardReading;
 }
+
+/**
+ * How a board runs (SPEC 7): `program` emulates the compiled firmware, `scripted` runs a
+ * JavaScript sketch (not real firmware), `panel` has no code: its pins are set by hand.
+ */
+export type BoardMode = 'program' | 'scripted' | 'panel';
+
+export interface BoardReading {
+  readonly mode: BoardMode;
+  /** For the pin panel: every pin's setting and what is read on it. */
+  readonly panel?: Readonly<Record<string, PanelPinReading>>;
+}
+
+/** Rule id of the issue raised when the board's program cannot be read. */
+export const MCU_PROGRAM_INVALID = 'MCU-PROGRAM-INVALID';
+/** Rule id of the note that a board's firmware is not emulated and what runs instead. */
+export const MCU_NOT_EMULATED = 'MCU-NOT-EMULATED';
 
 /** A picture a part's script drew on its screen (`ctx.display.flush`). */
 export interface ScreenReading {
@@ -139,8 +183,10 @@ interface LivePart {
   traces: Watched[];
   traceTimes: number[];
   traceValues: number[][];
-  /** The co-simulation of the part's behavior script, for a part that has one. */
-  runtime: ScriptedRuntime | undefined;
+  /** The co-simulation of the part's behavior script or of the board, for a part that has one. */
+  runtime: CoSimulation | undefined;
+  /** For a board: how it runs. */
+  boardMode: BoardMode | undefined;
 }
 
 /** Samples a trace keeps while nobody collects them; older ones are dropped. */
@@ -215,17 +261,20 @@ export class Simulation {
         const instance = new PartInstance(part, {
           instanceId: data.instanceId,
           props: data.props,
-          controls: data.controlValues,
+          controls: partControls(data.controlValues),
           nodeOf: netOfPin,
         });
         instance.attach(this.circuit);
+        const board =
+          part.definition.model.kind === 'mcu' ? this.boardOf(data, part, instance) : undefined;
         this.live.set(data.instanceId, {
           data,
           part,
           instance,
           destroyed: undefined,
           obituary: undefined,
-          runtime: this.scriptOf(part, instance),
+          runtime: board?.runtime ?? this.scriptOf(part, instance),
+          boardMode: board?.mode,
           ...this.watch(part, instance),
         });
       } catch (error) {
@@ -279,11 +328,170 @@ export class Simulation {
       }),
       this.sandbox,
     );
-    this.connectScript(runtime, instance);
+    this.connectRuntime(runtime, instance);
     return runtime;
   }
 
-  private connectScript(runtime: ScriptedRuntime, instance: PartInstance): void {
+  /**
+   * The co-simulation of a board (SPEC 7). The board the firmware is for (the project's
+   * `firmware.board`, else its first board) runs the compiled program, or the scripted
+   * sketch in scripted mode; every other board, and one with nothing to run, is driven
+   * from its pin panel.
+   */
+  private boardOf(
+    data: PartInstanceData,
+    part: LoadedPart,
+    instance: PartInstance,
+  ): { runtime: CoSimulation; mode: BoardMode } | undefined {
+    const model = part.definition.model;
+    if (model.kind !== 'mcu') return undefined;
+    const { instanceId } = data;
+    const nodeOf = (pinId: string): string => instance.node(pinId);
+    const firmware = this.project.firmware;
+    const target =
+      firmware.board ??
+      this.project.parts.find(
+        (candidate) => this.lookup(candidate.partId)?.definition.model.kind === 'mcu',
+      )?.instanceId;
+    const pins = describeBoardPins(part, { instanceId, nodeOf });
+    if (pins === undefined) return undefined;
+    const name = part.definition.meta.name;
+    const note = (
+      ruleId: string,
+      severity: 'error' | 'info',
+      title: string,
+      explanation: string,
+      suggestion: string,
+    ): void => {
+      this.buildIssues.push(
+        createIssue({
+          ruleId,
+          severity,
+          phase: 'static',
+          title,
+          explanation,
+          suggestion,
+          parts: [instanceId],
+        }),
+      );
+    };
+    const panel = (): { runtime: CoSimulation; mode: BoardMode } => {
+      const runtime = new PanelRuntime(pins);
+      for (const [key, value] of Object.entries(data.controlValues)) {
+        if (key.startsWith(PANEL_CONTROL))
+          runtime.setControl(key.slice(PANEL_CONTROL.length), value);
+      }
+      this.connectRuntime(runtime, instance);
+      return { runtime, mode: 'panel' };
+    };
+    if (instanceId !== target) return panel();
+
+    if (firmware.mode === 'scripted') {
+      const sketch = firmware.files.find((file) => file.name === SKETCH_FILE)?.content;
+      if (sketch === undefined || this.sandbox === undefined) {
+        note(
+          MCU_NOT_EMULATED,
+          'info',
+          `${instanceId} has no sketch to run`,
+          sketch === undefined
+            ? `Scripted mode runs ${SKETCH_FILE}, and the project has none. ${instanceId}'s pins are set from its pin panel.`
+            : `Scripted sketches run in the app. ${instanceId}'s pins are set from its pin panel.`,
+          `Write the sketch in the Code tab, or set the pins of ${instanceId} by hand.`,
+        );
+        return panel();
+      }
+      const runtime = new ScriptedRuntime(
+        describeScriptedBoard(part, pins, sketch, {
+          nodeOf,
+          seed: seedOf(`${part.definition.id}/${instanceId}`),
+        }),
+        this.sandbox,
+      );
+      this.connectRuntime(runtime, instance);
+      return { runtime, mode: 'scripted' };
+    }
+
+    const program = firmware.program;
+    if (program === undefined) return panel();
+    if (!isAvrCore(model.core)) {
+      note(
+        MCU_NOT_EMULATED,
+        'info',
+        `The firmware of ${instanceId} is not emulated`,
+        `This build emulates the ATmega328P boards' firmware only; the ${name}'s chip is not emulated (SPEC 7.3). ${instanceId}'s pins are set from its pin panel.`,
+        'Use scripted mode to run a sketch on this board, or set its pins by hand.',
+      );
+      return panel();
+    }
+    const avr = describeAvrBoard(part, { instanceId, nodeOf });
+    if (avr === undefined) return panel();
+    let image: Uint8Array;
+    try {
+      image = parseIntelHex(program.hex, AVR_CORES[avr.core].flashBytes).bytes;
+    } catch (error) {
+      if (!(error instanceof HexError)) throw error;
+      note(
+        MCU_PROGRAM_INVALID,
+        'error',
+        `The program of ${instanceId} cannot be read`,
+        `${program.name}, ${error.message}.`,
+        'Build the sketch again, or upload the .hex file the build made.',
+      );
+      return panel();
+    }
+    const runtime = new AvrRuntime(
+      avr,
+      image,
+      this.busDirectory,
+      this.lonelyPins(instanceId, instance, Object.keys(model.pinMap)),
+    );
+    this.connectRuntime(runtime, instance);
+    return { runtime, mode: 'program' };
+  }
+
+  /** The pins of a board that nothing else in the circuit is connected to. */
+  private lonelyPins(
+    instanceId: string,
+    instance: PartInstance,
+    pinIds: readonly string[],
+  ): Set<string> {
+    const lonely = new Set<string>();
+    for (const pinId of pinIds) {
+      if (instance.elementsAt(pinId) > 0) continue;
+      const self = pinKey({ instanceId, pinId });
+      const others = this.nets.pinsOnNetOf({ instanceId, pinId }).filter((key) => {
+        if (key === self) return false;
+        const owner = this.project.parts.find(
+          (part) => part.instanceId === parsePinKey(key).instanceId,
+        );
+        return (
+          owner === undefined || this.lookup(owner.partId)?.definition.model.kind !== 'breadboard'
+        );
+      });
+      if (others.length === 0) lonely.add(pinId);
+    }
+    return lonely;
+  }
+
+  /** The devices on the buses, for a board's I2C and SPI: the parts whose scripts run. */
+  private readonly busDirectory: BusDirectory = {
+    i2c: () => {
+      const targets: I2cTarget[] = [];
+      for (const runtime of this.runningScripts()) {
+        if (runtime instanceof ScriptedRuntime) targets.push(...runtime.i2cTargets);
+      }
+      return targets;
+    },
+    spi: () => {
+      const targets: SpiTarget[] = [];
+      for (const runtime of this.runningScripts()) {
+        if (runtime instanceof ScriptedRuntime) targets.push(...runtime.spiTargets);
+      }
+      return targets;
+    },
+  };
+
+  private connectRuntime(runtime: CoSimulation, instance: PartInstance): void {
     for (const { element, pins } of runtime.pinElements) instance.adopt(element, pins);
     runtime.onState = (state) => {
       try {
@@ -301,22 +509,80 @@ export class Simulation {
     return false;
   }
 
-  /** The scripts that are still running: a destroyed part's script has stopped. */
-  private runningScripts(): ScriptedRuntime[] {
-    const runtimes: ScriptedRuntime[] = [];
+  /** The scripts and boards that are still running: a destroyed part's has stopped. */
+  private runningScripts(): CoSimulation[] {
+    const runtimes: CoSimulation[] = [];
     for (const part of this.live.values()) {
       if (part.runtime !== undefined && part.destroyed === undefined) runtimes.push(part.runtime);
     }
     return runtimes;
   }
 
-  /** Lets the scripts do everything due now, including what that sets off. */
-  private async settle(runtimes: readonly ScriptedRuntime[]): Promise<void> {
+  /**
+   * Lets the scripts and boards do everything due now, including what that sets off. The
+   * parts' scripts go first; a processor then runs ahead of the circuit, but never past
+   * the next moment another script or board has something to do (SPEC 6.4).
+   */
+  private async settle(runtimes: readonly CoSimulation[]): Promise<void> {
     for (;;) {
-      const busy = runtimes.filter((runtime) => runtime.hasWork(this.solver.time));
+      const time = this.solver.time;
+      const busy = runtimes.filter((runtime) => runtime.hasWork(time));
       if (busy.length === 0) return;
-      for (const runtime of busy) await runtime.process(this.solver);
+      for (const runtime of busy) {
+        if (runtime instanceof AvrRuntime) continue;
+        await runtime.process(this.solver);
+      }
+      for (const runtime of busy) {
+        if (!(runtime instanceof AvrRuntime)) continue;
+        let limit = Infinity;
+        for (const other of runtimes) {
+          if (other !== runtime) limit = Math.min(limit, other.nextBreakpoint());
+        }
+        await runtime.process(this.solver, limit);
+      }
     }
+  }
+
+  /**
+   * What the boards wrote on their serial port since this was last called, by part
+   * reference: the Serial Monitor's text (SPEC 7.2).
+   */
+  takeSerial(): Record<string, string> {
+    const chunks: Record<string, string> = {};
+    for (const [instanceId, part] of this.live) {
+      const runtime = part.runtime;
+      let text = '';
+      if (runtime instanceof AvrRuntime) text = runtime.takeSerial();
+      else if (runtime instanceof ScriptedRuntime && part.boardMode === 'scripted') {
+        text = runtime.takeLog().join('');
+      }
+      if (text !== '') chunks[instanceId] = text;
+    }
+    return chunks;
+  }
+
+  /** Text typed in the Serial Monitor, sent to a board's serial port. */
+  sendSerial(instanceId: string, text: string): void {
+    const part = this.live.get(instanceId);
+    const runtime = part?.runtime;
+    if (runtime instanceof AvrRuntime) runtime.sendSerial(text);
+    else if (runtime instanceof ScriptedRuntime && part?.boardMode === 'scripted') {
+      runtime.setControl(SERIAL_CONTROL, text);
+    }
+  }
+
+  /** The board's reset button: its program or sketch starts again; the circuit runs on. */
+  async resetBoard(instanceId: string): Promise<void> {
+    const part = this.live.get(instanceId);
+    const runtime = part?.runtime;
+    if (part?.boardMode === undefined || runtime === undefined || part.destroyed !== undefined)
+      return;
+    if (runtime instanceof AvrRuntime) {
+      runtime.reset();
+      return;
+    }
+    runtime.restart();
+    if (this.scriptsStarted) await runtime.start(this.solver);
   }
 
   private watchRatings(): RuntimeRules {
@@ -604,7 +870,7 @@ export class Simulation {
         nodeOf: (pinId) => this.nets.netOf({ instanceId, pinId }) ?? pinKey({ instanceId, pinId }),
       });
       instance.attach(this.circuit);
-      if (part.runtime !== undefined) this.connectScript(part.runtime, instance);
+      if (part.runtime !== undefined) this.connectRuntime(part.runtime, instance);
       this.live.set(instanceId, {
         data: part.data,
         part: part.part,
@@ -612,6 +878,7 @@ export class Simulation {
         destroyed: undefined,
         obituary: undefined,
         runtime: part.runtime,
+        boardMode: part.boardMode,
         ...this.watch(part.part, instance),
       });
     }
@@ -620,6 +887,12 @@ export class Simulation {
   /** The user operated a control of a part: turned a knob, pressed a button. */
   setControl(instanceId: string, controlId: string, value: Scalar): void {
     const part = this.live.get(instanceId);
+    if (controlId.startsWith(PANEL_CONTROL)) {
+      // The pin panel of a board: its pins, not a control of the part file.
+      if (part?.boardMode === 'panel')
+        part.runtime?.setControl(controlId.slice(PANEL_CONTROL.length), value);
+      return;
+    }
     part?.instance.setControl(controlId, value);
     part?.runtime?.setControl(controlId, value);
   }
@@ -685,6 +958,13 @@ export class Simulation {
         part.destroyed ??
         (stressing === undefined ? undefined : { state: 'stressed', ruleId: stressing.ruleId });
       const screen = this.screenOf(part);
+      const board: BoardReading | undefined =
+        part.boardMode === undefined
+          ? undefined
+          : {
+              mode: part.boardMode,
+              ...(part.runtime instanceof PanelRuntime ? { panel: part.runtime.panel } : {}),
+            };
       parts[instanceId] = {
         currents,
         power: part.instance.power(),
@@ -693,6 +973,7 @@ export class Simulation {
         ...(damage === undefined ? {} : { damage }),
         ...(readouts === undefined ? {} : { readouts }),
         ...(screen === undefined ? {} : { screen }),
+        ...(board === undefined ? {} : { board }),
       };
       if (part.runtime !== undefined) {
         // A script's problems last: a script that failed stays stopped until a reset.
@@ -770,6 +1051,23 @@ export class Simulation {
         ];
       }),
       project.wires.map((wire) => [wire.id, pinKey(wire.from), pinKey(wire.to)]),
+      // A new program, another mode or another board is another run, as on the bench
+      // when the board is flashed. An edited sketch waits for the next run (as Wokwi does).
+      [
+        project.firmware.mode ?? 'program',
+        project.firmware.board ?? '',
+        project.firmware.program === undefined ? '' : seedOf(project.firmware.program.hex),
+      ],
     ]);
   }
+}
+
+/** The values of a part's own controls, without the settings of a board's pin panel. */
+/** A stable number from a text, for the seed of a sketch's random generator. */
+function seedOf(text: string): number {
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index++) {
+    hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
+  }
+  return hash >>> 0;
 }

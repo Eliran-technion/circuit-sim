@@ -51,6 +51,11 @@ export interface SimState {
   readonly probes: readonly Probe[];
   /** Why the simulation stopped by itself, if it did. */
   readonly crash: string | null;
+  /**
+   * What each board wrote on its serial port in this run, by part reference (SPEC 7.2,
+   * the Serial Monitor). The oldest text goes once there is too much.
+   */
+  readonly serial: Readonly<Record<string, string>>;
 
   /**
    * What the Run button does: starts the circuit, unless its wiring has errors; then it
@@ -71,6 +76,32 @@ export interface SimState {
   /** Adds a probe, or removes the one that is already there. */
   toggleProbe(target: { ref: PinRef } | { wireId: string }): void;
   removeProbe(id: string): void;
+  /** Sends text to a board's serial port, as typed in the Serial Monitor. */
+  sendSerial(instanceId: string, text: string): void;
+  /** Presses a board's reset button: its program starts again, the circuit runs on. */
+  resetBoard(instanceId: string): void;
+  clearSerial(instanceId?: string): void;
+  /** Stops and starts the circuit again: a new program or sketch then runs from the start. */
+  restart(): void;
+}
+
+/** Serial Monitor text kept per board, in characters. */
+export const SERIAL_KEPT = 200_000;
+
+/** The text of each board with what a frame brought added; the same object when nothing came. */
+function appendSerial(
+  before: Readonly<Record<string, string>>,
+  chunks: Readonly<Record<string, string>>,
+): Readonly<Record<string, string>> {
+  const entries = Object.entries(chunks);
+  if (entries.length === 0) return before;
+  const next: Record<string, string> = { ...before };
+  for (const [instanceId, text] of entries) {
+    const joined = (next[instanceId] ?? '') + text;
+    next[instanceId] =
+      joined.length > SERIAL_KEPT ? joined.slice(joined.length - SERIAL_KEPT) : joined;
+  }
+  return next;
 }
 
 const NO_ISSUES: readonly Issue[] = [];
@@ -127,6 +158,7 @@ export const useSimStore = create<SimState>()((set, get) => {
         set({
           status: frame.status,
           speed: frame.speed,
+          serial: appendSerial(before.serial, frame.serial),
           snapshot: frame.snapshot,
           unsupported: frame.unsupported,
           wiring: sameIssues(before.wiring, frame.wiring) ? before.wiring : frame.wiring,
@@ -172,6 +204,7 @@ export const useSimStore = create<SimState>()((set, get) => {
     probing: false,
     probes: [],
     crash: null,
+    serial: {},
 
     requestRun: () => {
       if (get().status === 'stopped') {
@@ -194,6 +227,8 @@ export const useSimStore = create<SimState>()((set, get) => {
 
     run: () => {
       const simulation = connect();
+      // A run from the start is a new session on the serial port.
+      if (get().status === 'stopped') set({ serial: {} });
       set({ crash: null, gate: null });
       sync();
       simulation.command('run');
@@ -258,6 +293,31 @@ export const useSimStore = create<SimState>()((set, get) => {
 
     removeProbe: (id) => {
       set({ probes: get().probes.filter((probe) => probe.id !== id) });
+    },
+
+    sendSerial: (instanceId, text) => {
+      if (get().status === 'stopped') return;
+      sync();
+      client?.sendSerial(instanceId, text);
+    },
+
+    resetBoard: (instanceId) => {
+      if (get().status === 'stopped') return;
+      client?.resetBoard(instanceId);
+    },
+
+    clearSerial: (instanceId) => {
+      if (instanceId === undefined) {
+        set({ serial: {} });
+        return;
+      }
+      const { [instanceId]: _cleared, ...rest } = get().serial;
+      set({ serial: rest });
+    },
+
+    restart: () => {
+      get().reset();
+      get().run();
     },
   };
 });

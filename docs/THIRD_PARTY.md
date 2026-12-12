@@ -13,6 +13,8 @@ removes or upgrades a dependency.
 | `zustand`                            | 5.1.0   | MIT     | UI state store                           |
 | `@fontsource-variable/ibm-plex-sans` | 5.3.0   | OFL-1.1 | Self-hosted UI typeface (IBM Plex Sans)  |
 | `three`                              | 0.187.0 | MIT     | 3D bench view (loaded when first opened) |
+| `avr8js`                             | 0.21.1  | MIT     | ATmega328P emulator (Uno, Nano)          |
+| `monaco-editor`                      | 0.58.0  | MIT     | Code editor (loaded when first opened)   |
 
 ## Development only (never shipped)
 
@@ -43,19 +45,24 @@ removes or upgrades a dependency.
 
 ## Transitive dependencies
 
-Scan of `package-lock.json` on 2026-12-04: 251 installed packages.
+Scan of `package-lock.json` on 2026-12-12: 269 installed packages (and 7 workspace packages of
+this repository).
 
-| License       | Packages |
-| ------------- | -------- |
-| MIT           | 191      |
-| Apache-2.0    | 21       |
-| MPL-2.0       | 12       |
-| ISC           | 11       |
-| BSD-2-Clause  | 8        |
-| BlueOak-1.0.0 | 3        |
-| BSD-3-Clause  | 3        |
-| OFL-1.1       | 1        |
-| CC-BY-4.0     | 1        |
+| License               | Packages |
+| --------------------- | -------- |
+| MIT                   | 206      |
+| Apache-2.0            | 22       |
+| MPL-2.0               | 12       |
+| ISC                   | 11       |
+| BSD-2-Clause          | 8        |
+| BlueOak-1.0.0         | 3        |
+| BSD-3-Clause          | 4        |
+| OFL-1.1               | 1        |
+| CC-BY-4.0             | 1        |
+| MPL-2.0 OR Apache-2.0 | 1        |
+
+Monaco brings `marked` (MIT), `@vscode/diff` (MIT) and `dompurify`, dual-licensed MPL-2.0 or
+Apache-2.0: it is used under Apache-2.0. Monaco is loaded only when the Code tab is first opened.
 
 Two entries are outside the preferred MIT/BSD/Apache set. Both are build-time only and no part of
 them is shipped in the built site:
@@ -68,7 +75,15 @@ them is shipped in the built site:
 
 `actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7` — MIT, run only in CI.
 
+## Used, not distributed
+
+- **`arduino-cli`** (GPL-3.0) and the **Arduino AVR core** (LGPL-2.1) compile sketches for the
+  optional build service in `tools/build-service`. The user installs arduino-cli; the service
+  runs it as a separate program and never links or ships it.
+- The compiled test programs in `e2e/fixtures/firmware/*.hex` contain the Arduino AVR core
+  1.8.8 and, for the servo sweep, the Servo library 1.2.2 (both LGPL-2.1). Their sources are
+  next to them, so they can be rebuilt with any version (LGPL-2.1 section 6).
+
 ## Not yet added
 
-`avr8js`, `rp2040js`, Monaco and `arduino-cli` are named in the specification and will be recorded
-here when their milestones add them.
+`rp2040js` is named in the specification for the Raspberry Pi Pico (P1).

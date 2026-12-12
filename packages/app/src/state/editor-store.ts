@@ -18,6 +18,8 @@ import {
   removeWires,
   renameProject,
   setRealisticDamage,
+  setFirmware,
+  setPanelPin,
   setPartControl,
   rotateVector,
   samePin,
@@ -25,6 +27,8 @@ import {
   snapPartPosition,
   snapToGrid,
   updateWire,
+  type FirmwareData,
+  type PanelField,
   type Point,
   type Project,
   type Rotation,
@@ -153,6 +157,10 @@ export interface EditorState {
    * circuit, not editing it, so it is not a step that undo goes back over.
    */
   setControl(instanceId: string, controlId: string, value: Scalar): void;
+  /** One field of a board pin in the pin panel (SPEC 7.3). */
+  setPanelPin(instanceId: string, pinId: string, field: PanelField, value: Scalar): void;
+  /** The project's code, compiled program, mode and board (SPEC 7.2). */
+  setFirmware(firmware: FirmwareData): void;
   setWireColor(wireId: string, color: string): void;
   rename(name: string): void;
   /** SPEC 11, "Realistic damage": whether overstressed parts fail, or only complain. */
@@ -750,6 +758,22 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         const next = setPartControl(project, instanceId, controlId, value, lookupPart);
         if (next !== project) set({ project: next });
       });
+    },
+
+    setPanelPin: (instanceId, pinId, field, value) => {
+      attempt(() => {
+        const { project } = get();
+        // Like a control: the setting of the bench while it runs, not an edit to undo.
+        const next = setPanelPin(project, instanceId, pinId, field, value, lookupPart);
+        if (next !== project) set({ project: next });
+      });
+    },
+
+    setFirmware: (firmware) => {
+      // The code editor keeps its own undo; the bench's undo is for the bench.
+      const { project } = get();
+      const next = setFirmware(project, firmware);
+      if (next !== project) set({ project: next });
     },
 
     setWireColor: (wireId, color) => {

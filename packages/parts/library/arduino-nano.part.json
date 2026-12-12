@@ -1,0 +1,1293 @@
+{
+  "schemaVersion": "1.3",
+  "id": "arduino-nano",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Arduino Nano",
+    "manufacturer": "Arduino",
+    "mpn": "A000005",
+    "category": "microcontrollers",
+    "tags": [
+      "arduino",
+      "nano",
+      "atmega328p",
+      "avr",
+      "board",
+      "microcontroller",
+      "mcu",
+      "breadboard"
+    ],
+    "description": "The breadboard-friendly Arduino: the Uno's ATmega328P at 16 MHz on a 43 × 18 mm board, with two more analog inputs (A6, A7). Powered from USB.",
+    "notes": "The same chip emulation as the Uno: the uploaded program runs instruction by instruction, with GPIO, timers and PWM, the ADC on the real pin voltages, the serial port (Serial Monitor), I2C, SPI and EEPROM. A6 and A7 are analog inputs only. The board is powered from USB (5 V behind a 500 mA fuse; the 3.3 V pin gives 50 mA); VIN is not modelled as an input. The L LED loads D13 through 1 kΩ, as on the real board."
+  },
+  "pins": [
+    {
+      "id": "D12",
+      "name": "Digital 12",
+      "number": "1",
+      "type": "bidirectional",
+      "position": {
+        "x": 3.81,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "SPI_MISO"]
+    },
+    {
+      "id": "D11",
+      "name": "Digital 11 (PWM)",
+      "number": "2",
+      "type": "bidirectional",
+      "position": {
+        "x": 6.35,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "PWM", "SPI_MOSI"]
+    },
+    {
+      "id": "D10",
+      "name": "Digital 10 (PWM)",
+      "number": "3",
+      "type": "bidirectional",
+      "position": {
+        "x": 8.89,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "PWM", "SPI_SS"]
+    },
+    {
+      "id": "D9",
+      "name": "Digital 9 (PWM)",
+      "number": "4",
+      "type": "bidirectional",
+      "position": {
+        "x": 11.43,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "PWM"]
+    },
+    {
+      "id": "D8",
+      "name": "Digital 8",
+      "number": "5",
+      "type": "bidirectional",
+      "position": {
+        "x": 13.97,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO"]
+    },
+    {
+      "id": "D7",
+      "name": "Digital 7",
+      "number": "6",
+      "type": "bidirectional",
+      "position": {
+        "x": 16.51,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO"]
+    },
+    {
+      "id": "D6",
+      "name": "Digital 6 (PWM)",
+      "number": "7",
+      "type": "bidirectional",
+      "position": {
+        "x": 19.05,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "PWM"]
+    },
+    {
+      "id": "D5",
+      "name": "Digital 5 (PWM)",
+      "number": "8",
+      "type": "bidirectional",
+      "position": {
+        "x": 21.59,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "PWM"]
+    },
+    {
+      "id": "D4",
+      "name": "Digital 4",
+      "number": "9",
+      "type": "bidirectional",
+      "position": {
+        "x": 24.13,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO"]
+    },
+    {
+      "id": "D3",
+      "name": "Digital 3 (PWM)",
+      "number": "10",
+      "type": "bidirectional",
+      "position": {
+        "x": 26.67,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "PWM", "INT1"]
+    },
+    {
+      "id": "D2",
+      "name": "Digital 2",
+      "number": "11",
+      "type": "bidirectional",
+      "position": {
+        "x": 29.21,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "INT0"]
+    },
+    {
+      "id": "D0",
+      "name": "Digital 0",
+      "number": "12",
+      "type": "bidirectional",
+      "position": {
+        "x": 36.83,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "UART_RX"]
+    },
+    {
+      "id": "D1",
+      "name": "Digital 1",
+      "number": "13",
+      "type": "bidirectional",
+      "position": {
+        "x": 39.37,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "UART_TX"]
+    },
+    {
+      "id": "D13",
+      "name": "Digital 13",
+      "number": "14",
+      "type": "bidirectional",
+      "position": {
+        "x": 3.81,
+        "y": 16.51
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "SPI_SCK"]
+    },
+    {
+      "id": "A0",
+      "name": "Analog 0 / digital 14",
+      "number": "15",
+      "type": "bidirectional",
+      "position": {
+        "x": 11.43,
+        "y": 16.51
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "ADC"]
+    },
+    {
+      "id": "A1",
+      "name": "Analog 1 / digital 15",
+      "number": "16",
+      "type": "bidirectional",
+      "position": {
+        "x": 13.97,
+        "y": 16.51
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "ADC"]
+    },
+    {
+      "id": "A2",
+      "name": "Analog 2 / digital 16",
+      "number": "17",
+      "type": "bidirectional",
+      "position": {
+        "x": 16.51,
+        "y": 16.51
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "ADC"]
+    },
+    {
+      "id": "A3",
+      "name": "Analog 3 / digital 17",
+      "number": "18",
+      "type": "bidirectional",
+      "position": {
+        "x": 19.05,
+        "y": 16.51
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "ADC"]
+    },
+    {
+      "id": "A4",
+      "name": "Analog 4 / digital 18",
+      "number": "19",
+      "type": "bidirectional",
+      "position": {
+        "x": 21.59,
+        "y": 16.51
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "ADC", "I2C_SDA"]
+    },
+    {
+      "id": "A5",
+      "name": "Analog 5 / digital 19",
+      "number": "20",
+      "type": "bidirectional",
+      "position": {
+        "x": 24.13,
+        "y": 16.51
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.04,
+        "iMaxSink": 0.04
+      },
+      "logic": {
+        "family": "CMOS",
+        "vil": 0.3,
+        "vih": 0.6,
+        "relativeTo": "5V",
+        "vol": 0.9,
+        "voh": 4.2,
+        "rOut": 25
+      },
+      "functions": ["GPIO", "ADC", "I2C_SCL"]
+    },
+    {
+      "id": "A6",
+      "name": "Analog input 6",
+      "number": "21",
+      "type": "analog_in",
+      "position": {
+        "x": 26.67,
+        "y": 16.51
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5
+      },
+      "functions": ["ADC"]
+    },
+    {
+      "id": "A7",
+      "name": "Analog input 7",
+      "number": "22",
+      "type": "analog_in",
+      "position": {
+        "x": 29.21,
+        "y": 16.51
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5
+      },
+      "functions": ["ADC"]
+    },
+    {
+      "id": "GND1",
+      "name": "Ground",
+      "number": "23",
+      "type": "ground",
+      "position": {
+        "x": 31.75,
+        "y": 1.27
+      }
+    },
+    {
+      "id": "GND2",
+      "name": "Ground",
+      "number": "24",
+      "type": "ground",
+      "position": {
+        "x": 36.83,
+        "y": 16.51
+      }
+    },
+    {
+      "id": "RST1",
+      "name": "Reset (active low)",
+      "number": "25",
+      "type": "input",
+      "position": {
+        "x": 34.29,
+        "y": 1.27
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5
+      }
+    },
+    {
+      "id": "RST2",
+      "name": "Reset (active low)",
+      "number": "26",
+      "type": "input",
+      "position": {
+        "x": 34.29,
+        "y": 16.51
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5
+      }
+    },
+    {
+      "id": "5V",
+      "name": "5 V (from USB)",
+      "number": "27",
+      "type": "power_out",
+      "position": {
+        "x": 31.75,
+        "y": 16.51
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5,
+        "iMaxSource": 0.5
+      }
+    },
+    {
+      "id": "3V3",
+      "name": "3.3 V (50 mA)",
+      "number": "28",
+      "type": "power_out",
+      "position": {
+        "x": 6.35,
+        "y": 16.51
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 3.6,
+        "iMaxSource": 0.05
+      }
+    },
+    {
+      "id": "AREF",
+      "name": "Analog reference",
+      "number": "29",
+      "type": "analog_in",
+      "position": {
+        "x": 8.89,
+        "y": 16.51
+      },
+      "limits": {
+        "vMin": -0.5,
+        "vMax": 5.5
+      }
+    },
+    {
+      "id": "VIN",
+      "name": "VIN (7–12 V input, unused on USB)",
+      "number": "30",
+      "type": "power_in",
+      "position": {
+        "x": 39.37,
+        "y": 16.51
+      },
+      "limits": {
+        "vMin": -0.3,
+        "vMax": 20
+      }
+    }
+  ],
+  "internalConnections": [
+    ["GND1", "GND2"],
+    ["RST1", "RST2"]
+  ],
+  "visual": {
+    "widthMm": 43.18,
+    "heightMm": 17.78,
+    "svg": "<svg viewBox='0 0 431.8 177.8' xmlns='http://www.w3.org/2000/svg'><rect id='body' x='0' y='0' width='431.8' height='177.8' rx='6' fill='#1f5fa8' stroke='#123c6c' stroke-width='3'/><circle cx='38.1' cy='12.7' r='8.5' fill='#d8b85a'/><circle cx='38.1' cy='12.7' r='4.5' fill='#3a3016'/><circle cx='63.5' cy='12.7' r='8.5' fill='#d8b85a'/><circle cx='63.5' cy='12.7' r='4.5' fill='#3a3016'/><circle cx='88.9' cy='12.7' r='8.5' fill='#d8b85a'/><circle cx='88.9' cy='12.7' r='4.5' fill='#3a3016'/><circle cx='114.3' cy='12.7' r='8.5' fill='#d8b85a'/><circle cx='114.3' cy='12.7' r='4.5' fill='#3a3016'/><circle cx='139.7' cy='12.7' r='8.5' fill='#d8b85a'/><circle cx='139.7' cy='12.7' r='4.5' fill='#3a3016'/><circle cx='165.1' cy='12.7' r='8.5' fill='#d8b85a'/><circle cx='165.1' cy='12.7' r='4.5' fill='#3a3016'/><circle cx='190.5' cy='12.7' r='8.5' fill='#d8b85a'/><circle cx='190.5' cy='12.7' r='4.5' fill='#3a3016'/><circle cx='215.9' cy='12.7' r='8.5' fill='#d8b85a'/><circle cx='215.9' cy='12.7' r='4.5' fill='#3a3016'/><circle cx='241.3' cy='12.7' r='8.5' fill='#d8b85a'/><circle cx='241.3' cy='12.7' r='4.5' fill='#3a3016'/><circle cx='266.7' cy='12.7' r='8.5' fill='#d8b85a'/><circle cx='266.7' cy='12.7' r='4.5' fill='#3a3016'/><circle cx='292.1' cy='12.7' r='8.5' fill='#d8b85a'/><circle cx='292.1' cy='12.7' r='4.5' fill='#3a3016'/><circle cx='317.5' cy='12.7' r='8.5' fill='#d8b85a'/><circle cx='317.5' cy='12.7' r='4.5' fill='#3a3016'/><circle cx='342.9' cy='12.7' r='8.5' fill='#d8b85a'/><circle cx='342.9' cy='12.7' r='4.5' fill='#3a3016'/><circle cx='368.3' cy='12.7' r='8.5' fill='#d8b85a'/><circle cx='368.3' cy='12.7' r='4.5' fill='#3a3016'/><circle cx='393.7' cy='12.7' r='8.5' fill='#d8b85a'/><circle cx='393.7' cy='12.7' r='4.5' fill='#3a3016'/><circle cx='38.1' cy='165.1' r='8.5' fill='#d8b85a'/><circle cx='38.1' cy='165.1' r='4.5' fill='#3a3016'/><circle cx='63.5' cy='165.1' r='8.5' fill='#d8b85a'/><circle cx='63.5' cy='165.1' r='4.5' fill='#3a3016'/><circle cx='88.9' cy='165.1' r='8.5' fill='#d8b85a'/><circle cx='88.9' cy='165.1' r='4.5' fill='#3a3016'/><circle cx='114.3' cy='165.1' r='8.5' fill='#d8b85a'/><circle cx='114.3' cy='165.1' r='4.5' fill='#3a3016'/><circle cx='139.7' cy='165.1' r='8.5' fill='#d8b85a'/><circle cx='139.7' cy='165.1' r='4.5' fill='#3a3016'/><circle cx='165.1' cy='165.1' r='8.5' fill='#d8b85a'/><circle cx='165.1' cy='165.1' r='4.5' fill='#3a3016'/><circle cx='190.5' cy='165.1' r='8.5' fill='#d8b85a'/><circle cx='190.5' cy='165.1' r='4.5' fill='#3a3016'/><circle cx='215.9' cy='165.1' r='8.5' fill='#d8b85a'/><circle cx='215.9' cy='165.1' r='4.5' fill='#3a3016'/><circle cx='241.3' cy='165.1' r='8.5' fill='#d8b85a'/><circle cx='241.3' cy='165.1' r='4.5' fill='#3a3016'/><circle cx='266.7' cy='165.1' r='8.5' fill='#d8b85a'/><circle cx='266.7' cy='165.1' r='4.5' fill='#3a3016'/><circle cx='292.1' cy='165.1' r='8.5' fill='#d8b85a'/><circle cx='292.1' cy='165.1' r='4.5' fill='#3a3016'/><circle cx='317.5' cy='165.1' r='8.5' fill='#d8b85a'/><circle cx='317.5' cy='165.1' r='4.5' fill='#3a3016'/><circle cx='342.9' cy='165.1' r='8.5' fill='#d8b85a'/><circle cx='342.9' cy='165.1' r='4.5' fill='#3a3016'/><circle cx='368.3' cy='165.1' r='8.5' fill='#d8b85a'/><circle cx='368.3' cy='165.1' r='4.5' fill='#3a3016'/><circle cx='393.7' cy='165.1' r='8.5' fill='#d8b85a'/><circle cx='393.7' cy='165.1' r='4.5' fill='#3a3016'/><rect x='0' y='50' width='75' height='78' rx='4' fill='#c9ced3' stroke='#7b848b' stroke-width='3'/><rect x='14' y='70' width='45' height='38' fill='#9aa3aa'/><rect x='190' y='54' width='70' height='70' fill='#202326' transform='rotate(45 225 89)'/><circle cx='214' cy='89' r='3.5' fill='#3b4046'/><text x='225' y='94' font-size='16' text-anchor='middle' fill='#c8ccd0' font-family='sans-serif' font-weight='700'>328P</text><rect x='300' y='62' width='42' height='42' rx='3' fill='#c9ced3'/><circle cx='321' cy='83' r='12' fill='#e9ecef'/><rect x='110' y='60' width='20' height='12' fill='#d9b84a'/><rect id='led-l-glow' x='103' y='53' width='34' height='26' rx='10' fill='#ffcc33' opacity='0'/><rect x='110' y='104' width='20' height='12' fill='#7ed38a'/><rect id='led-on-glow' x='103' y='97' width='34' height='26' rx='10' fill='#55ff66' opacity='0'/><text x='139' y='53' font-size='11' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>L</text><text x='139' y='139' font-size='11' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>ON</text><text x='38.1' y='38.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D12</text><text x='63.5' y='38.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D11</text><text x='88.9' y='38.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D10</text><text x='114.3' y='38.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D9</text><text x='139.7' y='38.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D8</text><text x='165.1' y='38.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D7</text><text x='190.5' y='38.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D6</text><text x='215.9' y='38.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D5</text><text x='241.3' y='38.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D4</text><text x='266.7' y='38.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D3</text><text x='292.1' y='38.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D2</text><text x='317.5' y='38.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>GND</text><text x='342.9' y='38.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>RST</text><text x='368.3' y='38.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>RX0</text><text x='393.7' y='38.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>TX1</text><text x='38.1' y='148.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>D13</text><text x='63.5' y='148.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>3V3</text><text x='88.9' y='148.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>AREF</text><text x='114.3' y='148.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>A0</text><text x='139.7' y='148.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>A1</text><text x='165.1' y='148.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>A2</text><text x='190.5' y='148.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>A3</text><text x='215.9' y='148.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>A4</text><text x='241.3' y='148.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>A5</text><text x='266.7' y='148.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>A6</text><text x='292.1' y='148.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>A7</text><text x='317.5' y='148.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>5V</text><text x='342.9' y='148.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>RST</text><text x='368.3' y='148.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>GND</text><text x='393.7' y='148.5' font-size='9.5' text-anchor='middle' fill='#f4f6f6' font-family='sans-serif' font-weight='700'>VIN</text><text x='364' y='96' font-size='24' text-anchor='middle' fill='#e6eef8' font-family='sans-serif' font-weight='700'>NANO</text></svg>",
+    "placement": {
+      "breadboard": true,
+      "freeStanding": true,
+      "rotatable": true
+    },
+    "bindings": [
+      {
+        "selector": "#led-l-glow",
+        "attr": "opacity",
+        "expr": "clamp(V('D13', 'l13') / 1000 / 0.003, 0, 1) * 0.9"
+      },
+      {
+        "selector": "#led-on-glow",
+        "attr": "opacity",
+        "expr": "clamp(V('5V', 'onled') / 1000 / 0.003, 0, 1) * 0.9"
+      }
+    ],
+    "model3d": {
+      "solids": [
+        {
+          "id": "body",
+          "shape": "box",
+          "center": [21.59, 8.89, 3.3],
+          "size": [43.18, 17.78, 1.6],
+          "color": "#1f5fa8",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [3.4, 8.9, 6.1],
+          "size": [7.5, 7.8, 4],
+          "color": "#c9ced3",
+          "material": "metal"
+        },
+        {
+          "shape": "box",
+          "center": [22.5, 8.9, 4.699999999999999],
+          "size": [7, 7, 1.2],
+          "color": "#202326",
+          "material": "plastic",
+          "rotate": [0, 0, 45]
+        },
+        {
+          "shape": "box",
+          "center": [32.1, 8.3, 5.1],
+          "size": [4.2, 4.2, 2],
+          "color": "#c9ced3",
+          "material": "metal"
+        },
+        {
+          "shape": "cylinder",
+          "center": [32.1, 8.3, 6.3999999999999995],
+          "radius": 1.1,
+          "height": 0.6,
+          "color": "#e9ecef",
+          "material": "plastic"
+        },
+        {
+          "id": "ledL",
+          "shape": "box",
+          "center": [12, 6.6, 4.4],
+          "size": [2, 1.2, 0.6],
+          "color": "#d9b84a",
+          "material": "plastic"
+        },
+        {
+          "id": "ledOn",
+          "shape": "box",
+          "center": [12, 11, 4.4],
+          "size": [2, 1.2, 0.6],
+          "color": "#7ed38a",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [22.86, 1.27, 1.25],
+          "size": [38.1, 2.5, 2.5],
+          "color": "#1d1f22",
+          "material": "plastic"
+        },
+        {
+          "shape": "box",
+          "center": [22.86, 16.51, 1.25],
+          "size": [38.1, 2.5, 2.5],
+          "color": "#1d1f22",
+          "material": "plastic"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.81, 1.27, 4.699999999999999],
+            [3.81, 1.27, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [6.35, 1.27, 4.699999999999999],
+            [6.35, 1.27, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [8.89, 1.27, 4.699999999999999],
+            [8.89, 1.27, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [11.43, 1.27, 4.699999999999999],
+            [11.43, 1.27, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [13.97, 1.27, 4.699999999999999],
+            [13.97, 1.27, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [16.51, 1.27, 4.699999999999999],
+            [16.51, 1.27, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [19.05, 1.27, 4.699999999999999],
+            [19.05, 1.27, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [21.59, 1.27, 4.699999999999999],
+            [21.59, 1.27, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [24.13, 1.27, 4.699999999999999],
+            [24.13, 1.27, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [26.67, 1.27, 4.699999999999999],
+            [26.67, 1.27, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [29.21, 1.27, 4.699999999999999],
+            [29.21, 1.27, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [31.75, 1.27, 4.699999999999999],
+            [31.75, 1.27, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [34.29, 1.27, 4.699999999999999],
+            [34.29, 1.27, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [36.83, 1.27, 4.699999999999999],
+            [36.83, 1.27, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [39.37, 1.27, 4.699999999999999],
+            [39.37, 1.27, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [3.81, 16.51, 4.699999999999999],
+            [3.81, 16.51, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [6.35, 16.51, 4.699999999999999],
+            [6.35, 16.51, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [8.89, 16.51, 4.699999999999999],
+            [8.89, 16.51, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [11.43, 16.51, 4.699999999999999],
+            [11.43, 16.51, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [13.97, 16.51, 4.699999999999999],
+            [13.97, 16.51, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [16.51, 16.51, 4.699999999999999],
+            [16.51, 16.51, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [19.05, 16.51, 4.699999999999999],
+            [19.05, 16.51, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [21.59, 16.51, 4.699999999999999],
+            [21.59, 16.51, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [24.13, 16.51, 4.699999999999999],
+            [24.13, 16.51, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [26.67, 16.51, 4.699999999999999],
+            [26.67, 16.51, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [29.21, 16.51, 4.699999999999999],
+            [29.21, 16.51, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [31.75, 16.51, 4.699999999999999],
+            [31.75, 16.51, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [34.29, 16.51, 4.699999999999999],
+            [34.29, 16.51, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [36.83, 16.51, 4.699999999999999],
+            [36.83, 16.51, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [39.37, 16.51, 4.699999999999999],
+            [39.37, 16.51, -3]
+          ],
+          "radius": 0.32,
+          "color": "#d4b44a",
+          "material": "metal"
+        }
+      ],
+      "drawingZ": 4.1,
+      "bindings": [
+        {
+          "solid": "ledL",
+          "property": "emissive",
+          "expr": "clamp(V('D13', 'l13') / 1000 / 0.003, 0, 1)"
+        },
+        {
+          "solid": "ledOn",
+          "property": "emissive",
+          "expr": "clamp(V('5V', 'onled') / 1000 / 0.003, 0, 1)"
+        }
+      ]
+    }
+  },
+  "model": {
+    "kind": "mcu",
+    "core": "avr-atmega328p",
+    "clockHz": 16000000,
+    "pinMap": {
+      "D0": "PD0",
+      "D1": "PD1",
+      "D2": "PD2",
+      "D3": "PD3",
+      "D4": "PD4",
+      "D5": "PD5",
+      "D6": "PD6",
+      "D7": "PD7",
+      "D8": "PB0",
+      "D9": "PB1",
+      "D10": "PB2",
+      "D11": "PB3",
+      "D12": "PB4",
+      "D13": "PB5",
+      "A0": "PC0",
+      "A1": "PC1",
+      "A2": "PC2",
+      "A3": "PC3",
+      "A4": "PC4",
+      "A5": "PC5",
+      "A6": "ADC6",
+      "A7": "ADC7"
+    },
+    "onBoard": {
+      "elements": [
+        {
+          "id": "usb",
+          "type": "supply",
+          "nodes": ["5V", "GND1"],
+          "params": {
+            "v": 5,
+            "ilimit": 0.5,
+            "rout": 0.1
+          }
+        },
+        {
+          "id": "reg33",
+          "type": "supply",
+          "nodes": ["3V3", "GND1"],
+          "params": {
+            "v": 3.3,
+            "ilimit": 0.05,
+            "rout": 0.2
+          }
+        },
+        {
+          "id": "rreset",
+          "type": "resistor",
+          "nodes": ["5V", "RST1"],
+          "params": {
+            "r": 10000
+          }
+        },
+        {
+          "id": "ron",
+          "type": "resistor",
+          "nodes": ["5V", "onled"],
+          "params": {
+            "r": 1000
+          }
+        },
+        {
+          "id": "ledon",
+          "type": "diode",
+          "nodes": ["onled", "GND1"],
+          "params": {
+            "is": 1e-20,
+            "n": 1.8,
+            "rs": 8
+          }
+        },
+        {
+          "id": "r13",
+          "type": "resistor",
+          "nodes": ["D13", "l13"],
+          "params": {
+            "r": 1000
+          }
+        },
+        {
+          "id": "led13",
+          "type": "diode",
+          "nodes": ["l13", "GND1"],
+          "params": {
+            "is": 1e-19,
+            "n": 1.8,
+            "rs": 8
+          }
+        }
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "BOARD-USB-OVERLOAD",
+      "severity": "warning",
+      "phase": "runtime",
+      "when": "t() > 0.01 && avg(V('5V', 'GND1'), 0.01) < 4.6",
+      "title": "USB supply overloaded",
+      "explanation": "The 5 V rail of the Nano has sagged to {value}: the circuit asks more than the 500 mA its USB fuse lets through. The chip resets below 2.7 V.",
+      "suggestion": "Power the motors, relays and long LED strips from their own supply, with a common ground.",
+      "measure": {
+        "expr": "avg(V('5V', 'GND1'), 0.01)",
+        "limit": 4.6,
+        "unit": "V"
+      }
+    }
+  ],
+  "selfTests": [
+    {
+      "name": "USB power: 5 V and 3.3 V rails hold under a light load, RESET pulled up",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          },
+          {
+            "ref": "R2",
+            "primitive": "resistor",
+            "params": {
+              "r": 1000
+            }
+          }
+        ],
+        "nets": [
+          ["DUT.5V", "R1.1"],
+          ["R1.2", "DUT.GND1", "R2.2"],
+          ["DUT.3V3", "R2.1"]
+        ]
+      },
+      "runFor": 0.02,
+      "expect": [
+        {
+          "expr": "V('DUT.5V', 'DUT.GND1')",
+          "min": 4.99,
+          "max": 5
+        },
+        {
+          "expr": "V('DUT.3V3', 'DUT.GND1')",
+          "min": 3.29,
+          "max": 3.3
+        },
+        {
+          "expr": "V('DUT.RST1', 'DUT.GND1')",
+          "min": 4.99,
+          "max": 5
+        },
+        {
+          "issue": "BOARD-USB-OVERLOAD",
+          "present": false
+        }
+      ]
+    },
+    {
+      "name": "A 5 Ω load asks 1 A: the Nano's USB supply gives 500 mA and its rail sags",
+      "circuit": {
+        "parts": [
+          {
+            "ref": "DUT",
+            "self": true
+          },
+          {
+            "ref": "R1",
+            "primitive": "resistor",
+            "params": {
+              "r": 5
+            }
+          }
+        ],
+        "nets": [
+          ["DUT.5V", "R1.1"],
+          ["R1.2", "DUT.GND1"]
+        ]
+      },
+      "runFor": 0.02,
+      "expect": [
+        {
+          "expr": "V('DUT.5V', 'DUT.GND1')",
+          "min": 2.3,
+          "max": 2.7
+        },
+        {
+          "issue": "BOARD-USB-OVERLOAD",
+          "present": true
+        }
+      ]
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import type { PinRef } from '@circuit-sim/core';
 import type { LoadedPart, PartDefinition, Scalar } from '@circuit-sim/parts';
 
 /** Version of the `.circuit.json` format written by this build. */
-export const PROJECT_FILE_VERSION = 1;
+export const PROJECT_FILE_VERSION = 2;
 
 /** A position on the bench, in millimetres. x grows to the right, y towards the viewer. */
 export interface Point {
@@ -47,8 +47,37 @@ export interface WireData {
 }
 
 export interface FirmwareData {
-  /** Source files of the sketch, e.g. `sketch.ino`. */
+  /** Source files of the sketch, e.g. `sketch.ino`, or `sketch.js` in scripted mode. */
   readonly files: readonly { readonly name: string; readonly content: string }[];
+  /**
+   * How the board runs (SPEC 7.2, 7.3): `program` (the default) runs the compiled program;
+   * `scripted` runs `sketch.js` in the script sandbox, which is not real firmware.
+   */
+  readonly mode?: FirmwareMode;
+  /** The compiled program, built from the files or uploaded as a file. */
+  readonly program?: FirmwareProgram;
+  /** The board that runs it, by part reference. Absent: the first board of the project. */
+  readonly board?: string;
+}
+
+export type FirmwareMode = 'program' | 'scripted';
+
+/**
+ * Prefix of the control values that hold a board's pin panel (SPEC 7.3), as
+ * `panel:<pin>.<field>`, e.g. "panel:D13.mode". They are not controls of the part file.
+ */
+export const PANEL_CONTROL = 'panel:';
+
+/** What the pin panel sets of a pin. */
+export type PanelField = 'mode' | 'level' | 'duty' | 'frequency';
+
+export interface FirmwareProgram {
+  /** Where it came from: the uploaded file's name, or the sketch it was built from. */
+  readonly name: string;
+  /** The program as Intel HEX text. */
+  readonly hex: string;
+  /** For a program built here: a digest of the files it was built from. */
+  readonly builtFrom?: string;
 }
 
 export interface ProjectSettings {

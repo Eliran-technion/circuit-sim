@@ -10,6 +10,7 @@ import {
   type PinRef,
 } from '@circuit-sim/core';
 import { PartInstance, PartRuntimeError, type LoadedPart } from '@circuit-sim/parts';
+import { partControls } from '../project/edits.ts';
 import { buildProjectNetlist, type ProjectNetlist } from '../project/netlist.ts';
 import type { PartInstanceData, PartLookup, Project } from '../project/types.ts';
 import { findJunctions } from './junctions.ts';
@@ -95,7 +96,7 @@ export function describeCircuit(
         instance = new PartInstance(part, {
           instanceId: data.instanceId,
           props: data.props,
-          controls: data.controlValues,
+          controls: partControls(data.controlValues),
           nodeOf: (pinId) =>
             nets.netOf({ instanceId: data.instanceId, pinId }) ??
             pinKey({ instanceId: data.instanceId, pinId }),

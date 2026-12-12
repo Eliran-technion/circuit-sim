@@ -4,13 +4,9 @@ import { countProblems, showProblem, useProblems, type Problem } from '../editor
 import { useEditorStore } from '../state/editor-store.ts';
 import { useSimStore } from '../state/sim-store.ts';
 import { BOTTOM_TABS, useUiStore, type BottomTabId } from '../state/ui-store.ts';
+import { CodePanel } from './CodePanel.tsx';
 import { ScopePanel } from './ScopePanel.tsx';
-
-/** What each tab truthfully has to say while its feature does not exist yet. */
-const EMPTY_STATE: Record<Exclude<BottomTabId, 'problems' | 'scope'>, string> = {
-  serial: 'No board is running, so there is no serial output.',
-  code: 'The firmware editor is not part of this build yet.',
-};
+import { SerialPanel } from './SerialPanel.tsx';
 
 const SEVERITY_LABEL = { error: 'Error', warning: 'Warning', info: 'Note' } as const;
 
@@ -170,7 +166,7 @@ export function BottomPanel() {
   }
 
   return (
-    <section className="bottom-panel">
+    <section className="bottom-panel" data-tab={activeTab}>
       {/* The key handler sits on the tablist so one listener serves every tab. */}
       <div className="tabs" role="tablist" aria-label="Tools" onKeyDown={onKeyDown}>
         {BOTTOM_TABS.map((tab) => {
@@ -214,8 +210,10 @@ export function BottomPanel() {
           <Problems />
         ) : activeTab === 'scope' ? (
           <ScopePanel />
+        ) : activeTab === 'serial' ? (
+          <SerialPanel />
         ) : (
-          <p className="panel__note">{EMPTY_STATE[activeTab]}</p>
+          <CodePanel />
         )}
       </div>
     </section>

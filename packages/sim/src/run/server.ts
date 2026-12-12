@@ -7,6 +7,7 @@ import {
 import type { Issue } from '@circuit-sim/core';
 import type { PartLookup, Project } from '../project/types.ts';
 import { checkProject } from './erc-input.ts';
+import { PANEL_CONTROL } from '../project/types.ts';
 import { Simulation, type Snapshot, type TraceChunk, type UnsupportedPart } from './simulation.ts';
 
 /**
@@ -28,7 +29,11 @@ export type ClientMessage =
   /** Advances a paused or stopped simulation by one step of {@link QUANTUM_S}. */
   | { readonly type: 'step' }
   /** Stops, and forgets everything that happened. */
-  | { readonly type: 'reset' };
+  | { readonly type: 'reset' }
+  /** Text typed in the Serial Monitor, for a board's serial port (SPEC 7.2). */
+  | { readonly type: 'serialInput'; readonly instanceId: string; readonly text: string }
+  /** The reset button of a board: its program starts again while the circuit runs on. */
+  | { readonly type: 'boardReset'; readonly instanceId: string };
 
 /** What the simulation sends back: where it stands, 30 times a second while running. */
 export interface Frame {
@@ -48,6 +53,8 @@ export interface Frame {
    * every step of the simulation, not only the moments frames are made at.
    */
   readonly traces: Readonly<Record<string, TraceChunk>>;
+  /** What the boards wrote on their serial port since the last frame, by part reference. */
+  readonly serial: Readonly<Record<string, string>>;
   readonly unsupported: readonly UnsupportedPart[];
 }
 
@@ -68,8 +75,9 @@ export interface SimulationHost {
  * Simulation time advances in steps of this size, and commands take effect between
  * them. Results therefore depend only on how many steps were taken, never on how the
  * wall clock happened to cut them up: the same project and the same inputs give the same
- * numbers (SPEC 6.4). One millisecond is the solver's largest time step; a board with a
- * microcontroller will bring this down to the 100 µs of the specification.
+ * numbers (SPEC 6.4). One millisecond is the solver's largest time step. A board's
+ * processor meets the circuit at least every 100 µs within it (the specification's
+ * quantum, `QUANTUM` of the mcu package), and at every change of its pins.
  */
 export const QUANTUM_S = 1e-3;
 /** A frame is posted at most this often, ms (SPEC 6.5: 30 to 60 Hz). */
@@ -199,6 +207,18 @@ export class SimulationServer {
         this.advance(1);
         this.postFrame();
         return;
+      case 'serialInput':
+        this.simulation?.sendSerial(message.instanceId, message.text);
+        return;
+      case 'boardReset': {
+        const simulation = this.simulation;
+        if (simulation === null) return;
+        this.exclusive(async () => {
+          await simulation.resetBoard(message.instanceId);
+          if (this.status !== 'running') this.postFrame();
+        });
+        return;
+      }
       case 'reset':
         this.simulation?.dispose();
         this.simulation = null;
@@ -262,6 +282,12 @@ export class SimulationServer {
           this.tolerate(() => {
             current.setControl(part.instanceId, control.id, value);
           });
+        }
+      }
+      // A board's pin panel keeps its settings among the control values too.
+      for (const [id, value] of Object.entries(part.controlValues)) {
+        if (id.startsWith(PANEL_CONTROL) && value !== old.controlValues[id]) {
+          current.setControl(part.instanceId, id, value);
         }
       }
     }
@@ -368,6 +394,7 @@ export class SimulationServer {
       snapshot: this.simulation?.snapshot() ?? null,
       wiring: this.wiring,
       traces: this.simulation?.takeTraces() ?? {},
+      serial: this.simulation?.takeSerial() ?? {},
       unsupported: this.simulation?.unsupported ?? [],
     });
   }

@@ -8,7 +8,13 @@ The full product and technical specification is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Status
 
-Milestone **M8** — parts with a script: a 555 timer, a shift register, a temperature and
+Milestone **M9** — microcontrollers: an Arduino Uno, a Nano and an ESP32 DevKit on the
+bench. The Uno and the Nano run real compiled firmware on an emulated ATmega328P: write the
+sketch in the Code tab and Build it with the local build service, or upload a `.hex` file; its
+Serial output appears in the Serial Monitor. Every board can also run a JavaScript sketch in
+scripted mode, and a board with no code is driven pin by pin from the pin panel in the
+Inspector. The ESP32 board knows its 3.3 V pins, input-only pins and strapping pins. Before
+that, **M8** — parts with a script: a 555 timer, a shift register, a temperature and
 humidity sensor, an ultrasonic distance sensor, an OLED and two character LCDs, whose
 behaviour runs in a sandbox and talks I2C, SPI or its own protocol over real pin voltages;
 screens show in 2D and 3D. Before that, **M7** — parts of your own: import a `.part.json` (from the library or by dropping it
@@ -22,7 +28,7 @@ the bench in the 2D or the 3D view and its wiring is checked as you draw it: an 
 resistor, a part in backwards, a wire that leads nowhere are marked on the bench and explained
 under Problems, with numbers and a way to fix them. Press Run and the circuit is simulated in
 real time; a part that is overloaded for too long is destroyed, as a real one would be, and the
-panel says what did it. Still to come: microcontrollers (M9). Progress notes for each milestone are in
+panel says what did it. Still to come: the example gallery and polish (M10). Progress notes for each milestone are in
 [docs/progress/](docs/progress/).
 
 ## Start
@@ -61,7 +67,7 @@ packages/
   mcu/           board adapters and the peripheral <-> pin bridge
   app/           React UI: canvas, library, inspector, problems panel, instruments, editor
 tools/
-  build-service/ optional local arduino-cli wrapper (arrives in M9)
+  build-service/ optional local arduino-cli wrapper: the Build button of the Code tab
   part-cli/      validate / test / preview a .part.json from the terminal
 docs/            specification, decisions, third-party licenses, progress notes
 e2e/             Playwright smoke tests
@@ -73,14 +79,26 @@ Dependencies point one way only: `app → mcu → parts → core`. ESLint and
 
 ## Building firmware
 
-A static web page cannot run a compiler. The app will offer two paths (spec section 4.3):
+A static web page cannot run a compiler. The Code tab offers two paths (spec section 4.3):
 
-1. **Upload a compiled file** (`.hex` / `.uf2` / `.bin`) — always available, nothing to install.
-2. **Local build service** — a small Node server in `tools/build-service` that wraps
-   `arduino-cli`, called by the editor's **Build** button on `localhost`.
+1. **Upload a compiled file** (`.hex`) — always available, nothing to install. In the Arduino
+   IDE, _Sketch → Export Compiled Binary_ writes one next to the sketch.
+2. **Local build service** — a small Node server in `tools/build-service` that runs
+   `arduino-cli` for the **Build** button. Install
+   [arduino-cli](https://arduino.github.io/arduino-cli/) and the AVR core once:
 
-Neither exists yet: both arrive with the code editor in milestone M9. Start instructions for the
-build service will be added here at that point.
+   ```
+   arduino-cli core install arduino:avr
+   ```
+
+   then start the service in a terminal and leave it running while you work:
+
+   ```
+   npm run build-service
+   ```
+
+   It listens on `127.0.0.1:3220` and accepts requests from pages on this computer only. See
+   [tools/build-service/README.md](tools/build-service/README.md) for its options.
 
 ## Documentation
 

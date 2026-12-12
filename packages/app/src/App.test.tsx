@@ -51,7 +51,7 @@ describe('part library panel', () => {
 
     const library = within(screen.getByRole('complementary', { name: 'Part library' }));
     // One entry per part, beside the Import part button.
-    expect(library.getAllByRole('listitem')).toHaveLength(32);
+    expect(library.getAllByRole('listitem')).toHaveLength(36);
     library.getByRole('button', { name: 'Import part' });
     const instruments = within(library.getByRole('list', { name: 'Instruments' }));
     expect(
@@ -84,7 +84,13 @@ describe('part library panel', () => {
         .map((button) => button.querySelector('.library-item__name')?.textContent),
     ).toEqual(['DHT22 temperature and humidity sensor', 'HC-SR04 ultrasonic distance sensor']);
     // Categories with nothing in them yet are not shown.
-    expect(library.queryByRole('list', { name: 'Microcontrollers' })).toBeNull();
+    expect(library.queryByRole('list', { name: 'Connectors' })).toBeNull();
+    const boards = within(library.getByRole('list', { name: 'Microcontrollers' }));
+    expect(
+      boards
+        .getAllByRole('button')
+        .map((button) => button.querySelector('.library-item__name')?.textContent),
+    ).toEqual(['Arduino Nano', 'Arduino Uno R3', 'ESP32 DevKit V1 (30 pins)']);
   });
 
   it('filters the parts as the user types, ignoring case', async () => {

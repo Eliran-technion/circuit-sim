@@ -991,3 +991,110 @@ at start-up; nothing is loaded later than before.
 
 The oscilloscope showed the minimum of a 555's output as "-2.31e-291 pV". A value smaller than
 a thousandth of a pico-unit is now shown as 0, as three significant digits of it would be.
+
+## Milestone M9
+
+### D105. An emulated chip meets a scripted part's bus byte by byte
+
+When the ATmega328P's TWI (I2C) or SPI peripheral sends to a scripted part whose protocol
+device sits on the nets of the chip's bus pins, the two exchange whole bytes, timed by the
+bus clock the program set, instead of every clock edge going through the solver. Edge by
+edge, one OLED picture would be about a hundred thousand solver steps. The device behaves as
+it does on the wires (an I2C write reaches the script at the next START or STOP, a read asks
+the script for each byte), and the program sees the same acknowledgements and answers. Any
+other part on those nets, or none, gets the real edges on the pins.
+
+### D106. How far the chip runs ahead of the circuit
+
+The chip runs ahead of the solver until an output changes (on a pin anything is wired to), a
+bus transfer needs an answer, 100 µs pass (SPEC 6.4's quantum), or another part needs the
+circuit to stop. The change is applied at its own moment, and the chip then waits one clock
+for the circuit to settle, so a pin it reads straight after writing has the new level. An
+input that a scripted part, a control or the user changes is seen at the right instruction;
+one that a free-running analog circuit makes on its own reaches the program at most 100 µs
+late. SPI with no byte-level device clocks the bits out on the pins and reads MISO as it
+stands when the byte starts: enough for a shift register, not for an analog SPI slave built
+from discrete parts, which no library part is.
+
+### D107. Project file version 2: the board's program and mode
+
+`firmware` gains `mode` (`program` or `scripted`), `program` (the compiled `.hex` with its
+name, and a fingerprint of the sources when it was built here) and `board` (the board it
+runs on; the first board when absent). A program is kept in the project so that a project
+opens and runs as it was saved, without a compiler. A version 1 file has none of these and
+reads unchanged.
+
+### D108. A board with no program is driven from its pin panel
+
+A board without code (and every board other than the one the code runs on) shows a pin panel
+in the Inspector: each pin's mode (input, input with pull-up or pull-down, output, PWM),
+its level or duty, and what the chip reads back: the voltage, the logic level and, on an
+analogue pin, the converter's count. This is SPEC 7.3's P0 for the ESP32; the same panel
+serves the Uno and the Nano, so wiring can be checked before any code exists. Input-only
+pins are offered the input modes only. Settings are stored with the part as control values
+named `panel:<pin>.<field>`, so they are saved with the project and change a running circuit
+at once; the part's model never sees them.
+
+### D109. Scripted mode: an Arduino-like JavaScript sketch, labelled as such
+
+Scripted mode runs `sketch.js` in the same sandbox as part scripts, through an adapter with
+the Arduino API (`pinMode`, `digitalWrite`, `digitalRead`, `analogRead`, `analogWrite`,
+`tone`, `millis`, `attachInterrupt`, `shiftOut`, `Serial`, `Wire`, `SPI`, and `ledc*` for the
+ESP32). JavaScript cannot block, so `delay` and the bus calls are awaited:
+`await delay(500)`. It runs on every board, the ESP32 included, and the Code tab and the
+Inspector always say "Scripted mode — not real firmware". A program uploaded for an ESP32
+is not emulated (SPEC 7.3, 20.2), and the board says so (`MCU-NOT-EMULATED`) and falls back
+to its pin panel.
+
+### D110. Boards are powered as if plugged in to USB
+
+A board's own elements include a 5 V USB supply (0.5 A, the USB limit) and its regulator, so
+a board on the bench is powered without wiring a supply, as it is on a desk. Drawing more
+than the USB port gives pulls the 5 V down and raises `BOARD-USB-OVERLOAD`; the rule waits
+10 ms after the start, for its 10 ms average to fill (D100).
+
+### D111. When new code takes effect
+
+As in Wokwi, an edited sketch takes effect the next time the circuit starts. A new build or
+upload is a new program: a running circuit starts again with it. The Serial Monitor keeps its
+text across that restart, as the Arduino IDE's does across an upload, and is cleared when the
+circuit is started from stopped.
+
+### D112. The build service
+
+`tools/build-service` runs arduino-cli as a separate process (it is GPL-3.0; nothing of it is
+linked or shipped), on `127.0.0.1:3220`, and answers only pages served from this computer,
+plus origins the user names with `--allow-origin` (a copy of the app on the web). It compiles
+one sketch at a time in a temporary folder and installs the libraries `libraries.txt` lists.
+The page calls it only when Build is pressed, never at start-up, so the app makes no request
+off its own origin unless the user asks for a build. The Uno and the Nano are built with the
+official cores' board names; the Nano is the current bootloader's (`atmega328`).
+
+### D113. The SG90 servo
+
+The servo turns at 600 °/s (0.1 s per 60°, the datasheet's figure at 4.8 V) towards the
+angle the last pulse asks for, 0.5 ms for 0° to 2.4 ms for 180°. The Arduino Servo library
+sends 0.544 ms for `write(0)`, which the model reads as 4°: the library's and the servo's
+ends do not match exactly, as on the bench. It draws 6 mA holding still and 150 mA while it
+moves; stalling, the load on the horn and slower turning at lower supply are not modelled
+and the part's notes say so. Its signal pin is a logic input, so wiring it straight to a
+board pin is right, and `LOAD-ON-GPIO` no longer looks at a load's logic inputs.
+
+### D114. Found while testing M9
+
+- The SSD1306 dropped a command whose argument came in the next I2C transfer, as the
+  Adafruit driver sends some of them; the OLED stayed dark (part version 1.0.1).
+- A pin-panel setting made the wiring check rebuild the board without its own elements, so
+  the strapping-pin warning vanished and the enable pin looked floating.
+- Choosing scripted mode showed the starting sketch in the editor but did not save it, so the
+  board did not run it.
+- The board's unused input-only pins (GPIO34–39) were reported as floating inputs. A
+  microcontroller pin wired to nothing is just unused (`PIN-INPUT-FLOATING`).
+- The pin panel and the pin table broke pin names and headings letter by letter in a narrow
+  Inspector.
+
+### D115. The code editor is loaded when the Code tab is first opened
+
+Monaco is about 2.8 MB. It is a chunk of its own, fetched the first time the Code tab opens,
+with a plain text area until it is ready; start-up is unchanged. The build's chunk-size
+warning limit is raised to fit it and three.js (D103).

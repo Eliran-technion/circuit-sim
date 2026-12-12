@@ -1,0 +1,122 @@
+{
+  "id": "ESP32 mistakes",
+  "name": "ESP32 mistakes",
+  "schemaVersion": 2,
+  "parts": [
+    {
+      "instanceId": "U1",
+      "partId": "esp32-devkit-v1",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "LED1",
+      "partId": "led-5mm-red",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 40,
+        "y": -20
+      },
+      "rotation": 0,
+      "props": {},
+      "controlValues": {},
+      "damageState": "ok"
+    },
+    {
+      "instanceId": "R1",
+      "partId": "resistor",
+      "partVersion": "1.0.0",
+      "position": {
+        "x": 40,
+        "y": 0
+      },
+      "rotation": 0,
+      "props": {
+        "resistance": 10000
+      },
+      "controlValues": {},
+      "damageState": "ok"
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "instanceId": "U1",
+        "pinId": "D4"
+      },
+      "to": {
+        "instanceId": "LED1",
+        "pinId": "A"
+      },
+      "color": "#1565c0",
+      "path": []
+    },
+    {
+      "id": "w2",
+      "from": {
+        "instanceId": "LED1",
+        "pinId": "K"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "GND1"
+      },
+      "color": "#212121",
+      "path": []
+    },
+    {
+      "id": "w3",
+      "from": {
+        "instanceId": "U1",
+        "pinId": "VIN"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "D13"
+      },
+      "color": "#c62828",
+      "path": []
+    },
+    {
+      "id": "w4",
+      "from": {
+        "instanceId": "U1",
+        "pinId": "3V3"
+      },
+      "to": {
+        "instanceId": "R1",
+        "pinId": "1"
+      },
+      "color": "#c62828",
+      "path": []
+    },
+    {
+      "id": "w5",
+      "from": {
+        "instanceId": "R1",
+        "pinId": "2"
+      },
+      "to": {
+        "instanceId": "U1",
+        "pinId": "D12"
+      },
+      "color": "#1565c0",
+      "path": []
+    }
+  ],
+  "firmware": {
+    "files": []
+  },
+  "embeddedPartDefs": [],
+  "settings": {
+    "realisticDamage": true
+  }
+}

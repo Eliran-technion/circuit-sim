@@ -8,11 +8,15 @@
 export const packageName = '@circuit-sim/sim';
 
 export {
+  PANEL_CONTROL,
   PROJECT_FILE_VERSION,
   createProject,
   samePin,
   type DamageState,
   type FirmwareData,
+  type FirmwareMode,
+  type FirmwareProgram,
+  type PanelField,
   type PartInstanceData,
   type PartLookup,
   type Point,
@@ -63,15 +67,22 @@ export {
   renameProject,
   setRealisticDamage,
   rotateParts,
+  partControls,
+  setPanelPin,
+  setFirmware,
   setPartControl,
   setPartProperty,
   updateWire,
 } from './project/edits.ts';
 
 export {
+  MCU_NOT_EMULATED,
+  MCU_PROGRAM_INVALID,
   PART_MODEL_ERROR,
   Simulation,
   PART_DESTROYED,
+  type BoardMode,
+  type BoardReading,
   type PartDamage,
   type PartReading,
   type ScreenReading,

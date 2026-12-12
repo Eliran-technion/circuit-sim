@@ -122,7 +122,7 @@ test.describe('editor, 2D view', () => {
       wires: unknown[];
       embeddedPartDefs: unknown[];
     };
-    expect(saved.schemaVersion).toBe(1);
+    expect(saved.schemaVersion).toBe(2);
     expect(saved.parts).toHaveLength(4);
     expect(saved.wires).toHaveLength(4);
     expect(saved.embeddedPartDefs).toEqual([]);

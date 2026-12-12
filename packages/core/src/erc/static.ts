@@ -49,6 +49,10 @@ const HEAVY_LOAD_TAGS = new Set([
   'heater',
   'inductive',
 ]);
+
+/** Functions that mark a pin as a microcontroller's general-purpose pin. */
+const MCU_PIN_FUNCTIONS: ReadonlySet<string> = new Set(['GPIO', 'INPUT_ONLY']);
+
 /** Pin types that put a voltage on a net of their own accord. */
 const DRIVERS = new Set<PinType>([
   'output',
@@ -558,6 +562,9 @@ const RULES: Record<StaticRuleId, Rule> = {
       for (const pin of part.pins) {
         if (pin.type !== 'input') continue;
         const company = analysis.company(pin);
+        // A microcontroller pin wired to nothing is simply not used: its program decides
+        // what it is, and it reads nothing it could misread.
+        if (company.length === 0 && pin.functions?.some((f) => MCU_PIN_FUNCTIONS.has(f))) continue;
         if (company.some((other) => DRIVERS.has(other.pin.type))) continue;
         // A resistor to a rail (a pull-up or pull-down) settles the level too.
         if (analysis.reach(pin.net).length > 0) continue;
@@ -771,6 +778,8 @@ const RULES: Record<StaticRuleId, Rule> = {
     for (const part of analysis.circuit.parts) {
       if (!part.tags.some((tag) => HEAVY_LOAD_TAGS.has(tag))) continue;
       for (const pin of part.pins) {
+        // A logic input of the load (a servo's signal) is made to be driven by a logic pin.
+        if (pin.logic !== undefined) continue;
         const logic = analysis
           .company(pin)
           .find(

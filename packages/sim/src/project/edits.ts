@@ -7,7 +7,10 @@ import type { PartDefinition, PinType, Scalar } from '@circuit-sim/parts';
 import { nextRotation } from './layout.ts';
 import { buildProjectNetlist } from './netlist.ts';
 import {
+  PANEL_CONTROL,
   samePin,
+  type FirmwareData,
+  type PanelField,
   type PartInstanceData,
   type PartLookup,
   type Point,
@@ -350,6 +353,49 @@ export function setPartControl(
       part.instanceId === instanceId ? { ...part, controlValues } : part,
     ),
   );
+}
+
+/**
+ * The values of a part's own controls: its control values without the board's pin-panel
+ * settings, which the part's model does not know.
+ */
+export function partControls(values: Readonly<Record<string, Scalar>>): Record<string, Scalar> {
+  return Object.fromEntries(Object.entries(values).filter(([id]) => !id.startsWith(PANEL_CONTROL)));
+}
+
+/**
+ * Sets one field of a board pin in the pin panel (SPEC 7.3). The panel is kept with the
+ * part's control values, so it is saved with the project.
+ */
+export function setPanelPin(
+  project: Project,
+  instanceId: string,
+  pinId: string,
+  field: PanelField,
+  value: Scalar,
+  lookup: PartLookup,
+): Project {
+  const instance = requirePart(project, instanceId);
+  const model = lookup(instance.partId)?.definition.model;
+  if (model?.kind !== 'mcu') throw new ProjectEditError(`${instanceId} is not a board.`);
+  if (!(pinId in model.pinMap)) {
+    throw new ProjectEditError(`${instanceId} has no pin "${pinId}" that its chip drives.`);
+  }
+  const key = `${PANEL_CONTROL}${pinId}.${field}`;
+  if (instance.controlValues[key] === value) return project;
+  return withParts(
+    project,
+    project.parts.map((part) =>
+      part.instanceId === instanceId
+        ? { ...part, controlValues: { ...part.controlValues, [key]: value } }
+        : part,
+    ),
+  );
+}
+
+/** Replaces the project's firmware: its code, its compiled program, its mode, its board. */
+export function setFirmware(project: Project, firmware: FirmwareData): Project {
+  return firmware === project.firmware ? project : { ...project, firmware };
 }
 
 export function renameProject(project: Project, name: string): Project {

@@ -545,14 +545,14 @@ is attached to is the handle of that control in 3D.
 
 `model.kind` is one of:
 
-| `kind`       | What it is                                                                                | Simulated           |
-| ------------ | ----------------------------------------------------------------------------------------- | ------------------- |
-| `subcircuit` | A small circuit of primitive elements (section 13). Most parts.                           | yes                 |
-| `instrument` | An instrument: primitive elements plus what it measures.                                  | yes                 |
-| `behavioral` | A script that reads and drives pins (section 18). Sensors with a protocol, displays.      | yes                 |
-| `hybrid`     | Elements and a script together (a servo: motor load in elements, PWM decoding in script). | yes                 |
-| `mcu`        | A microcontroller board.                                                                  | from app version M9 |
-| `breadboard` | A breadboard: only `internalConnections`.                                                 | —                   |
+| `kind`       | What it is                                                                                | Simulated |
+| ------------ | ----------------------------------------------------------------------------------------- | --------- |
+| `subcircuit` | A small circuit of primitive elements (section 13). Most parts.                           | yes       |
+| `instrument` | An instrument: primitive elements plus what it measures.                                  | yes       |
+| `behavioral` | A script that reads and drives pins (section 18). Sensors with a protocol, displays.      | yes       |
+| `hybrid`     | Elements and a script together (a servo: motor load in elements, PWM decoding in script). | yes       |
+| `mcu`        | A microcontroller board (below).                                                          | yes (M9)  |
+| `breadboard` | A breadboard: only `internalConnections`.                                                 | —         |
 
 A part whose kind this version of the app does not simulate still loads, can be placed and
 wired, and is checked; it is reported as "not simulated" when the circuit runs.
@@ -630,6 +630,20 @@ matters.
 `core` names the processor (`avr-atmega328p`; `esp32` for ESP32 boards), `pinMap` maps board
 pin ids to port bits or peripheral names, `onBoard.elements` are the board's own components
 (regulator, power LED, the LED on D13 with its resistor).
+
+What the app does with a board (since M9):
+
+- **`avr-atmega328p`** runs a compiled program (`.hex`) on an emulated ATmega328P. `pinMap`
+  values are port bits (`PB5`); a pin not in `pinMap` is not driven by the chip.
+- **Every core**, `esp32` included, can run a JavaScript sketch in scripted mode, labelled as
+  not real firmware. `pinMap` values there are only names; the sketch addresses the pins by the
+  numbers printed on the board (`D13` is 13, `A0` is 14 on an Uno, `GPIO4`/`D4` is 4).
+- A board with no program is driven from its **pin panel**. Pins with `INPUT_ONLY` in
+  `functions` (or of type `input`) are offered as inputs only; pins with `ADC` show the
+  converter's reading.
+- `onBoard.elements` are solved with the circuit: a USB supply on the 5 V pin, the regulator,
+  pull-ups on reset pins and the LEDs make the board as a real one is when it is plugged in.
+  The board's `rules` measure it like any part, from its pins.
 
 ### `breadboard`
 

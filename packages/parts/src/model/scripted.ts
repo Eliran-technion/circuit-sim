@@ -12,6 +12,7 @@ import type { LoadedPart } from '../loader.ts';
 import { scriptIssue, type BehaviorSandbox, type CallOutcome } from '../sandbox/host.ts';
 import type { PinView, ScriptEffect, ScriptSnapshot } from '../sandbox/protocol.ts';
 import type { Scalar } from '../types.ts';
+import type { CoSimulation } from './cosim.ts';
 
 /**
  * The co-simulation of a part whose logic is a script (SPEC 6.3, 6.4, 9). Its logic
@@ -161,6 +162,8 @@ interface Timer {
 const MAX_ROUNDS_PER_INSTANT = 200;
 /** Lines of the script's log kept for the user. */
 const MAX_LOG_LINES = 200;
+/** Log lines kept for `takeLog` while nobody collects them. */
+const MAX_UNREAD = 10_000;
 
 /**
  * Solver options for a circuit with scripted parts: digital edges and bus timing need a
@@ -172,7 +175,7 @@ export const SCRIPTED_SOLVER_OPTIONS = { dtMin: 1e-9 } as const;
 /** Rule ids raised by the co-simulation itself. */
 export const COSIM_RULES = { loop: 'PART-SCRIPT-LOOP' } as const;
 
-export class ScriptedRuntime {
+export class ScriptedRuntime implements CoSimulation {
   readonly instanceId: string;
   /** The script's `ctx.state`, as of its last callback. */
   state: Record<string, unknown> = {};
@@ -182,6 +185,8 @@ export class ScriptedRuntime {
   displayRevision = 0;
   tone: { frequency: number; volume: number } = { frequency: 0, volume: 0 };
   readonly log: string[] = [];
+  /** What the script logged since `takeLog` was last called. */
+  private unread: string[] = [];
 
   private readonly descriptor: ScriptedDescriptor;
   private readonly sandbox: BehaviorSandbox;
@@ -370,6 +375,7 @@ export class ScriptedRuntime {
     this.displayRevision = 0;
     this.tone = { frequency: 0, volume: 0 };
     this.log.length = 0;
+    this.unread = [];
     this.issueById.clear();
     this.events = [];
     this.timers = [];
@@ -495,9 +501,33 @@ export class ScriptedRuntime {
     this.solver?.addBreakpoint(at);
   }
 
+  /** The lines the script logged since the last call: a scripted board's serial output. */
+  takeLog(): string[] {
+    const lines = this.unread;
+    this.unread = [];
+    return lines;
+  }
+
   /** What the decoders need of a pin. */
   pin(id: string): LogicPin | undefined {
     return this.pins.get(id)?.element;
+  }
+
+  /** The net a pin of the part is on. */
+  nodeOf(id: string): NodeName {
+    return this.pins.get(id)?.spec.node ?? this.descriptor.nodes?.[id] ?? id;
+  }
+
+  /** The I2C devices the script has set up, for a board's I2C peripheral (D105). */
+  get i2cTargets(): I2cTarget[] {
+    if (this.dead) return [];
+    return this.decoders.filter((d): d is I2cDevice => d instanceof I2cDevice).map((d) => d.target);
+  }
+
+  /** The SPI devices the script has set up, for a board's SPI peripheral (D105). */
+  get spiTargets(): SpiTarget[] {
+    if (this.dead) return [];
+    return this.decoders.filter((d): d is SpiDevice => d instanceof SpiDevice).map((d) => d.target);
   }
 
   /** Calls a protocol helper of the script, and returns what its handler gave back. */
@@ -675,6 +705,7 @@ export class ScriptedRuntime {
           break;
         case 'log':
           this.log.push(effect.text);
+          if (this.unread.length < MAX_UNREAD) this.unread.push(effect.text);
           if (this.log.length > MAX_LOG_LINES) this.log.splice(0, this.log.length - MAX_LOG_LINES);
           break;
         case 'issue':
@@ -728,6 +759,43 @@ export class ScriptedRuntime {
 
 interface Decoder {
   edge(event: PinEvent): Promise<void>;
+}
+
+/**
+ * A scripted part's I2C device as a board's I2C peripheral meets it: whole bytes instead
+ * of clock edges (D105). It behaves as the same device does on the wires: written bytes
+ * reach the script together, at the next START or STOP; a read asks the script for each
+ * byte.
+ */
+export interface I2cTarget {
+  readonly instanceId: string;
+  readonly address: number;
+  /** The nets of its data and clock lines. */
+  readonly sda: NodeName;
+  readonly scl: NodeName;
+  /** A START or repeated START on the bus. */
+  start(time: number): Promise<void>;
+  /** The address byte of a transfer: true when it is this device's, which acknowledges. */
+  select(address: number, read: boolean): boolean;
+  /** A byte written to it; true when acknowledged. */
+  write(byte: number): boolean;
+  /** The next byte it sends. */
+  read(time: number): Promise<number>;
+  /** A STOP on the bus. */
+  stop(time: number): Promise<void>;
+}
+
+/** A scripted part's SPI device as a board's SPI peripheral meets it, byte by byte (D105). */
+export interface SpiTarget {
+  readonly instanceId: string;
+  readonly cs: NodeName;
+  readonly sck: NodeName;
+  readonly mosi: NodeName | null;
+  readonly miso: NodeName | null;
+  /** True while its chip select is low. */
+  readonly selected: boolean;
+  /** Shifts one byte in; resolves to the byte it shifted out at the same time. */
+  transfer(byte: number, time: number): Promise<number>;
 }
 
 /** Drives an open-drain line: low, or let go. */
@@ -864,6 +932,44 @@ class I2cDevice implements Decoder {
     }
   }
 
+  // ----- byte by byte, for a board's I2C peripheral (I2cTarget) -----
+
+  get target(): I2cTarget {
+    const nodeOf = (id: string): NodeName => this.runtime.nodeOf(id);
+    return {
+      instanceId: this.runtime.instanceId,
+      address: this.address,
+      sda: nodeOf(this.sdaId),
+      scl: nodeOf(this.sclId),
+      start: async (time) => {
+        await this.flush(time);
+        this.phase = 'address';
+      },
+      select: (address, read) => {
+        if (this.phase !== 'address' || address !== this.address) {
+          this.phase = 'ignore';
+          return false;
+        }
+        this.phase = read ? 'read' : 'write';
+        return true;
+      },
+      write: (byte) => {
+        if (this.phase !== 'write') return false;
+        this.written.push(byte & 0xff);
+        return true;
+      },
+      read: async (time) => {
+        if (this.phase !== 'read') return 0xff;
+        const value = await this.runtime.helper(this.helperId, 'read', null, time);
+        return typeof value === 'number' ? value & 0xff : 0xff;
+      },
+      stop: async (time) => {
+        await this.flush(time);
+        this.phase = 'idle';
+      },
+    };
+  }
+
   private async sendByte(time: number): Promise<void> {
     const value = await this.runtime.helper(this.helperId, 'read', null, time);
     this.outgoing = typeof value === 'number' ? value & 0xff : 0xff;
@@ -894,6 +1000,25 @@ class SpiDevice implements Decoder {
     this.mosi = effect.mosi;
     this.miso = effect.miso;
     if (this.miso !== null) runtime.pin(this.miso)?.setMode('hi_z');
+  }
+
+  get target(): SpiTarget {
+    const nodeOf = (id: string | null): NodeName | null =>
+      id === null ? null : this.runtime.nodeOf(id);
+    return {
+      instanceId: this.runtime.instanceId,
+      cs: this.runtime.nodeOf(this.cs),
+      sck: this.runtime.nodeOf(this.sck),
+      mosi: nodeOf(this.mosi),
+      miso: nodeOf(this.miso),
+      selected: this.runtime.pin(this.cs)?.level === false,
+      transfer: async (byte, time) => {
+        const out = this.outgoing;
+        const value = await this.runtime.helper(this.helperId, 'transfer', byte & 0xff, time);
+        this.outgoing = typeof value === 'number' ? value & 0xff : 0xff;
+        return out;
+      },
+    };
   }
 
   private drive(): void {

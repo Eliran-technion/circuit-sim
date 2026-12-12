@@ -469,6 +469,12 @@ select {
   font-weight: 600;
 }
 
+/* Headings and pin names are short words: break them between words, never inside one. */
+.pin-table thead th,
+.pin-table tbody th {
+  overflow-wrap: normal;
+}
+
 .swatches {
   display: flex;
   flex-wrap: wrap;
@@ -1681,4 +1687,167 @@ select {
 /* A custom part has its ⋯ button at the right end of its entry: room for it. */
 .library__items > li:has(.library-item__manage) .library-item {
   padding-right: 2.2rem;
+}
+
+/* ---------- Code, Serial Monitor and pin panel (M9) ---------- */
+
+/* Code needs room: the bottom panel grows while the Code or Serial Monitor tab is open. */
+.shell:has(.bottom-panel[data-tab='code']),
+.shell:has(.bottom-panel[data-tab='serial']) {
+  --bottom-height: 22rem;
+}
+
+.code-panel,
+.serial {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  min-height: 0;
+}
+
+.code-panel__bar,
+.serial__bar,
+.serial__input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.code-panel__field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--ink-muted);
+}
+
+.code-panel__board {
+  font-weight: 600;
+}
+
+.code-panel__badge {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.code-panel__status {
+  color: var(--ink-muted);
+}
+
+.code-panel__files {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--line);
+}
+
+.code-panel__file {
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.code-panel__file[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+}
+
+.code-editor {
+  flex: 1;
+  min-height: 10rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.code-editor__monaco,
+.code-editor__text {
+  width: 100%;
+  height: 100%;
+}
+
+.code-editor__text {
+  box-sizing: border-box;
+  padding: var(--space-2);
+  border: 0;
+  resize: none;
+  background: var(--panel-raised);
+  color: var(--ink);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 13px;
+  tab-size: 2;
+}
+
+.code-panel__log pre,
+.serial__output {
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel-raised);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: var(--text-small);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.code-panel__log pre {
+  max-height: 10rem;
+  overflow: auto;
+}
+
+.serial__output {
+  flex: 1;
+  min-height: 6rem;
+  overflow: auto;
+}
+
+.serial__input .field__input {
+  flex: 1;
+  min-width: 10rem;
+}
+
+.inspector__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+.pin-panel {
+  font-size: var(--text-small);
+}
+
+.pin-panel select {
+  width: 100%;
+  min-width: 0;
+  max-width: 7rem;
+  font-size: inherit;
+}
+
+.pin-panel .button {
+  padding-inline: var(--space-1);
+}
+
+.pin-panel .field__range {
+  width: 5rem;
+}
+
+.pin-panel .button {
+  white-space: nowrap;
+}
+
+.pin-panel__line {
+  display: block;
+  white-space: nowrap;
 }

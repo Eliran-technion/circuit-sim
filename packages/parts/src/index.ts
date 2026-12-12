@@ -119,7 +119,10 @@ export {
   describeScriptedPart,
   type ScriptedDescriptor,
   type ScriptedPinSpec,
+  type I2cTarget,
+  type SpiTarget,
 } from './model/scripted.ts';
+export type { BusDirectory, CoSimulation } from './model/cosim.ts';
 export { formatQuantity, quantityName } from './format.ts';
 
 export { lockDown, startGuest, type GuestPort } from './sandbox/guest.ts';
