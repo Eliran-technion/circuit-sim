@@ -123,6 +123,10 @@ describe('the Code tab', () => {
     await waitFor(() => {
       expect(bottom().getByRole('alert').textContent).toBe(SERVICE_MISSING);
     });
+
+    // Another project opened: the message was about the last one, and goes with it.
+    open({ ...unoWithLed(), id: 'another' });
+    expect(bottom().queryByRole('alert')).toBeNull();
   });
 
   it('keeps the program the service built, and knows when the code has changed since', async () => {

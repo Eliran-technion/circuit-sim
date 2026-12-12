@@ -132,6 +132,8 @@ function ProblemCount() {
 export function BottomPanel() {
   const activeTab = useUiStore((state) => state.bottomTab);
   const selectBottomTab = useUiStore((state) => state.selectBottomTab);
+  // Another project gets a Code panel of its own: no build result of the last one stays.
+  const projectId = useEditorStore((state) => state.project.id);
   const baseId = useId();
   const tabRefs = useRef(new Map<BottomTabId, HTMLButtonElement>());
 
@@ -213,7 +215,7 @@ export function BottomPanel() {
         ) : activeTab === 'serial' ? (
           <SerialPanel />
         ) : (
-          <CodePanel />
+          <CodePanel key={projectId} />
         )}
       </div>
     </section>

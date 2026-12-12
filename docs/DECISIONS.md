@@ -1217,3 +1217,6 @@ Every part of the library was run alone, wired to nothing, looking for issues it
 raise. Besides D124, the SG90 servo warned that its supply was too low (it "twitches and
 loses position") with no supply at all; like the relay and the buzzer, it now warns only
 when it has some supply, above 0.5 V and below its 4.5 V minimum (part version 1.0.1).
+
+In the final run-through, a build message ("the build service is not running") stayed in the
+Code tab after another project was opened. The Code tab now starts afresh with each project.
