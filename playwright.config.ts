@@ -6,6 +6,13 @@ const isCI = Boolean(process.env.CI);
 const previewUrl = 'http://localhost:4173';
 
 /**
+ * CI runners have no GPU, and headless Chromium no longer falls back to software WebGL by
+ * itself: SwiftShader has to be asked for, or the 3D view finds no WebGL and shows its notice.
+ * SOFTWARE_GL=1 does the same on a machine with a GPU.
+ */
+const softwareGl = isCI || process.env.SOFTWARE_GL === '1';
+
+/**
  * Smoke tests run against the production build served by `vite preview`,
  * so they exercise exactly what gets deployed.
  */
@@ -19,7 +26,17 @@ export default defineConfig({
     baseURL: previewUrl,
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        launchOptions: {
+          args: softwareGl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [],
+        },
+      },
+    },
+  ],
   webServer: {
     command: 'npm run build && npm run preview',
     url: previewUrl,
